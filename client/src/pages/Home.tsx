@@ -1236,6 +1236,29 @@ function Faculty({
           </div>
         }
       />
+      <section className="faculty-feature">
+        <div className="faculty-feature-overlay" />
+        <div className="faculty-feature-text">
+          <span className="hero-chip">A SCHOOL FULL OF THANK-YOUS</span>
+          <h2>
+            They taught us
+            <br />
+            more than lessons.
+          </h2>
+          <p>A place for the people who showed up, year after year.</p>
+          <button
+            className="button-light"
+            onClick={() =>
+              document
+                .getElementById("faculty-list")
+                ?.scrollIntoView({ behavior: "smooth" })
+            }
+          >
+            Meet our faculty <ArrowRight size={15} />
+          </button>
+        </div>
+        <span className="faculty-feature-label">FACULTY & STAFF</span>
+      </section>
       <div className="faculty-section-header" id="faculty-list">
         <div>
           <h2>Teachers, coaches & staff</h2>
