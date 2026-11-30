@@ -1,32 +1,40 @@
 import { useState, type ReactNode } from "react";
-import { CalendarDays, Check, MapPin, Shirt, UsersRound } from "lucide-react";
-import { ReunionForm } from "@/components/ReunionForm";
-import { RsvpTracker } from "@/components/RsvpTracker";
 import {
+  CalendarDays,
+  Check,
+  MapPin,
+  Megaphone,
+  Pin,
+  Plus,
+  Shirt,
+  Ticket,
+  Trash2,
+} from "lucide-react";
+import { ReunionForm } from "@/components/ReunionForm";
+import {
+  POST_KINDS,
+  type Post,
+  type PostKind,
   type Reunion,
   daysUntil,
   emptyReunion,
   formatDate,
-  headcount,
   money,
+  newId,
 } from "@/data/reunion";
-import type { Person } from "@/data/types";
 import "./reunion.css";
 
-/** School-sponsored homecoming: one school-wide event with an alumni RSVP tracker. */
+/** School-sponsored homecoming: one school-wide event with public posts. */
 export default function Homecoming({
   header,
   homecoming,
   setHomecoming,
-  peopleData,
 }: {
   header: ReactNode;
   homecoming: Reunion | null;
   setHomecoming: (next: Reunion | null) => void;
-  peopleData: Person[];
 }) {
   const [editing, setEditing] = useState(false);
-  const alumni = peopleData.filter(p => p.batch !== "Faculty");
 
   if (!homecoming || editing) {
     return (
@@ -42,6 +50,7 @@ export default function Homecoming({
               : "Set up the school homecoming."}
           </h2>
           <ReunionForm
+            hideRsvp
             initial={homecoming ?? emptyReunion("School Homecoming")}
             submitLabel={homecoming ? "Save changes" : "Create homecoming"}
             onSave={next => {
@@ -56,7 +65,9 @@ export default function Homecoming({
   }
 
   const days = daysUntil(homecoming.date);
-  const going = headcount(homecoming);
+  const posts = homecoming.posts ?? [];
+  const setPosts = (next: Post[]) =>
+    setHomecoming({ ...homecoming, posts: next });
 
   return (
     <div className="homecoming-page">
@@ -81,93 +92,75 @@ export default function Homecoming({
         </div>
       </section>
 
-      <div className="homecoming-detail-grid">
-        <section className="home-panel event-info">
-          <span className="eyebrow">THE EVENT, AT A GLANCE</span>
-          <div className="event-detail-list">
+      <section className="home-panel event-info homecoming-facts">
+        <span className="eyebrow">THE EVENT, AT A GLANCE</span>
+        <div className="event-detail-list">
+          <div>
+            <span>
+              <CalendarDays size={16} />
+            </span>
             <div>
-              <span>
-                <CalendarDays size={16} />
-              </span>
-              <div>
-                <small>WHEN</small>
-                <b>{formatDate(homecoming.date, homecoming.time)}</b>
-                {homecoming.rsvpDeadline && (
-                  <small>RSVP by {formatDate(homecoming.rsvpDeadline)}</small>
-                )}
-              </div>
+              <small>WHEN</small>
+              <b>{formatDate(homecoming.date, homecoming.time)}</b>
             </div>
-            <div>
-              <span>
-                <MapPin size={16} />
-              </span>
-              <div>
-                <small>WHERE</small>
-                <b>{homecoming.venue || "Venue to be announced"}</b>
-                {homecoming.address && <small>{homecoming.address}</small>}
-              </div>
-            </div>
-            <div>
-              <span>
-                <UsersRound size={16} />
-              </span>
-              <div>
-                <small>ATTENDING</small>
-                <b>
-                  {going}
-                  {homecoming.capacity ? ` of ${homecoming.capacity}` : ""}{" "}
-                  people
-                </b>
-                <small>
-                  {homecoming.ticketPrice
-                    ? `${money(homecoming.ticketPrice)} per person`
-                    : "Free to attend"}
-                </small>
-              </div>
-            </div>
-            {homecoming.dressCode && (
-              <div>
-                <span>
-                  <Shirt size={16} />
-                </span>
-                <div>
-                  <small>DRESS CODE</small>
-                  <b>{homecoming.dressCode}</b>
-                </div>
-              </div>
-            )}
           </div>
-          {homecoming.contact && (
-            <p className="planner-note">Organizer: {homecoming.contact}</p>
+          <div>
+            <span>
+              <MapPin size={16} />
+            </span>
+            <div>
+              <small>WHERE</small>
+              <b>{homecoming.venue || "Venue to be announced"}</b>
+              {homecoming.address && <small>{homecoming.address}</small>}
+            </div>
+          </div>
+          <div>
+            <span>
+              <Ticket size={16} />
+            </span>
+            <div>
+              <small>ADMISSION</small>
+              <b>
+                {homecoming.ticketPrice
+                  ? `${money(homecoming.ticketPrice)} per person`
+                  : "Free to attend"}
+              </b>
+              {homecoming.capacity > 0 && (
+                <small>Capacity {homecoming.capacity}</small>
+              )}
+            </div>
+          </div>
+          {homecoming.dressCode && (
+            <div>
+              <span>
+                <Shirt size={16} />
+              </span>
+              <div>
+                <small>DRESS CODE</small>
+                <b>{homecoming.dressCode}</b>
+              </div>
+            </div>
           )}
-          <div className="planner-actions">
-            <button className="button-secondary" onClick={() => setEditing(true)}>
-              Edit event details
-            </button>
-            <button
-              className="planner-danger"
-              onClick={() =>
-                window.confirm(
-                  "Delete the homecoming and all its RSVPs? This can’t be undone."
-                ) && setHomecoming(null)
-              }
-            >
-              Delete homecoming
-            </button>
-          </div>
-        </section>
-
-        <section className="home-panel rsvp-tracker">
-          <span className="eyebrow">RSVP TRACKER</span>
-          <RsvpTracker
-            alumni={alumni}
-            rsvps={homecoming.rsvps}
-            capacity={homecoming.capacity}
-            rsvpDeadline={homecoming.rsvpDeadline}
-            onChange={rsvps => setHomecoming({ ...homecoming, rsvps })}
-          />
-        </section>
-      </div>
+        </div>
+        {homecoming.contact && (
+          <p className="planner-note">Contact: {homecoming.contact}</p>
+        )}
+        <div className="planner-actions">
+          <button className="button-secondary" onClick={() => setEditing(true)}>
+            Edit event details
+          </button>
+          <button
+            className="planner-danger"
+            onClick={() =>
+              window.confirm(
+                "Delete the homecoming and all its posts? This can’t be undone."
+              ) && setHomecoming(null)
+            }
+          >
+            Delete homecoming
+          </button>
+        </div>
+      </section>
 
       {homecoming.projectNote && (
         <section className="announcement-card">
@@ -179,6 +172,131 @@ export default function Homecoming({
           <Check size={18} className="announcement-check" />
         </section>
       )}
+
+      <Posts posts={posts} onChange={setPosts} />
     </div>
+  );
+}
+
+function Posts({
+  posts,
+  onChange,
+}: {
+  posts: Post[];
+  onChange: (next: Post[]) => void;
+}) {
+  const sorted = [...posts].sort(
+    (a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt - a.createdAt
+  );
+  return (
+    <section className="home-panel posts-panel">
+      <div className="posts-head">
+        <div>
+          <span className="eyebrow">PUBLIC POSTS</span>
+          <h3>Announcements & updates</h3>
+        </div>
+      </div>
+      <form
+        className="post-form"
+        onSubmit={event => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const f = new FormData(form);
+          const title = String(f.get("title") ?? "").trim();
+          const body = String(f.get("body") ?? "").trim();
+          if (!title || !body) return;
+          onChange([
+            {
+              id: newId(),
+              kind: String(f.get("kind")) as PostKind,
+              title,
+              body,
+              pinned: f.get("pinned") === "on",
+              createdAt: Date.now(),
+            },
+            ...posts,
+          ]);
+          form.reset();
+        }}
+      >
+        <div className="post-form-row">
+          <select name="kind" defaultValue="Announcement" aria-label="Type">
+            {POST_KINDS.map(k => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <input name="title" required placeholder="Post title" />
+        </div>
+        <textarea
+          name="body"
+          required
+          rows={3}
+          placeholder="Share an announcement, schedule change, call for volunteers or sponsors…"
+        />
+        <div className="post-form-row">
+          <label className="post-pin">
+            <input type="checkbox" name="pinned" /> Pin to top
+          </label>
+          <button className="button-primary" type="submit">
+            <Plus size={15} /> Publish post
+          </button>
+        </div>
+      </form>
+      {!sorted.length ? (
+        <p className="planner-empty">
+          No posts yet. Publish the first announcement for the event.
+        </p>
+      ) : (
+        <ul className="post-list">
+          {sorted.map(p => (
+            <li key={p.id} className={p.pinned ? "is-pinned" : ""}>
+              <div className="post-meta">
+                <span className="post-kind">
+                  <Megaphone size={12} /> {p.kind}
+                </span>
+                {p.pinned && (
+                  <span className="post-pinned">
+                    <Pin size={12} /> Pinned
+                  </span>
+                )}
+                <small>
+                  {new Date(p.createdAt).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })}
+                </small>
+              </div>
+              <h4>{p.title}</h4>
+              <p>{p.body}</p>
+              <div className="post-actions">
+                <button
+                  className="button-secondary"
+                  onClick={() =>
+                    onChange(
+                      posts.map(x =>
+                        x.id === p.id ? { ...x, pinned: !x.pinned } : x
+                      )
+                    )
+                  }
+                >
+                  {p.pinned ? "Unpin" : "Pin"}
+                </button>
+                <button
+                  className="icon-only"
+                  aria-label="Delete post"
+                  onClick={() =>
+                    window.confirm("Delete this post?") &&
+                    onChange(posts.filter(x => x.id !== p.id))
+                  }
+                >
+                  <Trash2 size={14} />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

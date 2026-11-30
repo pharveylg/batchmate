@@ -27,7 +27,29 @@ export type Rsvp = {
   note?: string;
 };
 
+export const POST_KINDS = [
+  "Announcement",
+  "Schedule",
+  "Registration",
+  "Volunteers",
+  "Sponsors",
+  "Other",
+] as const;
+export type PostKind = (typeof POST_KINDS)[number];
+
+/** A public post on the school homecoming page. */
+export type Post = {
+  id: string;
+  kind: PostKind;
+  title: string;
+  body: string;
+  pinned: boolean;
+  createdAt: number;
+};
+
 export type Reunion = {
+  /** Public posts (school homecoming only). */
+  posts?: Post[];
   title: string;
   date: string; // yyyy-mm-dd
   time: string; // hh:mm

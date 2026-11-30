@@ -8,11 +8,14 @@ export function ReunionForm({
   submitLabel,
   onSave,
   onCancel,
+  hideRsvp = false,
 }: {
   initial: Reunion;
   submitLabel: string;
   onSave: (next: Reunion) => void;
   onCancel?: () => void;
+  /** Hide the RSVP deadline (used where RSVPs aren't tracked). */
+  hideRsvp?: boolean;
 }) {
   return (
     <form
@@ -30,7 +33,7 @@ export function ReunionForm({
           address: s("address"),
           dressCode: s("dressCode"),
           ticketPrice: Math.max(0, Number(f.get("ticketPrice")) || 0),
-          rsvpDeadline: s("rsvpDeadline"),
+          rsvpDeadline: hideRsvp ? initial.rsvpDeadline : s("rsvpDeadline"),
           capacity: Math.max(0, Math.floor(Number(f.get("capacity")) || 0)),
           description: s("description"),
           projectNote: s("projectNote"),
@@ -56,14 +59,16 @@ export function ReunionForm({
           START TIME
           <input name="time" type="time" defaultValue={initial.time} />
         </label>
-        <label>
-          RSVP DEADLINE
-          <input
-            name="rsvpDeadline"
-            type="date"
-            defaultValue={initial.rsvpDeadline}
-          />
-        </label>
+        {!hideRsvp && (
+          <label>
+            RSVP DEADLINE
+            <input
+              name="rsvpDeadline"
+              type="date"
+              defaultValue={initial.rsvpDeadline}
+            />
+          </label>
+        )}
       </div>
       <div className="reunion-form-row">
         <label>

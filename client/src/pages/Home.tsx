@@ -272,7 +272,6 @@ export default function Home() {
         header={<PageHeader path="/homecoming" />}
         homecoming={homecoming}
         setHomecoming={setHomecoming}
-        peopleData={peopleData}
       />
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
