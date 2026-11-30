@@ -63,10 +63,10 @@ const pathToTitle: Record<
       "Private circles for the batches, chapters, and shared stories that bring us together.",
   },
   "/b/faculty": {
-    eyebrow: "THE PEOPLE WHO TAUGHT US",
-    title: "Teachers. Coaches. Lifelong guides.",
+    eyebrow: "SUPPORT",
+    title: "Faculty & staff",
     description:
-      "Meet the faculty and staff whose influence travels from one class to the next.",
+      "The teachers, coaches and staff who supported our batches.",
   },
   "/memorials": {
     eyebrow: "ALWAYS PART OF THE STORY",
@@ -999,7 +999,7 @@ function NetworkPage({
         <i />
         <div>
           <b>{peopleData.filter(p => p.batch === "Faculty").length}</b>
-          <small>faculty bridges</small>
+          <small>faculty & staff linked</small>
         </div>
         <span className="network-summary-note">
           <ShieldCheck size={15} /> Private batches stay off the public map.
@@ -1027,16 +1027,6 @@ function NetworkPage({
         ) : (
           <BatchOverviewGraph spacesData={spacesData} />
         )}
-      </section>
-      <section className="bridge-callout">
-        <span className="bridge-star">✳</span>
-        <div>
-          <b>Some of the best connections started with a teacher.</b>
-          <p>See how faculty, coaches, and mentors connect the years.</p>
-        </div>
-        <a href="/b/faculty">
-          Meet the bridges <ArrowRight size={15} />
-        </a>
       </section>
     </div>
   );
@@ -1083,11 +1073,6 @@ function BatchOverviewGraph({
           <small>{space.members} members · opted in</small>
         </a>
       ))}
-      <a className="overview-faculty-node" href="/b/faculty">
-        <span>✳</span>
-        <b>Faculty & Staff</b>
-        <small>Verified bridge</small>
-      </a>
       <div className="overview-map-caption">
         <ShieldCheck size={14} /> Only spaces explicitly published by an organizer
         appear here. Private circles stay hidden.
@@ -1251,33 +1236,9 @@ function Faculty({
           </div>
         }
       />
-      <section className="faculty-feature">
-        <div className="faculty-feature-overlay" />
-        <div className="faculty-feature-text">
-          <span className="hero-chip">A SCHOOL FULL OF THANK-YOUS</span>
-          <h2>
-            They taught us
-            <br />
-            more than lessons.
-          </h2>
-          <p>A place for the people who showed up, year after year.</p>
-          <button
-            className="button-light"
-            onClick={() =>
-              document
-                .getElementById("faculty-list")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
-          >
-            Meet our faculty <ArrowRight size={15} />
-          </button>
-        </div>
-        <span className="faculty-feature-label">FACULTY & STAFF</span>
-      </section>
       <div className="faculty-section-header" id="faculty-list">
         <div>
-          <span className="eyebrow">A BRIDGE ACROSS THE YEARS</span>
-          <h2>Teachers, coaches & guides</h2>
+          <h2>Teachers, coaches & staff</h2>
         </div>
         <span className="faculty-count">
           <UsersRound size={15} /> {faculty.length} profiles <i>·</i>{" "}
@@ -1826,19 +1787,6 @@ function BatchSpacePage({
                 </span>
               </div>
             )}
-          </section>
-          <section className="batch-mentor-strip">
-            <span>✳</span>
-            <div>
-              <b>A bridge across the years</b>
-              <p>
-                Class advisers, coaches, and mentors connect this batch to the
-                rest of the school.
-              </p>
-            </div>
-            <a href="/b/faculty">
-              Meet faculty & staff <ArrowRight size={14} />
-            </a>
           </section>
           </>
           )}

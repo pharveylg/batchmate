@@ -4,18 +4,29 @@ import type { Person } from "@/data/types";
 
 type Point = { id: string; x: number; y: number };
 
-/** Lay people out on a ring (y/x as percentages of the canvas). */
+/**
+ * Alumni sit on a ring (newest batch first). Faculty & staff are supporting
+ * players: they sit in a small row along the bottom edge, never at the top.
+ */
 function layout(people: Person[]): Point[] {
-  const n = people.length;
-  if (n === 1) return [{ id: people[0].id, x: 50, y: 50 }];
-  return people.map((p, i) => {
-    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-    return {
+  const alumni = people.filter(p => p.batch !== "Faculty");
+  const faculty = people.filter(p => p.batch === "Faculty");
+  const pos = new Map<string, Point>();
+  const ordered = [...alumni].sort((a, b) => b.year - a.year);
+  ordered.forEach((p, i) => {
+    if (ordered.length === 1) return pos.set(p.id, { id: p.id, x: 50, y: 42 });
+    const angle = (i / ordered.length) * Math.PI * 2 - Math.PI / 2;
+    pos.set(p.id, {
       id: p.id,
-      x: 50 + Math.cos(angle) * 38,
-      y: 50 + Math.sin(angle) * 36,
-    };
+      x: 50 + Math.cos(angle) * 36,
+      y: 42 + Math.sin(angle) * 30,
+    });
   });
+  faculty.forEach((p, i) => {
+    const x = faculty.length === 1 ? 50 : 14 + (i / (faculty.length - 1)) * 72;
+    pos.set(p.id, { id: p.id, x, y: 93 });
+  });
+  return people.map(p => pos.get(p.id)!);
 }
 
 /** Connect people in the same batch, and people to their named mentor. */

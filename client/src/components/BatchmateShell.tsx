@@ -30,7 +30,6 @@ const navGroups = [
     title: "EXPLORE",
     links: [
       { label: "Batch spaces", icon: Layers3, path: "/spaces" },
-      { label: "Faculty & staff", icon: Landmark, path: "/b/faculty" },
       { label: "Gallery", icon: BookOpen, path: "/gallery" },
     ],
   },
@@ -40,6 +39,10 @@ const navGroups = [
       { label: "In memoriam", icon: Heart, path: "/memorials" },
       { label: "Homecoming", icon: Compass, path: "/homecoming" },
     ],
+  },
+  {
+    title: "SUPPORT",
+    links: [{ label: "Faculty & staff", icon: Landmark, path: "/b/faculty" }],
   },
 ];
 
