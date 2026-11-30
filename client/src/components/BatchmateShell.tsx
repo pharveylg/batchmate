@@ -48,12 +48,16 @@ export function BatchmateShell({
   navigate,
   schoolName,
   communitySlug,
+  userName,
+  onSignOut,
   children,
 }: {
   path: string;
   navigate: (path: string) => void;
   schoolName: string;
   communitySlug?: string;
+  userName?: string;
+  onSignOut?: () => void;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -136,6 +140,14 @@ export function BatchmateShell({
             Invite a classmate <span>↗</span>
           </button>
         </div>
+        {onSignOut && (
+          <button className="sidebar-signout" onClick={onSignOut}>
+            <span>
+              <b>{userName}</b>
+              <small>Sign out</small>
+            </span>
+          </button>
+        )}
       </aside>
       <main className="main-column">
         <header className="topbar">

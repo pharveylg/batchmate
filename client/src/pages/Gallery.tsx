@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Globe2, ImageIcon, LockKeyhole, Plus, Trash2 } from "lucide-react";
+import { Check, Flag, Globe2, ImageIcon, Plus, Trash2, X } from "lucide-react";
 import { MemoryUpload } from "@/components/MemoryUpload";
 import { hasUploadedPhoto, publicMemories, type Memory } from "@/data/gallery";
 import type { Person } from "@/data/types";
@@ -37,15 +37,25 @@ export function MemoryCard({
 
 export default function GalleryPage({
   header,
+  me,
+  isAdmin,
   peopleData,
   memories,
-  setMemories,
+  onAdd,
+  onDelete,
+  onModerate,
+  onReport,
   setProfile,
 }: {
   header: ReactNode;
+  me: string;
+  isAdmin: boolean;
   peopleData: Person[];
   memories: Memory[];
-  setMemories: (updater: (current: Memory[]) => Memory[]) => void;
+  onAdd: (memory: Memory) => Promise<boolean>;
+  onDelete: (id: string) => void;
+  onModerate: (id: string, status: "approved" | "rejected") => void;
+  onReport: (id: string, reason: string) => void;
   setProfile: (person: Person) => void;
 }) {
   const [tab, setTab] = useState<"Yearbook" | "Memories">("Yearbook");
@@ -64,7 +74,10 @@ export default function GalleryPage({
     });
   }, [peopleData]);
 
-  const shown = publicMemories(memories);
+  const shown = publicMemories(memories, me);
+  const queue = isAdmin
+    ? memories.filter(m => (!m.spaceName || m.isPublic) && m.status === "pending")
+    : [];
 
   return (
     <div>
@@ -79,6 +92,7 @@ export default function GalleryPage({
             onClick={() => setTab(t)}
           >
             {t}
+            {t === "Memories" && queue.length > 0 ? ` (${queue.length} to review)` : ""}
           </button>
         ))}
       </div>
@@ -125,8 +139,8 @@ export default function GalleryPage({
         <>
           <div className="gallery-toolbar">
             <p className="gallery-intro">
-              Throwback photos and moments. Every photo needs a note. Photos
-              shared publicly from batch space galleries appear here too.
+              Throwback photos and moments. Every photo needs a note, and
+              appears here once an admin approves it.
             </p>
             {!adding && (
               <button className="button-primary" onClick={() => setAdding(true)}>
@@ -136,12 +150,45 @@ export default function GalleryPage({
           </div>
           {adding && (
             <MemoryUpload
-              onAdd={memory => {
-                setMemories(current => [memory, ...current]);
-                setAdding(false);
+              onAdd={async memory => {
+                if (await onAdd(memory)) setAdding(false);
               }}
               onCancel={() => setAdding(false)}
             />
+          )}
+          {queue.length > 0 && (
+            <section className="moderation-queue">
+              <h4>Waiting for approval ({queue.length})</h4>
+              <div className="memory-grid">
+                {queue.map(m => (
+                  <MemoryCard
+                    key={m.id}
+                    memory={m}
+                    badge={
+                      m.spaceName ? (
+                        <span className="memory-badge">From {m.spaceName}</span>
+                      ) : null
+                    }
+                    actions={
+                      <span className="memory-actions">
+                        <button
+                          className="button-primary memory-toggle"
+                          onClick={() => onModerate(m.id, "approved")}
+                        >
+                          <Check size={13} /> Approve
+                        </button>
+                        <button
+                          className="button-secondary memory-toggle"
+                          onClick={() => onModerate(m.id, "rejected")}
+                        >
+                          <X size={13} /> Reject
+                        </button>
+                      </span>
+                    }
+                  />
+                ))}
+              </div>
+            </section>
           )}
           {!shown.length ? (
             <div className="empty-state">
@@ -158,29 +205,45 @@ export default function GalleryPage({
                   key={m.id}
                   memory={m}
                   badge={
-                    m.spaceName ? (
+                    m.status === "pending" ? (
+                      <span className="memory-badge muted">Awaiting approval</span>
+                    ) : m.spaceName ? (
                       <span className="memory-badge">
                         <Globe2 size={12} /> From {m.spaceName}
                       </span>
                     ) : (
-                      <span className="memory-badge muted">
-                        <LockKeyhole size={0} /> Community
-                      </span>
+                      <span className="memory-badge muted">Community</span>
                     )
                   }
                   actions={
-                    !m.spaceName && (
-                      <button
-                        className="icon-only"
-                        aria-label="Delete memory"
-                        onClick={() =>
-                          window.confirm("Delete this memory?") &&
-                          setMemories(c => c.filter(x => x.id !== m.id))
-                        }
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    )
+                    <span className="memory-actions">
+                      {m.createdBy !== me && (
+                        <button
+                          className="icon-only"
+                          aria-label="Report this photo"
+                          title="Report this photo"
+                          onClick={() => {
+                            const reason = window.prompt(
+                              "Why are you reporting this photo?"
+                            );
+                            if (reason?.trim()) onReport(m.id, reason.trim());
+                          }}
+                        >
+                          <Flag size={14} />
+                        </button>
+                      )}
+                      {(m.createdBy === me || isAdmin) && (
+                        <button
+                          className="icon-only"
+                          aria-label="Delete memory"
+                          onClick={() =>
+                            window.confirm("Delete this memory?") && onDelete(m.id)
+                          }
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </span>
                   }
                 />
               ))}

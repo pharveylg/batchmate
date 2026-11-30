@@ -9,12 +9,19 @@ export type Memory = {
   /** For space photos: shared to the public Memories tab. */
   isPublic: boolean;
   createdAt: number;
+  status?: "pending" | "approved" | "rejected";
+  createdBy?: string;
+  spaceId?: string;
 };
 
-/** Memories visible in the main Gallery: direct uploads plus public space photos. */
-export const publicMemories = (all: Memory[]) =>
+/** Memories shown in the main Gallery: public ones that are approved (or your own). */
+export const publicMemories = (all: Memory[], me?: string) =>
   all
-    .filter(m => !m.spaceName || m.isPublic)
+    .filter(
+      m =>
+        (!m.spaceName || m.isPublic) &&
+        (m.status === "approved" || m.createdBy === me)
+    )
     .sort((a, b) => b.createdAt - a.createdAt);
 
 /** True when a profile image is an uploaded photo rather than a generated initials avatar. */

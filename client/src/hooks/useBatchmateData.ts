@@ -1,0 +1,349 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+import type { Memory } from "@/data/gallery";
+import type { Reunion } from "@/data/reunion";
+import { avatarFor, slugify, type Person, type Space } from "@/data/types";
+import { supabase } from "@/lib/supabase";
+
+export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
+export type JoinRequest = { spaceId: string; userId: string; name: string };
+
+type Row = Record<string, any>;
+
+async function signUrls(bucket: string, paths: string[]) {
+  const unique = Array.from(new Set(paths.filter(Boolean)));
+  const map: Record<string, string> = {};
+  if (!unique.length) return map;
+  const { data } = await supabase.storage.from(bucket).createSignedUrls(unique, 3600);
+  data?.forEach(d => {
+    if (d.path && d.signedUrl) map[d.path] = d.signedUrl;
+  });
+  return map;
+}
+
+async function uploadDataUrl(bucket: string, userId: string, dataUrl: string) {
+  const blob = await (await fetch(dataUrl)).blob();
+  const path = `${userId}/${crypto.randomUUID()}.jpg`;
+  const { error } = await supabase.storage
+    .from(bucket)
+    .upload(path, blob, { contentType: "image/jpeg", upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .map(p => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+function toPerson(r: Row, url?: string): Person {
+  const faculty = r.kind === "faculty";
+  const name: string = r.full_name;
+  return {
+    id: r.id,
+    name,
+    nickname: r.nickname || name.split(" ")[0],
+    role: r.role_title || (faculty ? "Faculty & Staff" : "Alumni member"),
+    company: r.company ?? "",
+    batch: faculty ? "Faculty" : `Batch ${r.batch_year}`,
+    year: r.batch_year ?? new Date().getFullYear(),
+    section: r.section ?? "",
+    city: r.city ?? "",
+    industry: r.industry ?? "",
+    image: url ?? avatarFor(name),
+    initials: initialsOf(name),
+    color: "blue",
+    bio: r.bio ?? "",
+    birthYear: r.birth_year ?? undefined,
+    mentor: r.adviser ?? undefined,
+    memorial: r.death_year != null,
+    deathYear: r.death_year ?? undefined,
+    service: r.service ?? undefined,
+    department: r.department ?? undefined,
+    spaceId: r.space_id ?? undefined,
+  };
+}
+
+type Data = {
+  loaded: boolean;
+  isAdmin: boolean;
+  people: Person[];
+  spaces: Space[];
+  memories: Memory[];
+  reunionsById: Record<string, Reunion>;
+  homecoming: Reunion | null;
+  memberships: Record<string, Membership>;
+  requests: JoinRequest[];
+};
+
+const EMPTY: Data = {
+  loaded: false,
+  isAdmin: false,
+  people: [],
+  spaces: [],
+  memories: [],
+  reunionsById: {},
+  homecoming: null,
+  memberships: {},
+  requests: [],
+};
+
+/** Loads Batchmate data from Supabase (filtered by row-level security) and exposes actions. */
+export function useBatchmateData(userId: string) {
+  const [data, setData] = useState<Data>(EMPTY);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ] =
+        await Promise.all([
+          supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
+          supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
+          supabase.from("space_members").select("*"),
+          supabase.from("memories").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(500),
+          supabase.from("reunions").select("*"),
+          supabase.from("homecoming").select("*").eq("id", 1).maybeSingle(),
+          supabase.rpc("am_i_admin"),
+        ]);
+      for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ]) {
+        if (q.error) throw q.error;
+      }
+
+      const avatarUrls = await signUrls(
+        "batchmate-avatars",
+        (peopleQ.data ?? []).map(r => r.photo_path).filter(Boolean)
+      );
+      const memoryUrls = await signUrls(
+        "batchmate-memories",
+        (memoriesQ.data ?? []).map(r => r.photo_path)
+      );
+
+      const members = (membersQ.data ?? []) as Row[];
+      const memberships: Record<string, Membership> = {};
+      const counts: Record<string, number> = {};
+      members.forEach(m => {
+        if (m.user_id === userId) memberships[m.space_id] = { role: m.role, status: m.status };
+        if (m.status === "approved") counts[m.space_id] = (counts[m.space_id] ?? 0) + 1;
+      });
+
+      const spaces: Space[] = (spacesQ.data ?? []).map(s => ({
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        detail: s.detail || "A private circle for this batch.",
+        members: counts[s.id] ?? 0,
+        year: s.grad_year ? String(s.grad_year) : "All years",
+        published: s.published,
+        tint: "blue",
+        image: "",
+        tag: "",
+      }));
+      const spaceName = Object.fromEntries(spaces.map(s => [s.id, s.name]));
+
+      // join requests waiting on spaces I organize
+      const pending = members.filter(
+        m => m.status === "pending" && memberships[m.space_id]?.role === "organizer" && memberships[m.space_id]?.status === "approved"
+      );
+      let requests: JoinRequest[] = [];
+      if (pending.length) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("user_id, display_name")
+          .in("user_id", pending.map(p => p.user_id));
+        const names = Object.fromEntries((profs ?? []).map(p => [p.user_id, p.display_name]));
+        requests = pending.map(p => ({
+          spaceId: p.space_id,
+          userId: p.user_id,
+          name: names[p.user_id] || "Unnamed member",
+        }));
+      }
+
+      const reunionsById: Record<string, Reunion> = {};
+      (reunionsQ.data ?? []).forEach(r => (reunionsById[r.space_id] = r.data as Reunion));
+
+      setData({
+        loaded: true,
+        isAdmin: Boolean(adminQ.data),
+        people: (peopleQ.data ?? []).map(r => toPerson(r, r.photo_path ? avatarUrls[r.photo_path] : undefined)),
+        spaces,
+        memories: (memoriesQ.data ?? []).map(m => ({
+          id: m.id,
+          image: memoryUrls[m.photo_path] ?? "",
+          note: m.note,
+          title: m.title ?? undefined,
+          year: m.year ?? undefined,
+          spaceName: m.space_id ? spaceName[m.space_id] : undefined,
+          spaceId: m.space_id ?? undefined,
+          isPublic: m.is_public,
+          createdAt: new Date(m.created_at).getTime(),
+          status: m.status,
+          createdBy: m.created_by,
+        })),
+        reunionsById,
+        homecoming: (homeQ.data?.data as Reunion | undefined) && Object.keys(homeQ.data!.data).length ? (homeQ.data!.data as Reunion) : null,
+        memberships,
+        requests,
+      });
+      setError("");
+    } catch (e: any) {
+      setError(e?.message ?? "Could not load data");
+      setData(d => ({ ...d, loaded: true }));
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  /** Runs a write, shows any error as a toast, then reloads. */
+  const run = useCallback(
+    async (fn: () => Promise<void>, success?: string) => {
+      try {
+        await fn();
+        if (success) toast.success(success);
+        await refresh();
+        return true;
+      } catch (e: any) {
+        toast.error(e?.message ?? "Something went wrong");
+        return false;
+      }
+    },
+    [refresh]
+  );
+
+  const spaceById = useMemo(() => Object.fromEntries(data.spaces.map(s => [s.id, s])), [data.spaces]);
+  const reunions = useMemo(() => {
+    const byName: Record<string, Reunion> = {};
+    Object.entries(data.reunionsById).forEach(([id, r]) => {
+      if (spaceById[id]) byName[spaceById[id].name] = r;
+    });
+    return byName;
+  }, [data.reunionsById, spaceById]);
+
+  const actions = {
+    refresh,
+    addPerson: (person: Person, opts: { photo?: string; contact?: string }) =>
+      run(async () => {
+        const faculty = person.batch === "Faculty";
+        const space = faculty ? undefined : data.spaces.find(s => s.year === String(person.year));
+        const photo_path = opts.photo ? await uploadDataUrl("batchmate-avatars", userId, opts.photo) : null;
+        const { data: row, error } = await supabase
+          .from("people")
+          .insert({
+            kind: faculty ? "faculty" : "alumni",
+            full_name: person.name,
+            nickname: person.nickname || null,
+            space_id: space?.id ?? null,
+            batch_year: person.year,
+            section: person.section || null,
+            adviser: person.mentor || null,
+            city: person.city || null,
+            industry: person.industry || null,
+            department: person.department || null,
+            service: person.service || null,
+            role_title: person.role || null,
+            company: person.company || null,
+            bio: person.bio || null,
+            birth_year: person.birthYear ?? null,
+            death_year: person.deathYear ?? null,
+            photo_path,
+          })
+          .select("id")
+          .single();
+        if (error) throw error;
+        if (opts.contact) {
+          const { error: ce } = await supabase
+            .from("person_contacts")
+            .insert({ person_id: row.id, email_or_social: opts.contact });
+          if (ce) throw ce;
+        }
+      }),
+    addSpace: (name: string, year: number) =>
+      run(async () => {
+        const { error } = await supabase
+          .from("spaces")
+          .insert({ name: name.trim(), slug: slugify(name), grad_year: year });
+        if (error)
+          throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
+      }),
+    setPublished: (spaceId: string, published: boolean) =>
+      run(async () => {
+        const { error } = await supabase.from("spaces").update({ published }).eq("id", spaceId);
+        if (error) throw error;
+      }),
+    requestJoin: (spaceId: string) =>
+      run(async () => {
+        const { error } = await supabase.from("space_members").insert({ space_id: spaceId });
+        if (error) throw error;
+      }, "Request sent. An organizer will review it."),
+    reviewRequest: (req: JoinRequest, approve: boolean) =>
+      run(async () => {
+        const q = approve
+          ? supabase.from("space_members").update({ status: "approved" })
+          : supabase.from("space_members").delete();
+        const { error } = await q.eq("space_id", req.spaceId).eq("user_id", req.userId);
+        if (error) throw error;
+      }),
+    saveReunion: (spaceName: string, next: Reunion | null) =>
+      run(async () => {
+        const space = data.spaces.find(s => s.name === spaceName);
+        if (!space) throw new Error("Space not found");
+        const { error } = next
+          ? await supabase.from("reunions").upsert({ space_id: space.id, data: next, updated_at: new Date().toISOString() })
+          : await supabase.from("reunions").delete().eq("space_id", space.id);
+        if (error) throw error;
+      }),
+    saveHomecoming: (next: Reunion | null) =>
+      run(async () => {
+        const { error } = next
+          ? await supabase.from("homecoming").upsert({ id: 1, data: next, updated_at: new Date().toISOString() })
+          : await supabase.from("homecoming").delete().eq("id", 1);
+        if (error) throw error;
+      }),
+    addMemory: (m: Memory) =>
+      run(async () => {
+        const space = m.spaceName ? data.spaces.find(s => s.name === m.spaceName) : undefined;
+        const photo_path = await uploadDataUrl("batchmate-memories", userId, m.image);
+        const { error } = await supabase.from("memories").insert({
+          space_id: space?.id ?? null,
+          photo_path,
+          note: m.note,
+          title: m.title ?? null,
+          year: m.year ?? null,
+          is_public: space ? m.isPublic : true,
+        });
+        if (error) throw error;
+      }, m.spaceName && !m.isPublic ? "Photo added" : "Photo submitted. It appears publicly once approved."),
+    setMemoryPublic: (id: string, isPublic: boolean) =>
+      run(async () => {
+        const { error } = await supabase.from("memories").update({ is_public: isPublic }).eq("id", id);
+        if (error) throw error;
+      }, isPublic ? "Submitted for approval" : "Photo is private again"),
+    moderateMemory: (id: string, status: "approved" | "rejected") =>
+      run(async () => {
+        const { error } = await supabase.from("memories").update({ status }).eq("id", id);
+        if (error) throw error;
+      }),
+    deleteMemory: (id: string) =>
+      run(async () => {
+        const { error } = await supabase.from("memories").delete().eq("id", id);
+        if (error) throw error;
+      }),
+    reportMemory: (id: string, reason: string) =>
+      run(async () => {
+        const { error } = await supabase.from("memory_reports").insert({ memory_id: id, reason });
+        if (error)
+          throw error.code === "23505" ? new Error("You already reported this photo.") : error;
+      }, "Thanks. An admin will review this photo."),
+  };
+
+  return {
+    ...data,
+    reunions,
+    error,
+    ...actions,
+  };
+}

@@ -20,7 +20,9 @@ type Props = {
   alumni: Person[];
   spaceName: string;
   reunion: Reunion | undefined;
-  onChange: (next: Reunion | null) => void;
+  onChange: (next: Reunion | null) => void | Promise<unknown>;
+  /** Members who are not organizers can view but not change the plan. */
+  readOnly?: boolean;
 };
 
 const TABS = ["Overview", "Committees", "Financials", "Guests"] as const;
@@ -31,9 +33,20 @@ export function ReunionPlanner({
   spaceName,
   reunion,
   onChange,
+  readOnly = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>("Overview");
   const [editing, setEditing] = useState(false);
+
+  if (!reunion && readOnly) {
+    return (
+      <section className="planner">
+        <p className="planner-empty">
+          No reunion has been planned for {spaceName} yet. An organizer can start one.
+        </p>
+      </section>
+    );
+  }
 
   if (!reunion) {
     return (
@@ -90,8 +103,8 @@ export function ReunionPlanner({
           <ReunionForm
             initial={reunion}
             submitLabel="Save changes"
-            onSave={next => {
-              onChange(next);
+            onSave={async next => {
+              await onChange(next);
               setEditing(false);
             }}
             onCancel={() => setEditing(false)}

@@ -32,7 +32,7 @@ export default function Homecoming({
 }: {
   header: ReactNode;
   homecoming: Reunion | null;
-  setHomecoming: (next: Reunion | null) => void;
+  setHomecoming: (next: Reunion | null) => void | Promise<unknown>;
 }) {
   const [editing, setEditing] = useState(false);
 
@@ -53,8 +53,8 @@ export default function Homecoming({
             hideRsvp
             initial={homecoming ?? emptyReunion("School Homecoming")}
             submitLabel={homecoming ? "Save changes" : "Create homecoming"}
-            onSave={next => {
-              setHomecoming(next);
+            onSave={async next => {
+              await setHomecoming(next);
               setEditing(false);
             }}
             onCancel={homecoming ? () => setEditing(false) : undefined}

@@ -13,7 +13,7 @@ export function MemoryUpload({
   onCancel,
 }: {
   spaceName?: string;
-  onAdd: (memory: Memory) => void;
+  onAdd: (memory: Memory) => void | Promise<unknown>;
   onCancel?: () => void;
 }) {
   const input = useRef<HTMLInputElement>(null);

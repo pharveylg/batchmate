@@ -12,7 +12,7 @@ export function ReunionForm({
 }: {
   initial: Reunion;
   submitLabel: string;
-  onSave: (next: Reunion) => void;
+  onSave: (next: Reunion) => void | Promise<unknown>;
   onCancel?: () => void;
   /** Hide the RSVP deadline (used where RSVPs aren't tracked). */
   hideRsvp?: boolean;

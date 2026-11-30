@@ -20,9 +20,12 @@ export type Person = {
   deathYear?: number;
   service?: string;
   department?: string;
+  spaceId?: string;
 };
 
 export type Space = {
+  id: string;
+  slug: string;
   name: string;
   detail: string;
   members: number;
@@ -46,3 +49,11 @@ export function avatarFor(name: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#dfe5f3"/><text x="50%" y="54%" font-family="Georgia,serif" font-size="88" fill="#091d50" text-anchor="middle" dominant-baseline="middle">${initials}</text></svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
+
+export const slugify = (value: string) =>
+  value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);

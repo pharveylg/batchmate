@@ -29,7 +29,8 @@ import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { ReunionPlanner } from "@/components/ReunionPlanner";
-import { useStoredState } from "@/hooks/useStoredState";
+import { useBatchmateData } from "@/hooks/useBatchmateData";
+import type { AuthInfo } from "@/components/AuthGate";
 import type { Reunion } from "@/data/reunion";
 import HomecomingPage from "./Homecoming";
 import GalleryPage from "./Gallery";
@@ -87,7 +88,9 @@ const pathToTitle: Record<
   },
 };
 
-export default function Home() {
+type DataApi = ReturnType<typeof useBatchmateData>;
+
+export default function Home({ auth }: { auth: AuthInfo }) {
   const [path, navigate] = useLocation();
   const [communities, setCommunities] = useState<
     Array<{ slug: string; schoolName: string }>
@@ -135,49 +138,13 @@ export default function Home() {
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [facultyOpen, setFacultyOpen] = useState(false);
-  const [localPeople, setLocalPeople] = useStoredState<Person[]>(
-    "batchmate-people",
-    []
-  );
-  const [localSpaces, setLocalSpaces] = useStoredState<Space[]>(
-    "batchmate-spaces",
-    []
-  );
-  const [publicationUpdates, setPublicationUpdates] = useStoredState<
-    Record<string, boolean>
-  >("batchmate-publication", {});
-  const [reunions, setReunions] = useStoredState<Record<string, Reunion>>(
-    "batchmate-reunions",
-    {}
-  );
-  const setReunion = (spaceName: string, next: Reunion | null) =>
-    setReunions(current => {
-      const copy = { ...current };
-      if (next) copy[spaceName] = next;
-      else delete copy[spaceName];
-      return copy;
-    });
-  const [homecoming, setHomecoming] = useStoredState<Reunion | null>(
-    "batchmate-homecoming",
-    null
-  );
-  const [memories, setMemories] = useStoredState<Memory[]>(
-    "batchmate-memories",
-    []
-  );
-  const peopleData = localPeople;
+  const data = useBatchmateData(auth.userId);
+  const peopleData = data.people;
   const facultyData = useMemo(
     () => peopleData.filter(person => person.batch === "Faculty"),
     [peopleData]
   );
-  const spacesData = useMemo(
-    () =>
-      localSpaces.map(space => ({
-        ...space,
-        published: publicationUpdates[space.name] ?? space.published,
-      })),
-    [localSpaces, publicationUpdates]
-  );
+  const spacesData = data.spaces;
   useEffect(() => {
     const copied = () =>
       toast.success("Community link copied", {
@@ -186,6 +153,7 @@ export default function Home() {
     window.addEventListener("batchmate:copied", copied);
     return () => window.removeEventListener("batchmate:copied", copied);
   }, []);
+  if (!data.loaded) return <div className="auth-page" />;
   const content =
     path === "/" ? (
       <WorkflowHome navigate={navigate} />
@@ -262,30 +230,28 @@ export default function Home() {
     ) : routePath === "/gallery" ? (
       <GalleryPage
         header={<PageHeader path="/gallery" />}
+        me={auth.userId}
+        isAdmin={data.isAdmin}
         peopleData={peopleData}
-        memories={memories}
-        setMemories={setMemories}
+        memories={data.memories}
+        onAdd={data.addMemory}
+        onDelete={data.deleteMemory}
+        onModerate={data.moderateMemory}
+        onReport={data.reportMemory}
         setProfile={setProfile}
       />
     ) : routePath === "/homecoming" ? (
       <HomecomingPage
         header={<PageHeader path="/homecoming" />}
-        homecoming={homecoming}
-        setHomecoming={setHomecoming}
+        homecoming={data.homecoming}
+        setHomecoming={data.saveHomecoming}
       />
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
         slug={routePath.slice(3)}
-        peopleData={peopleData}
-        spacesData={spacesData}
+        data={data}
+        me={auth.userId}
         setProfile={setProfile}
-        reunions={reunions}
-        setReunion={setReunion}
-        memories={memories}
-        setMemories={setMemories}
-        onPublishChange={(name, published) =>
-          setPublicationUpdates(current => ({ ...current, [name]: published }))
-        }
       />
     ) : (
       <div className="guided-page">
@@ -304,6 +270,8 @@ export default function Home() {
       navigate={navigate}
       schoolName={schoolName || "Batchmate"}
       communitySlug={community?.slug}
+      userName={auth.name}
+      onSignOut={auth.signOut}
     >
       {content}
       {profile && (
@@ -312,7 +280,11 @@ export default function Home() {
       {createOpen && (
         <CreateSpaceModal
           onClose={() => setCreateOpen(false)}
-          onCreate={space => setLocalSpaces(current => [space, ...current])}
+          onCreate={async (name, year) => {
+            const ok = await data.addSpace(name, year);
+            if (ok) toast.success("Space created. You are its organizer.");
+            return ok;
+          }}
         />
       )}
       {addOpen && (
@@ -323,7 +295,11 @@ export default function Home() {
             setProfile(person);
           }}
           onClose={() => setAddOpen(false)}
-          onCreate={person => setLocalPeople(current => [person, ...current])}
+          onCreate={async (person, opts) => {
+            const ok = await data.addPerson(person, opts);
+            if (ok) toast.success("Classmate added");
+            return ok;
+          }}
         />
       )}
       {facultyOpen && (
@@ -334,7 +310,11 @@ export default function Home() {
             setProfile(person);
           }}
           onClose={() => setFacultyOpen(false)}
-          onCreate={person => setLocalPeople(current => [...current, person])}
+          onCreate={async (person, opts) => {
+            const ok = await data.addPerson(person, opts);
+            if (ok) toast.success("Faculty profile added");
+            return ok;
+          }}
         />
       )}
     </BatchmateShell>
@@ -1094,7 +1074,7 @@ function BatchOverviewGraph({
             left: `${positions[index % positions.length].x}%`,
             top: `${positions[index % positions.length].y}%`,
           }}
-          href={`/b/${space.name.toLowerCase().replaceAll(" ", "-")}`}
+          href={`/b/${space.slug}`}
         >
           <span className="overview-node-seal">
             <UsersRound size={18} />
@@ -1212,7 +1192,7 @@ function Spaces({
                 <button
                   onClick={() =>
                     navigate(
-                      `/b/${space.name.toLowerCase().replaceAll(" ", "-")}`
+                      `/b/${space.slug}`
                     )
                   }
                 >
@@ -1229,7 +1209,7 @@ function Spaces({
           <b>Not seeing your chapter?</b>
           <p>
             Any batch representative can start a space with a name, graduation
-            year, and passcode.
+            and year.
           </p>
         </div>
         <button onClick={onCreate}>
@@ -1524,9 +1504,10 @@ function CreateSpaceModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (space: Space) => void;
+  onCreate: (name: string, year: number) => Promise<boolean>;
 }) {
   const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
   return (
     <div
       className="modal-backdrop"
@@ -1550,7 +1531,7 @@ function CreateSpaceModal({
             <span className="eyebrow">YOUR CIRCLE STARTS HERE</span>
             <h2>Space created.</h2>
             <p>
-              This space is saved in this browser and starts private.
+              You are its organizer. People request to join and you approve them.
             </p>
             <button className="button-primary" onClick={onClose}>
               Back to spaces <ArrowRight size={15} />
@@ -1561,24 +1542,20 @@ function CreateSpaceModal({
             <span className="eyebrow">MAKE A LITTLE ROOM FOR EVERYONE</span>
             <h2 id="create-space-heading">Start a new circle.</h2>
             <p>
-              Give your batch or chapter a name, year, and passcode. It
-              starts private.
+              Give your batch or chapter a name and year. It
+              starts private; people request to join and you approve them.
             </p>
             <form
-              onSubmit={e => {
+              onSubmit={async e => {
                 e.preventDefault();
                 const form = new FormData(e.currentTarget);
-                onCreate({
-                  name: String(form.get("spaceName")),
-                  detail: "A new private circle, started by its batch organizer.",
-                  members: 1,
-                  year: String(form.get("graduationYear")),
-                  published: false,
-                  tint: "blue",
-                  image: "",
-                  tag: "",
-                });
-                setDone(true);
+                setBusy(true);
+                const ok = await onCreate(
+                  String(form.get("spaceName")).trim(),
+                  Number(form.get("graduationYear"))
+                );
+                setBusy(false);
+                if (ok) setDone(true);
               }}
             >
               <label>
@@ -1601,24 +1578,15 @@ function CreateSpaceModal({
                     placeholder="e.g. 2026"
                   />
                 </label>
-                <label>
-                  PASSCODE
-                  <input
-                    required
-                    type="password"
-                    minLength={4}
-                    placeholder="At least 4 characters"
-                  />
-                </label>
               </div>
               <div className="modal-privacy">
                 <LockKeyhole size={15} />
                 <span>
-                  Private by default. Your passcode is not stored securely yet.
+                  Private by default. You approve who joins.
                 </span>
               </div>
               <button type="submit" className="button-primary create-submit">
-                Create private space <ArrowRight size={15} />
+                {busy ? "Creating…" : "Create private space"} <ArrowRight size={15} />
               </button>
             </form>
           </>
@@ -1630,37 +1598,29 @@ function CreateSpaceModal({
 
 function BatchSpacePage({
   slug,
-  peopleData,
-  spacesData,
+  data,
+  me,
   setProfile,
-  reunions,
-  setReunion,
-  memories,
-  setMemories,
-  onPublishChange,
 }: {
   slug: string;
-  peopleData: Person[];
-  spacesData: Array<Space>;
+  data: DataApi;
+  me: string;
   setProfile: (person: Person) => void;
-  reunions: Record<string, Reunion>;
-  setReunion: (spaceName: string, next: Reunion | null) => void;
-  memories: Memory[];
-  setMemories: (updater: (current: Memory[]) => Memory[]) => void;
-  onPublishChange: (name: string, published: boolean) => void;
 }) {
-  const space = spacesData.find(
-    item => item.name.toLowerCase().replaceAll(" ", "-") === slug
-  );
-  const [unlocked, setUnlocked] = useState(false);
+  const { people: peopleData, spaces: spacesData, reunions, memories } = data;
+  const space = spacesData.find(item => item.slug === slug);
   const [spaceTab, setSpaceTab] = useState<"Members" | "Gallery" | "Reunion planning">(
     "Members"
   );
-  const [published, setPublished] = useState(space?.published ?? false);
+  const mship = space ? data.memberships[space.id] : undefined;
+  const isOrganizer = mship?.role === "organizer" && mship.status === "approved";
+  const canModerate = isOrganizer || data.isAdmin;
+  const canEnter = data.isAdmin || mship?.status === "approved";
   const members = peopleData.filter(
-    person => space && person.batch === space.name
+    person => space && person.spaceId === space.id
   );
   const sections = Array.from(new Set(members.map(person => person.section)));
+  const requests = data.requests.filter(r => space && r.spaceId === space.id);
 
   if (!space) {
     return (
@@ -1680,9 +1640,6 @@ function BatchSpacePage({
   return (
     <div className="batch-page">
       <div className="batch-page-hero">
-        {space.image && (
-          <img src={space.image} alt="Alumni gathered together" />
-        )}
         <div className="batch-page-shade" />
         <div className="batch-page-hero-content">
           <span className="hero-chip">
@@ -1693,47 +1650,43 @@ function BatchSpacePage({
           </span>
           <h1>{space.name}</h1>
           <p>{space.detail}</p>
-          <span className="batch-member-count">
-            <UsersRound size={14} />
-            {space.members} classmates in the circle
-          </span>
+          {canEnter && (
+            <span className="batch-member-count">
+              <UsersRound size={14} />
+              {space.members} {space.members === 1 ? "member" : "members"} in the circle
+            </span>
+          )}
         </div>
       </div>
-      {!unlocked ? (
+      {!canEnter ? (
         <section className="batch-gate-card">
           <span className="batch-gate-icon">
             <LockKeyhole size={20} />
           </span>
           <span className="eyebrow">A PRIVATE SPACE FOR YOUR PEOPLE</span>
-          <h2>Good to see you back.</h2>
-          <p>
-            Enter the passcode to open this batch's member directory,
-            section groups, and class updates.
-          </p>
-          <form
-            onSubmit={event => {
-              event.preventDefault();
-              setUnlocked(true);
-            }}
-          >
-            <label htmlFor="batch-passcode">PASSCODE</label>
-            <div>
-              <input
-                id="batch-passcode"
-                type="password"
-                minLength={4}
-                required
-                placeholder="Enter your passcode"
-              />
-              <button className="button-primary">
-                Enter this space <ArrowRight size={15} />
+          {mship?.status === "pending" ? (
+            <>
+              <h2>Request sent.</h2>
+              <p>
+                An organizer of {space.name} will review your request. You will
+                see the space here once it is approved.
+              </p>
+            </>
+          ) : (
+            <>
+              <h2>Ask to join this space.</h2>
+              <p>
+                Members see the batch's directory, gallery and reunion plans. An
+                organizer approves each request.
+              </p>
+              <button
+                className="button-primary"
+                onClick={() => data.requestJoin(space.id)}
+              >
+                Request to join <ArrowRight size={15} />
               </button>
-            </div>
-          </form>
-          <small>
-            <ShieldCheck size={13} /> Any passcode of 4+ characters opens the
-            space; this is not a secure login yet.
-          </small>
+            </>
+          )}
         </section>
       ) : (
         <>
@@ -1742,26 +1695,19 @@ function BatchSpacePage({
               <span className="eyebrow">YOUR CLASS, STILL CONNECTED</span>
               <h2>Right where we left off.</h2>
             </div>
-            <button
-              className={published ? "button-primary" : "button-secondary"}
-              onClick={() => {
-                const next = !published;
-                setPublished(next);
-                onPublishChange(space.name, next);
-                toast.success(
-                  next
-                    ? "Published to the network map"
-                    : "Space returned to private",
-                  {
-                    description:
-                      "Publishing is saved in this browser only.",
-                  }
-                );
-              }}
-            >
-              {published ? <Globe2 size={15} /> : <LockKeyhole size={15} />}{" "}
-              {published ? "Published to network" : "Private · click to opt in"}
-            </button>
+            {canModerate ? (
+              <button
+                className={space.published ? "button-primary" : "button-secondary"}
+                onClick={() => data.setPublished(space.id, !space.published)}
+              >
+                {space.published ? <Globe2 size={15} /> : <LockKeyhole size={15} />}{" "}
+                {space.published ? "Published to network" : "Private · click to opt in"}
+              </button>
+            ) : (
+              <span className="publish-pill">
+                {space.published ? "Published to network" : "Private"}
+              </span>
+            )}
           </div>
           <div className="batch-tabs" role="tablist">
             {(["Members", "Gallery", "Reunion planning"] as const).map(tab => (
@@ -1779,8 +1725,13 @@ function BatchSpacePage({
           {spaceTab === "Gallery" && (
             <SpaceGallery
               spaceName={space.name}
+              me={me}
+              canModerate={canModerate}
               memories={memories}
-              setMemories={setMemories}
+              onAdd={data.addMemory}
+              onTogglePublic={data.setMemoryPublic}
+              onModerate={data.moderateMemory}
+              onDelete={data.deleteMemory}
             />
           )}
           {spaceTab === "Reunion planning" && (
@@ -1788,15 +1739,42 @@ function BatchSpacePage({
               alumni={peopleData.filter(p => p.batch !== "Faculty")}
               spaceName={space.name}
               reunion={reunions[space.name]}
-              onChange={next => setReunion(space.name, next)}
+              readOnly={!canModerate}
+              onChange={next => data.saveReunion(space.name, next)}
             />
           )}
           {spaceTab === "Members" && (
           <>
+          {isOrganizer && requests.length > 0 && (
+            <section className="moderation-queue">
+              <h4>Requests to join ({requests.length})</h4>
+              <ul className="join-request-list">
+                {requests.map(r => (
+                  <li key={r.userId}>
+                    <b>{r.name}</b>
+                    <span className="memory-actions">
+                      <button
+                        className="button-primary memory-toggle"
+                        onClick={() => data.reviewRequest(r, true)}
+                      >
+                        Approve
+                      </button>
+                      <button
+                        className="button-secondary memory-toggle"
+                        onClick={() => data.reviewRequest(r, false)}
+                      >
+                        Decline
+                      </button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <div className="batch-space-note">
             <ShieldCheck size={15} />
             <span>
-              {published
+              {space.published
                 ? "This space is opted in to the network map."
                 : "Only members in this batch can see its people and contact details."}
             </span>
@@ -1879,7 +1857,10 @@ function AddFacultyModal({
   faculty: Person[];
   onOpenExisting: (person: Person) => void;
   onClose: () => void;
-  onCreate: (person: Person) => void;
+  onCreate: (
+    person: Person,
+    opts: { photo?: string; contact?: string }
+  ) => Promise<boolean>;
 }) {
   const [facultyName, setFacultyName] = useState("");
   const [photo, setPhoto] = useState("");
@@ -1911,7 +1892,7 @@ function AddFacultyModal({
           community’s faculty directory.
         </p>
         <form
-          onSubmit={event => {
+          onSubmit={async event => {
             event.preventDefault();
             if (existing && !allowSeparate) return;
             const form = new FormData(event.currentTarget);
@@ -1919,7 +1900,7 @@ function AddFacultyModal({
             const department = String(form.get("department")).trim();
             const service = String(form.get("service")).trim();
             const role = String(form.get("role")).trim() || "Faculty & Staff";
-            onCreate({
+            const ok = await onCreate({
               id: `faculty-${Date.now()}`,
               name,
               nickname: name.split(/\s+/)[0],
@@ -1944,12 +1925,8 @@ function AddFacultyModal({
               bio: String(
                 form.get("bio") || "A valued member of the school community."
               ),
-            });
-            toast.success("Faculty profile added", {
-              description:
-                "It now appears in this browser’s faculty directory.",
-            });
-            onClose();
+            }, { photo: photo || undefined });
+            if (ok) onClose();
           }}
         >
           <PhotoField
@@ -2041,7 +2018,10 @@ function AddClassmateModal({
   peopleData: Person[];
   onOpenExisting: (person: Person) => void;
   onClose: () => void;
-  onCreate: (person: Person) => void;
+  onCreate: (
+    person: Person,
+    opts: { photo?: string; contact?: string }
+  ) => Promise<boolean>;
 }) {
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState("");
@@ -2075,7 +2055,7 @@ function AddClassmateModal({
           profile.
         </p>
         <form
-          onSubmit={event => {
+          onSubmit={async event => {
             event.preventDefault();
             if (duplicate && !allowSeparate) return;
             const form = new FormData(event.currentTarget);
@@ -2083,7 +2063,7 @@ function AddClassmateModal({
             const year = Number(form.get("batchYear"));
             const deathYear = Number(form.get("deathYear")) || undefined;
             const nickname = String(form.get("nickname") || "").trim();
-            onCreate({
+            const ok = await onCreate({
               id: `local-${Date.now()}`,
               name: fullName,
               nickname: nickname || fullName.split(" ")[0],
@@ -2110,11 +2090,11 @@ function AddClassmateModal({
               memorial: Boolean(deathYear),
               emailOrSocial: String(form.get("contact") || "") || undefined,
               mentor: String(form.get("mentor") || "") || undefined,
+            }, {
+              photo: photo || undefined,
+              contact: String(form.get("contact") || "").trim() || undefined,
             });
-            toast.success("Classmate added", {
-              description: "Saved in this browser only.",
-            });
-            onClose();
+            if (ok) onClose();
           }}
         >
           <PhotoField
