@@ -1,0 +1,99 @@
+export type Task = { id: string; text: string; done: boolean; due?: string };
+
+export type Committee = {
+  id: string;
+  name: string;
+  chair: string;
+  members: string;
+  tasks: Task[];
+};
+
+export type Txn = {
+  id: string;
+  kind: "income" | "expense";
+  category: string;
+  description: string;
+  amount: number;
+  status: "planned" | "settled";
+};
+
+export type Rsvp = {
+  id: string;
+  name: string;
+  status: "going" | "maybe" | "declined";
+  guests: number;
+  note?: string;
+};
+
+export type Reunion = {
+  title: string;
+  date: string; // yyyy-mm-dd
+  time: string; // hh:mm
+  venue: string;
+  address: string;
+  dressCode: string;
+  ticketPrice: number;
+  rsvpDeadline: string;
+  capacity: number;
+  description: string;
+  projectNote: string; // scholarship / batch project announcement
+  contact: string;
+  budgetTarget: number;
+  committees: Committee[];
+  txns: Txn[];
+  rsvps: Rsvp[];
+};
+
+export const emptyReunion = (title = ""): Reunion => ({
+  title,
+  date: "",
+  time: "",
+  venue: "",
+  address: "",
+  dressCode: "",
+  ticketPrice: 0,
+  rsvpDeadline: "",
+  capacity: 0,
+  description: "",
+  projectNote: "",
+  contact: "",
+  budgetTarget: 0,
+  committees: [],
+  txns: [],
+  rsvps: [],
+});
+
+export const newId = () =>
+  `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+export const money = (n: number) =>
+  n.toLocaleString(undefined, { style: "currency", currency: "USD" });
+
+export function daysUntil(date: string): number | null {
+  if (!date) return null;
+  const target = new Date(`${date}T00:00:00`).getTime();
+  if (Number.isNaN(target)) return null;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((target - today.getTime()) / 86_400_000);
+}
+
+export function formatDate(date: string, time?: string): string {
+  if (!date) return "Date to be announced";
+  const d = new Date(`${date}T${time || "00:00"}:00`);
+  if (Number.isNaN(d.getTime())) return date;
+  const day = d.toLocaleDateString(undefined, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+  return time
+    ? `${day} · ${d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })}`
+    : day;
+}
+
+export const headcount = (r: Reunion) =>
+  r.rsvps
+    .filter(x => x.status === "going")
+    .reduce((sum, x) => sum + 1 + Math.max(0, x.guests), 0);

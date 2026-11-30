@@ -26,6 +26,12 @@ import {
   X,
 } from "lucide-react";
 import { BatchmateShell } from "@/components/BatchmateShell";
+import { NameCombobox } from "@/components/NameCombobox";
+import { PhotoField } from "@/components/PhotoField";
+import { ReunionPlanner } from "@/components/ReunionPlanner";
+import { useStoredState } from "@/hooks/useStoredState";
+import type { Reunion } from "@/data/reunion";
+import HomecomingPage from "./Homecoming";
 import NetworkGraph from "@/components/NetworkGraph";
 import { avatarFor, type Person, type Space } from "@/data/types";
 import "./batchmate.css";
@@ -77,26 +83,6 @@ const pathToTitle: Record<
       "One more night in the school hall. One more story at the same old table.",
   },
 };
-
-function useStoredState<T>(key: string, initial: T) {
-  const [value, setValue] = useState<T>(() => {
-    if (typeof window === "undefined") return initial;
-    try {
-      const raw = window.localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : initial;
-    } catch {
-      return initial;
-    }
-  });
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch {
-      /* storage unavailable */
-    }
-  }, [key, value]);
-  return [value, setValue] as const;
-}
 
 export default function Home() {
   const [path, navigate] = useLocation();
@@ -157,6 +143,17 @@ export default function Home() {
   const [publicationUpdates, setPublicationUpdates] = useStoredState<
     Record<string, boolean>
   >("batchmate-publication", {});
+  const [reunions, setReunions] = useStoredState<Record<string, Reunion>>(
+    "batchmate-reunions",
+    {}
+  );
+  const setReunion = (spaceName: string, next: Reunion | null) =>
+    setReunions(current => {
+      const copy = { ...current };
+      if (next) copy[spaceName] = next;
+      else delete copy[spaceName];
+      return copy;
+    });
   const peopleData = localPeople;
   const facultyData = useMemo(
     () => peopleData.filter(person => person.batch === "Faculty"),
@@ -254,13 +251,21 @@ export default function Home() {
     ) : routePath === "/gallery" ? (
       <Gallery />
     ) : routePath === "/homecoming" ? (
-      <Homecoming />
+      <HomecomingPage
+        header={<PageHeader path="/homecoming" />}
+        spacesData={spacesData}
+        reunions={reunions}
+        setReunion={setReunion}
+        navigate={communityNavigate}
+      />
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
         slug={routePath.slice(3)}
         peopleData={peopleData}
         spacesData={spacesData}
         setProfile={setProfile}
+        reunions={reunions}
+        setReunion={setReunion}
         onPublishChange={(name, published) =>
           setPublicationUpdates(current => ({ ...current, [name]: published }))
         }
@@ -296,12 +301,21 @@ export default function Home() {
       {addOpen && (
         <AddClassmateModal
           peopleData={peopleData}
+          onOpenExisting={person => {
+            setAddOpen(false);
+            setProfile(person);
+          }}
           onClose={() => setAddOpen(false)}
           onCreate={person => setLocalPeople(current => [person, ...current])}
         />
       )}
       {facultyOpen && (
         <AddFacultyModal
+          faculty={facultyData}
+          onOpenExisting={person => {
+            setFacultyOpen(false);
+            setProfile(person);
+          }}
           onClose={() => setFacultyOpen(false)}
           onCreate={person => setLocalPeople(current => [...current, person])}
         />
@@ -1424,21 +1438,6 @@ function Gallery() {
   );
 }
 
-function Homecoming() {
-  return (
-    <div>
-      <PageHeader path="/homecoming" />
-      <div className="empty-state">
-        <div className="empty-icon">
-          <CalendarDays size={24} />
-        </div>
-        <h3>No homecoming scheduled.</h3>
-        <p>Reunion events and RSVPs are not available yet.</p>
-      </div>
-    </div>
-  );
-}
-
 function ProfileModal({
   person,
   onClose,
@@ -1508,17 +1507,6 @@ function ProfileModal({
               </span>
             )}
           </div>
-          <button
-            className="button-primary profile-message"
-            onClick={() =>
-              toast.success("Say hello", {
-                description:
-                  "Messaging is a planned feature. Personal contact details stay private.",
-              })
-            }
-          >
-            Say hello <ArrowRight size={15} />
-          </button>
           <div className="private-contact">
             <LockKeyhole size={13} /> Contact details are only visible to
             members in this person's batch space.
@@ -1643,18 +1631,25 @@ function BatchSpacePage({
   peopleData,
   spacesData,
   setProfile,
+  reunions,
+  setReunion,
   onPublishChange,
 }: {
   slug: string;
   peopleData: Person[];
   spacesData: Array<Space>;
   setProfile: (person: Person) => void;
+  reunions: Record<string, Reunion>;
+  setReunion: (spaceName: string, next: Reunion | null) => void;
   onPublishChange: (name: string, published: boolean) => void;
 }) {
   const space = spacesData.find(
     item => item.name.toLowerCase().replaceAll(" ", "-") === slug
   );
   const [unlocked, setUnlocked] = useState(false);
+  const [spaceTab, setSpaceTab] = useState<"Members" | "Reunion planning">(
+    "Members"
+  );
   const [published, setPublished] = useState(space?.published ?? false);
   const members = peopleData.filter(
     person => space && person.batch === space.name
@@ -1762,6 +1757,28 @@ function BatchSpacePage({
               {published ? "Published to network" : "Private · click to opt in"}
             </button>
           </div>
+          <div className="batch-tabs" role="tablist">
+            {(["Members", "Reunion planning"] as const).map(tab => (
+              <button
+                key={tab}
+                role="tab"
+                aria-selected={spaceTab === tab}
+                className={spaceTab === tab ? "selected" : ""}
+                onClick={() => setSpaceTab(tab)}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+          {spaceTab === "Reunion planning" && (
+            <ReunionPlanner
+              spaceName={space.name}
+              reunion={reunions[space.name]}
+              onChange={next => setReunion(space.name, next)}
+            />
+          )}
+          {spaceTab === "Members" && (
+          <>
           <div className="batch-space-note">
             <ShieldCheck size={15} />
             <span>
@@ -1831,6 +1848,8 @@ function BatchSpacePage({
               Meet faculty & staff <ArrowRight size={14} />
             </a>
           </section>
+          </>
+          )}
         </>
       )}
     </div>
@@ -1838,12 +1857,24 @@ function BatchSpacePage({
 }
 
 function AddFacultyModal({
+  faculty,
+  onOpenExisting,
   onClose,
   onCreate,
 }: {
+  faculty: Person[];
+  onOpenExisting: (person: Person) => void;
   onClose: () => void;
   onCreate: (person: Person) => void;
 }) {
+  const [facultyName, setFacultyName] = useState("");
+  const [photo, setPhoto] = useState("");
+  const existing = faculty.find(
+    person =>
+      person.name.trim().toLowerCase() === facultyName.trim().toLowerCase() &&
+      facultyName.trim().length > 2
+  );
+  const [allowSeparate, setAllowSeparate] = useState(false);
   return (
     <div
       className="modal-backdrop"
@@ -1868,6 +1899,7 @@ function AddFacultyModal({
         <form
           onSubmit={event => {
             event.preventDefault();
+            if (existing && !allowSeparate) return;
             const form = new FormData(event.currentTarget);
             const name = String(form.get("fullName")).trim();
             const department = String(form.get("department")).trim();
@@ -1887,7 +1919,7 @@ function AddFacultyModal({
               service: service || "Years of service not listed",
               city: "Not listed",
               industry: "Education",
-              image: avatarFor(String(form.get("fullName") || "")),
+              image: photo || avatarFor(name),
               initials: name
                 .split(/\s+/)
                 .map(part => part[0])
@@ -1906,10 +1938,48 @@ function AddFacultyModal({
             onClose();
           }}
         >
+          <PhotoField
+            value={photo}
+            fallback={avatarFor(facultyName || "?")}
+            onChange={setPhoto}
+          />
           <label>
             FULL NAME
-            <input name="fullName" required placeholder="e.g. Jordan Lee" />
+            <NameCombobox
+              value={facultyName}
+              onChange={value => {
+                setFacultyName(value);
+                setAllowSeparate(false);
+              }}
+              candidates={faculty}
+              onPickExisting={person => {
+                toast("Already in the faculty directory", {
+                  description: `${person.name} is already listed.`,
+                });
+                onOpenExisting(person);
+              }}
+              placeholder="Search or type a name, e.g. Jordan Lee"
+            />
           </label>
+          {existing && !allowSeparate && (
+            <div className="duplicate-suggestion">
+              <span className="duplicate-suggestion-mark">
+                <UsersRound size={17} />
+              </span>
+              <div>
+                <b>{existing.name} is already listed.</b>
+                <p>Open their profile instead of creating a duplicate?</p>
+                <div>
+                  <button type="button" onClick={() => onOpenExisting(existing)}>
+                    Open existing profile <ArrowRight size={13} />
+                  </button>
+                  <button type="button" onClick={() => setAllowSeparate(true)}>
+                    Create separate profile
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
           <div className="create-form-row">
             <label>
               ROLE OR TITLE
@@ -1950,14 +2020,17 @@ function AddFacultyModal({
 
 function AddClassmateModal({
   peopleData,
+  onOpenExisting,
   onClose,
   onCreate,
 }: {
   peopleData: Person[];
+  onOpenExisting: (person: Person) => void;
   onClose: () => void;
   onCreate: (person: Person) => void;
 }) {
   const [name, setName] = useState("");
+  const [photo, setPhoto] = useState("");
   const [allowSeparate, setAllowSeparate] = useState(false);
   const [linked, setLinked] = useState(false);
   const duplicate = peopleData.find(
@@ -2007,7 +2080,7 @@ function AddClassmateModal({
               section: String(form.get("section") || "Unlisted"),
               city: String(form.get("city") || ""),
               industry: String(form.get("industry") || "Other"),
-              image: avatarFor(fullName),
+              image: photo || avatarFor(fullName),
               initials: fullName
                 .split(/\s+/)
                 .map(part => part[0])
@@ -2030,18 +2103,28 @@ function AddClassmateModal({
             onClose();
           }}
         >
+          <PhotoField
+            value={photo}
+            fallback={avatarFor(name || "?")}
+            onChange={setPhoto}
+          />
           <label>
             FULL NAME
-            <input
-              required
-              name="fullName"
+            <NameCombobox
               value={name}
-              onChange={event => {
-                setName(event.target.value);
+              onChange={value => {
+                setName(value);
                 setAllowSeparate(false);
                 setLinked(false);
               }}
-              placeholder="e.g. Jordan Lee"
+              candidates={peopleData}
+              onPickExisting={person => {
+                toast("Already in the directory", {
+                  description: `${person.name} is already listed.`,
+                });
+                onOpenExisting(person);
+              }}
+              placeholder="Search or type a name, e.g. Jordan Lee"
             />
           </label>
           {duplicate && !linked && (

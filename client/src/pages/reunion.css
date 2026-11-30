@@ -1,0 +1,530 @@
+/* Name combobox & photo field (add classmate / faculty) */
+.name-combobox {
+  position: relative;
+}
+.name-combobox-list {
+  position: absolute;
+  z-index: 30;
+  left: 0;
+  right: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 14px 34px rgba(9, 29, 80, 0.16);
+  max-height: 280px;
+  overflow: auto;
+}
+.name-combobox-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.name-combobox-list li.is-active,
+.name-combobox-list li:hover {
+  background: var(--sky-2);
+}
+.name-combobox-list img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.name-combobox-list b {
+  display: block;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.name-combobox-list small {
+  display: block;
+  color: #768197;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+}
+.name-combobox-list li.name-combobox-new {
+  cursor: default;
+  color: #768197;
+  font-size: 12px;
+  background: none;
+}
+.photo-field {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+.photo-field > img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: var(--sky-2);
+}
+.photo-field-label {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #768197;
+  margin-bottom: 6px;
+}
+.photo-field-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.photo-field small {
+  display: block;
+  margin-top: 6px;
+  color: #768197;
+}
+.photo-field-remove {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #768197;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Reunion forms */
+.reunion-form {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.reunion-form label,
+.homecoming-space-pick label,
+.budget-target {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #768197;
+}
+.reunion-form input,
+.reunion-form textarea,
+.homecoming-space-pick select,
+.planner-inline-form input,
+.planner-inline-form select,
+.task-add input,
+.rsvp-form input,
+.rsvp-form select,
+.rsvp-list select,
+.budget-target input {
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink);
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-width: 0;
+}
+.reunion-form textarea {
+  resize: vertical;
+}
+.reunion-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.reunion-form-actions,
+.planner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+/* Homecoming page */
+.homecoming-space-pick {
+  margin: 0 0 18px;
+  max-width: 320px;
+}
+.homecoming-form-panel {
+  padding: 26px;
+}
+.homecoming-form-panel h2 {
+  font-family: var(--serif);
+  margin: 6px 0 18px;
+}
+.homecoming-hero-plain {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  padding: 28px 30px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--navy), var(--navy-2));
+  color: #fff;
+  margin-bottom: 18px;
+}
+.homecoming-hero-plain h2 {
+  font-family: var(--serif);
+  font-size: 32px;
+  margin: 6px 0 8px;
+}
+.homecoming-hero-plain .eyebrow {
+  color: var(--gold);
+}
+.homecoming-hero-plain p {
+  margin: 0;
+  max-width: 60ch;
+  color: #dbe4f7;
+}
+.countdown-card {
+  text-align: center;
+  min-width: 120px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.countdown-card small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.countdown-card b {
+  font-family: var(--serif);
+  font-size: 40px;
+  font-weight: 600;
+}
+.rsvp-counts,
+.planner-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.rsvp-counts > div,
+.planner-stats > div {
+  background: var(--sky-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.rsvp-counts b,
+.planner-stats b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 22px;
+}
+.rsvp-counts small,
+.planner-stats small {
+  color: #768197;
+}
+.planner-stats b.negative,
+.txn-table .num.expense {
+  color: #b3261e;
+}
+.txn-table .num.income {
+  color: #1d7a46;
+}
+.rsvp-warning {
+  color: #8a5a00;
+  background: #fff6e0;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 0 0 10px;
+}
+.rsvp-form,
+.planner-inline-form,
+.task-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.rsvp-form input[name="name"],
+.planner-inline-form input {
+  flex: 1 1 160px;
+}
+.rsvp-form input[name="note"] {
+  flex: 1 1 200px;
+}
+.rsvp-form input[name="guests"] {
+  width: 90px;
+}
+.rsvp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 340px;
+  overflow: auto;
+}
+.rsvp-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.rsvp-list li > div {
+  flex: 1;
+  min-width: 0;
+}
+.rsvp-list small {
+  display: block;
+  color: #768197;
+}
+.announcement-card p {
+  margin: 4px 0 0;
+}
+.announcement-check {
+  color: var(--blue);
+}
+.planner-note {
+  color: #768197;
+  margin: 12px 0;
+  max-width: 70ch;
+}
+.planner-empty {
+  color: #768197;
+  padding: 14px 0;
+}
+.icon-only {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: #768197;
+  padding: 6px;
+  border-radius: 8px;
+  display: inline-flex;
+}
+.icon-only:hover {
+  background: var(--sky-2);
+  color: #b3261e;
+}
+
+/* Reunion planner (inside batch spaces) */
+.batch-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 18px 0;
+}
+.batch-tabs button,
+.planner-tabs button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #768197;
+}
+.batch-tabs button.selected,
+.planner-tabs button.selected {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+.planner {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px;
+}
+.planner-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.planner-head h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  margin: 4px 0;
+}
+.planner-head p {
+  margin: 0;
+  color: #768197;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.planner-tabs {
+  display: flex;
+  gap: 6px;
+}
+.planner-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 24px;
+  margin: 14px 0;
+}
+.planner-facts dt {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #768197;
+  text-transform: uppercase;
+}
+.planner-facts dd {
+  margin: 2px 0 0;
+}
+.planner-danger {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: #b3261e;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.committee-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+.committee-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  background: var(--paper);
+}
+.committee-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.committee-card h4 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 18px;
+}
+.committee-card small,
+.committee-members {
+  color: #768197;
+}
+.committee-members {
+  margin: 6px 0;
+}
+.task-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.task-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.task-list li label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+  cursor: pointer;
+}
+.task-list .is-done {
+  text-decoration: line-through;
+  color: #768197;
+}
+.task-add input[name="text"] {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+.txn-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+}
+.txn-table th,
+.txn-table td {
+  text-align: left;
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.txn-table .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.status-pill {
+  border: 0;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  font-size: 12px;
+  background: #fff6e0;
+  color: #8a5a00;
+}
+.status-pill.settled {
+  background: #e4f5ea;
+  color: #1d7a46;
+}
+.budget-target {
+  max-width: 220px;
+}
+.category-breakdown {
+  margin-top: 18px;
+  display: grid;
+  gap: 8px;
+}
+.category-breakdown > div {
+  display: grid;
+  grid-template-columns: 140px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.category-breakdown i {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--blue);
+}
+@media (max-width: 700px) {
+  .homecoming-hero-plain {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Combobox list sits inside a modal <label>; reset inherited label typography */
+.create-modal .name-combobox-list li {
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  font-weight: 400;
+  color: var(--ink);
+}
+.create-modal .name-combobox-list b {
+  font-size: 13px;
+}
+.create-modal .name-combobox-list small {
+  font-size: 11px;
+  color: #768197;
+}
+.create-modal .name-combobox-list li.name-combobox-new {
+  font-size: 12px;
+  color: #768197;
+}
+.create-modal .photo-field-label {
+  font-size: 10px;
+}
+.create-modal .photo-field small {
+  font-size: 11px;
+}
+.create-modal .photo-field .button-secondary {
+  height: auto;
+  font-size: 12px;
+}
