@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","outline":"#75777e","background":"#f8f9ff","surface-container-low":"#eff4ff","on-secondary-container":"#1d3989","inverse-primary":"#b9c7e4","on-primary":"#ffffff","surface-dark":"#070f1e","error-container":"#ffdad6","scholastic-chalk":"#f8fafc","secondary-fixed":"#dce1ff","surface-bright":"#f8f9ff","memorial-gold":"#d97706","on-primary-fixed-variant":"#39475f","on-tertiary-fixed":"#00174b","surface-container-highest":"#d3e4fe","tertiary-container":"#00174b","primary-container":"#0d1c32","graph-node-batch":"#38bdf8","primary":"#000000","graph-node-memorial":"#94a3b8","on-tertiary":"#ffffff","surface-tint":"#515f78","surface-container":"#e5eeff","outline-variant":"#c5c6cd","vellum-warm":"#f1f5f9","tertiary":"#000000","on-tertiary-fixed-variant":"#003ea8","secondary-fixed-dim":"#b6c4ff","secondary":"#4059aa","error":"#ba1a1a","on-surface-variant":"#44474d","surface-container-lowest":"#ffffff","on-background":"#0b1c30","on-error-container":"#93000a","surface-variant":"#d3e4fe","on-tertiary-container":"#497cff","graph-edge-bridge":"#60a5fa","graph-node-faculty":"#f59e0b","on-primary-container":"#76849f","on-primary-fixed":"#0d1c32","tertiary-fixed":"#dbe1ff","secondary-container":"#8fa7fe","surface":"#f8f9ff","primary-fixed":"#d6e3ff","tertiary-fixed-dim":"#b4c5ff","on-surface":"#0b1c30","on-error":"#ffffff","on-secondary-fixed":"#00164e","primary-fixed-dim":"#b9c7e4","on-secondary-fixed-variant":"#264191","surface-dim":"#cbdbf5","inverse-on-surface":"#eaf1ff","surface-container-high":"#dce9ff","inverse-surface":"#213145"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-2xl":"4rem","gutter":"1.5rem","margin":"3rem","space-sm":"0.5rem","space-lg":"1.5rem","margin-mobile":"1rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","space-xl":"2.5rem"},fontFamily:{"display-lg":["\"Source Serif 4\""],"headline-lg":["\"Source Serif 4\""],"body-lg":["Manrope"],"title-md":["Manrope"],"headline-xl":["\"Source Serif 4\""],"label-sm":["Manrope"],"display-lg-mobile":["\"Source Serif 4\""],"label-md":["Manrope"],"headline-sm":["\"Source Serif 4\""],"body-md":["Manrope"],"body-sm":["Manrope"],"headline-xl-mobile":["\"Source Serif 4\""],"code-sm":["Space Mono"]},fontSize:{"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,28,48,0.06)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><img alt="BatchMate Graduation Community Logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCkniR4VsVOaw62PuVC36B-Owjnx-fwVw8kTwz2fQKj09KTCZYPbSmDv8ZQnepE_3HXdxdb9Jb3xhPh2katDJrJ1RaubhHahuR0ocH9uawhCVNUDrHBsu67jvujhLkHFMUchjShURj0m6WU4nY9pJrBb0AQYXaFbSF-ExZpjAteElJwKUCCytKnQSi28-56kTL4tuCt5_R7kfWT0r7VQwxqVa27LlTnsK0jtgsk_1oYtwgYDC-jU_sN6Nu6"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">BatchMate</span><span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-low text-secondary font-medium hidden sm:inline-block">ALUMNI NET</span></div><div class="h-5 w-[1px] bg-outline-variant hidden md:block"></div><div class="relative hidden md:flex items-center"><button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-[16px] text-secondary">school</span><span>Batch 1998 — High School</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></button></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-on-surface font-semibold rounded-lg"><a aria-current="page" class="px-space-sm py-1.5 transition-colors bg-surface-container text-on-surface font-semibold rounded-lg" data-path="network-map" href="#">Network Map</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="directory" href="#">Directory</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty &amp; Mentors</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="yearbook-and-events" href="#">Yearbook &amp; Events</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam</a></nav><div class="flex items-center gap-space-sm flex-shrink-0"><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-graph-edge-bridge animate-pulse"></span><span>Published to Network Map</span></div><div class="relative hidden sm:block"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-44 md:w-56 pl-8 pr-3 py-1.5 bg-surface-container-low focus:bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant rounded-lg text-body-sm font-body-sm transition-colors outline-none focus:ring-1 focus:ring-secondary" placeholder="Search alumni, faculty..." type="text"/></div><button class="flex items-center gap-1 px-space-sm py-1.5 bg-vellum-warm hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-memorial-gold">key</span><span class="hidden sm:inline">Steward Unlock</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<div class="relative w-full h-[calc(100vh-64px)] overflow-hidden bg-surface-dark select-none flex">
+<!-- Central Interactive Graph Canvas Viewport -->
+<div class="relative flex-1 h-full overflow-hidden cursor-grab active:cursor-grabbing" id="graph-viewport">
+<!-- Graph Dark Ambient Glows -->
+<div class="absolute inset-0 pointer-events-none opacity-30">
+<div class="absolute top-1/4 left-1/3 w-96 h-96 rounded-full bg-graph-node-batch/10 blur-3xl"></div>
+<div class="absolute bottom-1/3 right-1/4 w-[480px] h-[480px] rounded-full bg-secondary-container/10 blur-3xl"></div>
+<div class="absolute top-1/2 left-2/3 w-72 h-72 rounded-full bg-graph-node-faculty/10 blur-3xl"></div>
+</div>
+<!-- Top Graph Control Toolbar -->
+<div class="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+<!-- Left Controls: Dual Mode Toggle & Search -->
+<div class="flex items-center gap-3 pointer-events-auto">
+<!-- Dual-Mode Toggle -->
+<div class="flex items-center p-1 bg-primary-container/90 backdrop-blur-md rounded-lg shadow-xl shadow-surface-dark/50">
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary bg-secondary text-label-md font-label-md transition-all shadow-sm" id="view-member-btn">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+<span>Member Network</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary-container hover:text-on-primary text-label-md font-label-md transition-all" id="view-batch-btn">
+<span class="material-symbols-outlined text-[16px]">domain</span>
+<span>Batch Lineage</span>
+</button>
+</div>
+<!-- Quick Node Search -->
+<div class="relative flex items-center shadow-xl shadow-surface-dark/50">
+<span class="material-symbols-outlined absolute left-3 text-on-primary-container text-[18px]">search</span>
+<input class="w-64 md:w-80 pl-9 pr-8 py-2 bg-primary-container/90 backdrop-blur-md text-scholastic-chalk placeholder:text-on-primary-container text-body-sm font-body-sm rounded-lg outline-none focus:bg-primary-container transition-all" id="graph-search" placeholder="Find alumnus, mentor, or society..." type="text"/>
+<button class="absolute right-2.5 hidden text-on-primary-container hover:text-on-primary" id="clear-search">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+</div>
+<!-- Right Controls: Filters, Sliders, and Canvas Controls -->
+<div class="flex items-center gap-2 pointer-events-auto">
+<!-- Faculty Bridges Toggle Button -->
+<button class="flex items-center gap-2 px-3 py-2 rounded-lg bg-primary-container/90 backdrop-blur-md hover:bg-primary-container text-scholastic-chalk text-label-md font-label-md transition-all shadow-xl shadow-surface-dark/50" id="faculty-toggle">
+<span class="material-symbols-outlined text-graph-node-faculty text-[18px]" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="hidden sm:inline">Faculty Bridges</span>
+<span class="w-2 h-2 rounded-full bg-graph-node-faculty" id="faculty-status"></span>
+</button>
+<!-- Org/Section Filter Dropdown -->
+<div class="relative">
+<select class="appearance-none pl-3 pr-8 py-2 bg-primary-container/90 backdrop-blur-md text-scholastic-chalk text-label-md font-label-md rounded-lg outline-none cursor-pointer hover:bg-primary-container transition-all shadow-xl shadow-surface-dark/50" id="society-filter">
+<option value="all">All Sectors &amp; Guilds</option>
+<option value="debate">Debate &amp; Forensics</option>
+<option value="cs">CS &amp; Turing Guild</option>
+<option value="varsity">Varsity Athletics</option>
+<option value="journal">The Sentinel Gazette</option>
+<option value="faculty">Senior Faculty Fellowship</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-on-primary-container text-[18px]">arrow_drop_down</span>
+</div>
+<!-- Density Slider popover trigger container -->
+<div class="hidden xl:flex items-center gap-2 px-3 py-2 bg-primary-container/90 backdrop-blur-md rounded-lg shadow-xl shadow-surface-dark/50">
+<span class="text-on-primary-container text-label-sm font-label-sm tracking-wider uppercase">Density</span>
+<input class="w-20 accent-graph-node-batch cursor-pointer h-1.5 bg-surface-dark rounded-lg" id="cluster-density" max="120" min="30" type="range" value="70"/>
+</div>
+<!-- Zoom HUD -->
+<div class="flex items-center bg-primary-container/90 backdrop-blur-md rounded-lg shadow-xl shadow-surface-dark/50 overflow-hidden">
+<button class="p-2 text-on-primary-container hover:text-on-primary hover:bg-secondary/40 transition-colors" id="zoom-in" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<button class="px-2 py-1 text-code-sm font-code-sm text-on-primary-container hover:text-on-primary hover:bg-secondary/40 transition-colors" id="zoom-reset" title="Reset View">
+              100%
+            </button>
+<button class="p-2 text-on-primary-container hover:text-on-primary hover:bg-secondary/40 transition-colors" id="zoom-out" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<button class="p-2 text-on-primary-container hover:text-on-primary hover:bg-secondary/40 transition-colors" id="fit-screen" title="Recenter Graph">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Graph Canvas SVG Container -->
+<div class="w-full h-full origin-center transition-transform duration-100 ease-out" id="canvas-transform">
+<svg class="w-full h-full pointer-events-auto" id="network-svg" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Background Academic Grid Pattern -->
+<pattern height="48" id="graph-grid" patternunits="userSpaceOnUse" width="48">
+<circle cx="24" cy="24" fill="#39475f" fill-opacity="0.35" r="0.75"></circle>
+</pattern>
+<!-- Line Gradients for Obsidian Graph Links -->
+<lineargradient id="grad-batch" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="#60a5fa" stop-opacity="0.15"></stop>
+</lineargradient>
+<lineargradient id="grad-faculty" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+<stop offset="100%" stop-color="#d97706" stop-opacity="0.2"></stop>
+</lineargradient>
+<lineargradient id="grad-bridge" x1="0%" x2="100%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#60a5fa" stop-opacity="0.75"></stop>
+<stop offset="100%" stop-color="#8fa7fe" stop-opacity="0.3"></stop>
+</lineargradient>
+<!-- Radial glows for active node states -->
+<radialgradient cx="50%" cy="50%" id="glow-cyan" r="50%">
+<stop offset="0%" stop-color="#38bdf8" stop-opacity="0.6"></stop>
+<stop offset="100%" stop-color="#38bdf8" stop-opacity="0"></stop>
+</radialgradient>
+<radialgradient cx="50%" cy="50%" id="glow-gold" r="50%">
+<stop offset="0%" stop-color="#f59e0b" stop-opacity="0.7"></stop>
+<stop offset="100%" stop-color="#f59e0b" stop-opacity="0"></stop>
+</radialgradient>
+</defs>
+<!-- SVG Grid Base Layer -->
+<rect fill="url(#graph-grid)" height="100%" width="100%"></rect>
+<!-- Network Cluster Background Boundaries -->
+<g class="opacity-40" id="cluster-hulls">
+<!-- Hull Batch 1998 Alpha -->
+<path d="M 380,260 C 480,200 660,220 740,300 C 800,360 840,490 760,560 C 660,620 460,600 370,520 C 310,450 310,310 380,260 Z" fill="#1d3989" fill-opacity="0.15"></path>
+<!-- Hull Batch 2002 Beta -->
+<path d="M 720,520 C 830,460 970,500 1020,590 C 1070,680 1050,810 950,860 C 840,900 700,850 670,760 C 640,660 650,560 720,520 Z" fill="#38bdf8" fill-opacity="0.08"></path>
+<!-- Hull Faculty Hub -->
+<path d="M 280,520 C 350,470 470,490 490,580 C 510,660 480,750 390,780 C 310,800 230,730 220,640 C 210,570 240,540 280,520 Z" fill="#f59e0b" fill-opacity="0.09"></path>
+</g>
+<!-- Dynamic Link Edges Group -->
+<g id="edges-layer"></g>
+<!-- Dynamic Nodes Group -->
+<g id="nodes-layer"></g>
+</svg>
+</div>
+<!-- Graph Bottom Overlay Legend -->
+<div class="absolute bottom-4 left-4 z-20 pointer-events-auto">
+<div class="bg-primary-container/95 backdrop-blur-md p-3.5 rounded-lg shadow-xl shadow-surface-dark/50 flex flex-col gap-2 max-w-xs">
+<div class="flex items-center justify-between">
+<span class="text-scholastic-chalk font-label-md text-label-md flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-graph-edge-bridge">account_tree</span>
+              Node Taxonomy
+            </span>
+<span class="text-on-primary-container text-code-sm font-code-sm">48 Active Lineages</span>
+</div>
+<div class="grid grid-cols-2 gap-x-4 gap-y-1.5 pt-1 text-label-sm font-label-sm">
+<div class="flex items-center gap-2 text-scholastic-chalk">
+<span class="w-3 h-3 rounded-full bg-graph-node-batch shadow-[0_0_8px_#38bdf8]"></span>
+<span>Batch Members</span>
+</div>
+<div class="flex items-center gap-2 text-scholastic-chalk">
+<span class="w-3 h-3 rounded-full bg-graph-node-faculty shadow-[0_0_8px_#f59e0b]"></span>
+<span>Faculty Mentors</span>
+</div>
+<div class="flex items-center gap-2 text-scholastic-chalk">
+<span class="w-3 h-3 rounded-full bg-graph-node-memorial"></span>
+<span>In Memoriam</span>
+</div>
+<div class="flex items-center gap-2 text-scholastic-chalk">
+<span class="w-3 h-3 rounded-full bg-secondary-container shadow-[0_0_8px_#8fa7fe]"></span>
+<span>Multi-Batch Hub</span>
+</div>
+</div>
+<div class="pt-2 text-body-sm font-body-sm text-on-primary-container flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px]">touch_app</span>
+<span>Click any node to open institutional lineage</span>
+</div>
+</div>
+</div>
+<!-- Batch Overview Mode Watermark Indicator -->
+<div class="absolute top-20 left-1/2 -translate-x-1/2 z-10 hidden pointer-events-none" id="batch-overview-banner">
+<div class="px-4 py-2 rounded-full bg-secondary text-on-secondary shadow-xl flex items-center gap-2 font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">scatter_plot</span>
+<span>Inter-Batch Constellation View: 1980 — 2024</span>
+</div>
+</div>
+</div>
+<!-- Inspector / Lineage Collapsible Side Panel -->
+<aside class="w-96 md:w-[420px] h-full bg-surface-container-lowest z-30 shadow-2xl flex flex-col transition-all duration-300 transform translate-x-0 relative" id="lineage-panel">
+<!-- Panel Header -->
+<div class="p-space-md bg-vellum-warm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">account_box</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Lineage Inspector</span>
+</div>
+<button class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" id="close-panel-btn" title="Collapse Panel">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+<!-- Alumnus Dossier Scroll Container -->
+<div class="flex-1 overflow-y-auto p-space-md flex flex-col gap-space-md" id="inspector-content">
+<!-- Active Member Top Card -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-3">
+<div class="flex items-start justify-between gap-3">
+<div class="flex gap-3">
+<div class="w-16 h-16 rounded-lg bg-surface-dark overflow-hidden flex-shrink-0 relative">
+<img class="w-full h-full object-cover" data-alt="Dignified archival black and white graduation portrait of a university alumnus smiling gently, collegiate yearbook photograph aesthetic with fine grain and studio lighting" id="insp-avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD1SGJ4X0Lja6FHSCJg2I5DzjXrjKoFNj6jUA6y2u0KkrIYQK_NsTMsCOj8xrmXkzdERGA5t_V3dyvkw1BT4fkv5Ztq1EcPW9ONZiT2nh1ZWKOVwNOIpXKdtUxQfvdVByEFWiR6Rlj8SQmyk59iq-4ZWk8FcaTXKXVHXaz-wABtbpABXL0UxfM9wL2iL2UgO47h01MO5imFtetcVj4hYbqL0768yYeNG4Y-vO-mThzr"/>
+<span class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-graph-node-batch ring-2 ring-surface-dark" id="insp-badge"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<h3 class="font-headline-sm text-headline-sm text-on-surface truncate" id="insp-name">Marcus Vance</h3>
+<span class="hidden material-symbols-outlined text-memorial-gold text-[16px]" id="insp-memorial-tag" title="In Memoriam Honor">local_florist</span>
+</div>
+<span class="font-label-md text-label-md text-secondary font-semibold" id="insp-batch">Batch 1998 — Valedictorian</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate" id="insp-society">Debate Society Captain • CS '02</span>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap gap-1.5 pt-1">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-secondary-container font-code-sm text-code-sm" id="insp-tag-1">Bridge Node (4 Batches)</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sm text-code-sm" id="insp-tag-2">The Sentinel Gazette</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-code-sm text-code-sm" id="insp-tag-3">Silicon Valley Chapter</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant pt-1 leading-relaxed" id="insp-bio">
+            Co-founded the Collegiate Cross-Mentorship Guild in 1999. Serves as active thesis advisor to 2002 Turing Fellows and principal patron for the Memorial Library archive fund.
+          </p>
+<div class="flex items-center gap-2 pt-2">
+<button class="flex-1 py-2 px-3 bg-primary hover:bg-secondary text-on-primary rounded font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">mail</span>
+<span>Send Transmittal</span>
+</button>
+<button class="p-2 bg-vellum-warm hover:bg-surface-container text-on-surface rounded transition-colors" title="View Full Institutional Record">
+<span class="material-symbols-outlined text-[18px]">open_in_new</span>
+</button>
+</div>
+</div>
+<!-- Metric Graph Stats -->
+<div class="grid grid-cols-3 gap-2">
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-secondary" id="insp-degree">14</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Direct Edges</span>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-memorial-gold" id="insp-batches-reached">6</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Batches</span>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low flex flex-col items-center justify-center text-center">
+<span class="font-headline-sm text-headline-sm text-graph-edge-bridge" id="insp-centrality">98.4</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Hub Index</span>
+</div>
+</div>
+<!-- Upstream Mentors Section -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-graph-node-faculty text-[16px]">school</span>
+              Upstream Mentors &amp; Advisers
+            </span>
+<span class="font-code-sm text-code-sm text-secondary">2 Linked</span>
+</div>
+<div class="flex flex-col gap-2" id="upstream-list">
+<!-- Dynamic Upstream Item -->
+<div class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-between" onclick="selectNodeById('prof-elena')">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-graph-node-faculty/20 text-graph-node-faculty flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-on-surface truncate">Prof. Elena Rostova</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Chair of Political Rhetoric (1988–2012)</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-graph-node-faculty">Senior Key</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-between" onclick="selectNodeById('dr-khalil')">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-graph-node-faculty/20 text-graph-node-faculty flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">biotech</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-on-surface truncate">Dr. Arthur Khalil</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Faculty Advisor, Turing Guild</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-graph-node-faculty">Advised '98</span>
+</div>
+</div>
+</div>
+<!-- Downstream Mentees & Bridge Cohorts -->
+<div class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant flex items-center gap-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">groups</span>
+              Downstream Cohorts &amp; Mentees
+            </span>
+<span class="font-code-sm text-code-sm text-secondary">3 Tracked</span>
+</div>
+<div class="flex flex-col gap-2" id="downstream-list">
+<div class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-between" onclick="selectNodeById('claire-wu')">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-label-md flex-shrink-0">
+                  CW
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-on-surface truncate">Claire Wu</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Batch 2002 • Forensics President</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Mentee</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-between" onclick="selectNodeById('tariq-al-mansoor')">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center font-bold text-label-md flex-shrink-0">
+                  TA
+                </div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-body-md text-on-surface truncate">Tariq Al-Mansoor</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Batch 2005 • Systems Lab Fellow</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Mentee</span>
+</div>
+<div class="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex items-center justify-between" onclick="selectNodeById('eleanor-rigby')">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="w-8 h-8 rounded-full bg-surface-dim text-on-surface-variant flex items-center justify-center font-bold text-label-md flex-shrink-0">
+                  ER
+                </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1">
+<span class="font-title-md text-body-md text-on-surface truncate">Eleanor Rigby</span>
+<span class="material-symbols-outlined text-[14px] text-graph-node-memorial">bed</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Batch 1999 (1981–2019)</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm text-graph-node-memorial">Memoriam</span>
+</div>
+</div>
+</div>
+<!-- Archival Verification Stamp -->
+<div class="p-3 rounded-lg bg-vellum-warm flex items-center justify-between mt-auto">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[18px]">verified_user</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Archival Steward Attested</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">Hash: #B98-9921-OXFORD</span>
+</div>
+</div>
+<span class="font-code-sm text-code-sm px-2 py-0.5 rounded bg-surface-container text-secondary font-bold">VERIFIED</span>
+</div>
+</div>
+<!-- Quick Expand Tab (When Panel is folded) -->
+<button class="hidden absolute top-1/2 -left-8 -translate-y-1/2 w-8 h-16 bg-surface-container-lowest shadow-lg rounded-l-lg items-center justify-center text-on-surface hover:text-secondary transition-colors" id="open-panel-tab" title="Expand Inspector">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+</aside>
+</div>
+</div>
+<script>
+  (function() {
+    // -------------------------------------------------------------
+    // Comprehensive Graph Data Set (Obsidian Style Lineage)
+    // -------------------------------------------------------------
+    const graphData = {
+      nodes: [
+        { id: 'marcus-vance', label: 'Marcus Vance', batch: '1998', type: 'batch', role: 'Debate Captain & CS', society: 'debate', x: 520, y: 390, r: 16, degree: 14, batchesReached: 6, centrality: 98.4, bio: 'Co-founded the Collegiate Cross-Mentorship Guild in 1999. Serves as active thesis advisor to 2002 Turing Fellows and principal patron for the Memorial Library archive fund.' },
+        { id: 'claire-wu', label: 'Claire Wu', batch: '2002', type: 'bridge', role: 'Forensics President', society: 'debate', x: 740, y: 550, r: 14, degree: 9, batchesReached: 4, centrality: 82.1, bio: 'Appointed International Moot Court lead in 2001. Mentored by Marcus Vance and later established the 2006 Young Barristers circle.' },
+        { id: 'prof-elena', label: 'Prof. Elena Rostova', batch: 'Faculty', type: 'faculty', role: 'Chair of Political Rhetoric', society: 'faculty', x: 380, y: 570, r: 20, degree: 28, batchesReached: 12, centrality: 99.8, bio: 'Distinguished Emeritus Professor (1988–2012). Guided over fourteen cohorts through inter-collegiate championships and high court clerkships.' },
+        { id: 'dr-khalil', label: 'Dr. Arthur Khalil', batch: 'Faculty', type: 'faculty', role: 'Director, Turing Systems', society: 'cs', x: 340, y: 320, r: 18, degree: 22, batchesReached: 9, centrality: 96.2, bio: 'Pioneered the department neural compute symposium in 1995. Faculty mentor across five continuous graduating batches.' },
+        { id: 'eleanor-rigby', label: 'Eleanor Rigby', batch: '1999', type: 'memorial', role: 'Literary Editor & Gazette', society: 'journal', x: 610, y: 310, r: 12, degree: 7, batchesReached: 3, centrality: 71.0, bio: 'Chief Editor of The Sentinel Gazette (1997-1999). Remembered dearly for inaugurating the Spring Collegiate Chapbook anthology.' },
+        { id: 'tariq-al-mansoor', label: 'Tariq Al-Mansoor', batch: '2005', type: 'batch', role: 'Robotics Team Lead', society: 'cs', x: 880, y: 640, r: 12, degree: 6, batchesReached: 3, centrality: 64.5, bio: 'Lead researcher on autonomous rover kinematics. Mentored by Claire Wu through the Cross-Batch STEM Fellowship.' },
+        { id: 'sarah-jenkins', label: 'Sarah Jenkins', batch: '1998', type: 'batch', role: 'Varsity Rowing Captain', society: 'varsity', x: 440, y: 240, r: 12, degree: 5, batchesReached: 2, centrality: 58.2, bio: 'Helped secure the 1998 Henley Regatta trophy. Continues to advise novice rowers as alumni athletic liaison.' },
+        { id: 'david-chen', label: 'David Chen', batch: '1998', type: 'batch', role: 'Honor Council Chair', society: 'debate', x: 630, y: 460, r: 13, degree: 8, batchesReached: 4, centrality: 76.4, bio: 'Drafted the 1997 student jurisprudence charter alongside Marcus Vance. Supreme Court clerk and constitutional scholar.' },
+        { id: 'amina-diop', label: 'Amina Diop', batch: '2002', type: 'bridge', role: 'Editor-in-Chief Sentinel', society: 'journal', x: 810, y: 450, r: 14, degree: 11, batchesReached: 5, centrality: 85.0, bio: 'Bridged the 1998 archival newsroom to the digital publication era in 2001. Mentored by Eleanor Rigby and Prof. Rostova.' },
+        { id: 'julian-thorne', label: 'Julian Thorne', batch: '1995', type: 'batch', role: 'Chamber Music Director', society: 'varsity', x: 260, y: 450, r: 13, degree: 8, batchesReached: 5, centrality: 73.1, bio: 'Orchestrated the Centennial Quad Concert. Works closely with current humanities faculty on cross-year music endowments.' },
+        { id: 'maya-patel', label: 'Maya Patel', batch: '2005', type: 'batch', role: 'Biomedical Guild Lead', society: 'cs', x: 960, y: 730, r: 11, degree: 4, batchesReached: 2, centrality: 51.3, bio: 'Recipient of the 2005 Chancellor Thesis Ribbon. Direct mentee of Tariq Al-Mansoor.' }
+      ],
+      links: [
+        { source: 'prof-elena', target: 'marcus-vance', type: 'faculty', label: 'Thesis Advisor' },
+        { source: 'prof-elena', target: 'claire-wu', type: 'faculty', label: 'Collegiate Mentor' },
+        { source: 'prof-elena', target: 'amina-diop', type: 'faculty', label: 'Academic Sponsor' },
+        { source: 'dr-khalil', target: 'marcus-vance', type: 'faculty', label: 'CS Advising' },
+        { source: 'dr-khalil', target: 'tariq-al-mansoor', type: 'faculty', label: 'Lab Direction' },
+        { source: 'marcus-vance', target: 'claire-wu', type: 'bridge', label: 'Guild Mentorship' },
+        { source: 'marcus-vance', target: 'eleanor-rigby', type: 'batch', label: 'Debate/Journal Liaison' },
+        { source: 'marcus-vance', target: 'david-chen', type: 'batch', label: 'Class of 1998 Officers' },
+        { source: 'marcus-vance', target: 'sarah-jenkins', type: 'batch', label: 'Athletics Council' },
+        { source: 'claire-wu', target: 'tariq-al-mansoor', type: 'bridge', label: 'STEM Cross-Cohort' },
+        { source: 'claire-wu', target: 'amina-diop', type: 'bridge', label: 'Batch 2002 Cabinet' },
+        { source: 'eleanor-rigby', target: 'amina-diop', type: 'bridge', label: 'Masthead Succession' },
+        { source: 'julian-thorne', target: 'prof-elena', type: 'faculty', label: 'Humanities Guild' },
+        { source: 'julian-thorne', target: 'marcus-vance', type: 'bridge', label: 'Quad Commission' },
+        { source: 'tariq-al-mansoor', target: 'maya-patel', type: 'batch', label: 'Lab Mentorship' }
+      ]
+    };
+
+    // -------------------------------------------------------------
+    // Canvas & Viewport State
+    // -------------------------------------------------------------
+    let scale = 1;
+    let translateX = 0;
+    let translateY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let selectedNodeId = 'marcus-vance';
+    let facultyVisible = true;
+    let currentSocietyFilter = 'all';
+    let currentMode = 'member'; // 'member' | 'batch'
+
+    const container = document.getElementById('canvas-transform');
+    const viewport = document.getElementById('graph-viewport');
+    const edgesLayer = document.getElementById('edges-layer');
+    const nodesLayer = document.getElementById('nodes-layer');
+    const clusterHulls = document.getElementById('cluster-hulls');
+    const densityInput = document.getElementById('cluster-density');
+    const batchBanner = document.getElementById('batch-overview-banner');
+
+    // -------------------------------------------------------------
+    // Graph Rendering Engine
+    // -------------------------------------------------------------
+    function renderGraph() {
+      // Clear dynamic SVG
+      edgesLayer.innerHTML = '';
+      nodesLayer.innerHTML = '';
+
+      const nodeMap = {};
+      graphData.nodes.forEach(n => nodeMap[n.id] = n);
+
+      // Determine visibility
+      const isVisible = (node) => {
+        if (!facultyVisible && node.type === 'faculty') return false;
+        if (currentSocietyFilter !== 'all') {
+          if (node.society !== currentSocietyFilter && node.type !== 'faculty') return false;
+        }
+        return true;
+      };
+
+      // 1. Draw Links / Obsidian Edges
+      graphData.links.forEach(link => {
+        const s = nodeMap[link.source];
+        const t = nodeMap[link.target];
+        if (!s || !t) return;
+        if (!isVisible(s) || !isVisible(t)) return;
+
+        const isHighlighted = (s.id === selectedNodeId || t.id === selectedNodeId);
+
+        let strokeColor = 'rgba(96, 165, 250, 0.25)';
+        let strokeWidth = '1.5';
+        let strokeDash = '';
+
+        if (link.type === 'faculty') {
+          strokeColor = isHighlighted ? '#f59e0b' : 'rgba(245, 158, 11, 0.35)';
+          strokeWidth = isHighlighted ? '2.5' : '1.5';
+        } else if (link.type === 'bridge') {
+          strokeColor = isHighlighted ? '#8fa7fe' : 'rgba(143, 167, 254, 0.4)';
+          strokeWidth = isHighlighted ? '2.5' : '1.5';
+          strokeDash = isHighlighted ? 'none' : '4,3';
+        } else {
+          strokeColor = isHighlighted ? '#38bdf8' : 'rgba(56, 189, 248, 0.25)';
+          strokeWidth = isHighlighted ? '2.5' : '1.25';
+        }
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', s.x);
+        line.setAttribute('y1', s.y);
+        line.setAttribute('x2', t.x);
+        line.setAttribute('y2', t.y);
+        line.setAttribute('stroke', strokeColor);
+        line.setAttribute('stroke-width', strokeWidth);
+        if (strokeDash) line.setAttribute('stroke-dasharray', strokeDash);
+        line.setAttribute('class', 'transition-all duration-300');
+        edgesLayer.appendChild(line);
+      });
+
+      // 2. Draw Nodes
+      graphData.nodes.forEach(node => {
+        if (!isVisible(node)) return;
+
+        const isSelected = (node.id === selectedNodeId);
+
+        // Group wrapper
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'cursor-pointer group transition-transform duration-200');
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.setAttribute('id', `node-elem-${node.id}`);
+
+        // Click handler
+        g.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectNodeById(node.id);
+        });
+
+        // Outer Glow / Halo if selected
+        if (isSelected) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          halo.setAttribute('r', node.r + 10);
+          halo.setAttribute('fill', node.type === 'faculty' ? 'url(#glow-gold)' : 'url(#glow-cyan)');
+          halo.setAttribute('class', 'animate-pulse');
+          g.appendChild(halo);
+        }
+
+        // Base Circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', node.r);
+
+        let fillColor = '#38bdf8'; // standard batch member
+        if (node.type === 'faculty') fillColor = '#f59e0b';
+        else if (node.type === 'bridge') fillColor = '#8fa7fe';
+        else if (node.type === 'memorial') fillColor = '#94a3b8';
+
+        circle.setAttribute('fill', fillColor);
+        circle.setAttribute('stroke', isSelected ? '#ffffff' : '#070f1e');
+        circle.setAttribute('stroke-width', isSelected ? '3' : '2');
+        circle.setAttribute('class', 'transition-all duration-300 drop-shadow-[0_0_8px_rgba(56,189,248,0.4)]');
+        g.appendChild(circle);
+
+        // Core Badge / Icon for Faculty or Memorial
+        if (node.type === 'faculty') {
+          const star = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          star.setAttribute('r', '4');
+          star.setAttribute('fill', '#ffffff');
+          g.appendChild(star);
+        } else if (node.type === 'memorial') {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('r', '3');
+          dot.setAttribute('fill', '#070f1e');
+          g.appendChild(dot);
+        }
+
+        // Text Label
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', node.r + 14);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', isSelected ? '#ffffff' : '#d6e3ff');
+        text.setAttribute('font-size', isSelected ? '12px' : '11px');
+        text.setAttribute('font-weight', isSelected ? '700' : '500');
+        text.setAttribute('font-family', 'Manrope');
+        text.setAttribute('class', 'pointer-events-none tracking-tight');
+        text.textContent = node.label;
+        g.appendChild(text);
+
+        // Subtext (Batch or Chair)
+        const sub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        sub.setAttribute('y', node.r + 26);
+        sub.setAttribute('text-anchor', 'middle');
+        sub.setAttribute('fill', '#76849f');
+        sub.setAttribute('font-size', '9px');
+        sub.setAttribute('font-family', 'Space Mono');
+        sub.setAttribute('class', 'pointer-events-none');
+        sub.textContent = node.batch === 'Faculty' ? 'HONORARY' : `'${node.batch.slice(2)}`;
+        g.appendChild(sub);
+
+        nodesLayer.appendChild(g);
+      });
+    }
+
+    // -------------------------------------------------------------
+    // Node Selection & Inspector Synchronizer
+    // -------------------------------------------------------------
+    window.selectNodeById = function(nodeId) {
+      const node = graphData.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+
+      selectedNodeId = nodeId;
+      renderGraph();
+
+      // Update Inspector Panel Fields
+      document.getElementById('insp-name').textContent = node.label;
+      document.getElementById('insp-batch').textContent = node.batch === 'Faculty' ? 'Distinguished Faculty Mentor' : `Batch ${node.batch} — Alumni`;
+      document.getElementById('insp-society').textContent = node.role;
+      document.getElementById('insp-bio').textContent = node.bio;
+      document.getElementById('insp-degree').textContent = node.degree;
+      document.getElementById('insp-batches-reached').textContent = node.batchesReached;
+      document.getElementById('insp-centrality').textContent = node.centrality;
+
+      // Memorial Badge tag
+      const memTag = document.getElementById('insp-memorial-tag');
+      if (node.type === 'memorial') {
+        memTag.classList.remove('hidden');
+      } else {
+        memTag.classList.add('hidden');
+      }
+
+      // Badge indicator color
+      const badgeElem = document.getElementById('insp-badge');
+      if (node.type === 'faculty') badgeElem.style.backgroundColor = '#f59e0b';
+      else if (node.type === 'bridge') badgeElem.style.backgroundColor = '#8fa7fe';
+      else if (node.type === 'memorial') badgeElem.style.backgroundColor = '#94a3b8';
+      else badgeElem.style.backgroundColor = '#38bdf8';
+
+      // Open side panel if closed
+      const panel = document.getElementById('lineage-panel');
+      const openTab = document.getElementById('open-panel-tab');
+      panel.classList.remove('translate-x-full');
+      openTab.classList.add('hidden');
+
+      // Center view slightly towards node if off screen
+      panTowardsNode(node);
+    };
+
+    function panTowardsNode(node) {
+      const vpWidth = viewport.clientWidth;
+      const vpHeight = viewport.clientHeight;
+      // Target center of available space (accounting for panel)
+      const targetScreenX = (vpWidth - 360) / 2;
+      const targetScreenY = vpHeight / 2;
+
+      translateX = targetScreenX - node.x * scale;
+      translateY = targetScreenY - node.y * scale;
+      updateTransform();
+    }
+
+    function updateTransform() {
+      container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+      document.getElementById('zoom-reset').textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    // -------------------------------------------------------------
+    // Canvas Pan & Zoom Physics
+    // -------------------------------------------------------------
+    viewport.addEventListener('mousedown', (e) => {
+      // Don't drag if clicking buttons or dropdowns
+      if (e.target.closest('button, select, input, aside')) return;
+      isDragging = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 0.0015;
+      const newScale = Math.min(Math.max(scale - e.deltaY * zoomFactor, 0.4), 2.5);
+      
+      // Zoom towards mouse pointer
+      const rect = viewport.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      translateX -= (mouseX - translateX) * (newScale / scale - 1);
+      translateY -= (mouseY - translateY) * (newScale / scale - 1);
+      scale = newScale;
+
+      updateTransform();
+    }, { passive: false });
+
+    // Controls: Zoom In / Out / Reset / Fit
+    document.getElementById('zoom-in').addEventListener('click', () => {
+      scale = Math.min(scale * 1.25, 2.5);
+      updateTransform();
+    });
+
+    document.getElementById('zoom-out').addEventListener('click', () => {
+      scale = Math.max(scale * 0.8, 0.4);
+      updateTransform();
+    });
+
+    document.getElementById('zoom-reset').addEventListener('click', () => {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    });
+
+    document.getElementById('fit-screen').addEventListener('click', () => {
+      const activeNode = graphData.nodes.find(n => n.id === selectedNodeId);
+      if (activeNode) panTowardsNode(activeNode);
+      else {
+        scale = 1;
+        translateX = 0;
+        translateY = 0;
+        updateTransform();
+      }
+    });
+
+    // -------------------------------------------------------------
+    // Filter & Toolbar Actions
+    // -------------------------------------------------------------
+    // Faculty Toggle
+    document.getElementById('faculty-toggle').addEventListener('click', () => {
+      facultyVisible = !facultyVisible;
+      const dot = document.getElementById('faculty-status');
+      dot.className = facultyVisible ? 'w-2 h-2 rounded-full bg-graph-node-faculty' : 'w-2 h-2 rounded-full bg-outline';
+      renderGraph();
+    });
+
+    // Society Dropdown Filter
+    document.getElementById('society-filter').addEventListener('change', (e) => {
+      currentSocietyFilter = e.target.value;
+      renderGraph();
+    });
+
+    // Search Box
+    const searchInput = document.getElementById('graph-search');
+    const clearBtn = document.getElementById('clear-search');
+
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      clearBtn.classList.toggle('hidden', q.length === 0);
+
+      if (q.length > 1) {
+        const match = graphData.nodes.find(n => 
+          n.label.toLowerCase().includes(q) || 
+          n.role.toLowerCase().includes(q) || 
+          n.batch.toLowerCase().includes(q)
+        );
+        if (match) {
+          selectNodeById(match.id);
+        }
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearBtn.classList.add('hidden');
+    });
+
+    // Cluster Density Slider (Simulates spring contraction)
+    densityInput.addEventListener('input', (e) => {
+      const val = parseInt(e.target.value, 10);
+      const factor = val / 70;
+      
+      const centerX = 560;
+      const centerY = 480;
+
+      graphData.nodes.forEach(n => {
+        // Subtle offset based on initial offset
+        if (!n._baseX) { n._baseX = n.x; n._baseY = n.y; }
+        n.x = centerX + (n._baseX - centerX) * factor;
+        n.y = centerY + (n._baseY - centerY) * factor;
+      });
+
+      renderGraph();
+    });
+
+    // Dual-Mode Toggle: Member Network vs Batch Lineage Overview
+    const memberBtn = document.getElementById('view-member-btn');
+    const batchBtn = document.getElementById('view-batch-btn');
+
+    memberBtn.addEventListener('click', () => {
+      currentMode = 'member';
+      memberBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary bg-secondary text-label-md font-label-md transition-all shadow-sm';
+      batchBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary-container hover:text-on-primary text-label-md font-label-md transition-all';
+      batchBanner.classList.add('hidden');
+      clusterHulls.classList.remove('opacity-10');
+      clusterHulls.classList.add('opacity-40');
+      scale = 1;
+      updateTransform();
+      renderGraph();
+    });
+
+    batchBtn.addEventListener('click', () => {
+      currentMode = 'batch';
+      batchBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary bg-secondary text-label-md font-label-md transition-all shadow-sm';
+      memberBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded text-on-primary-container hover:text-on-primary text-label-md font-label-md transition-all';
+      batchBanner.classList.remove('hidden');
+      clusterHulls.classList.remove('opacity-40');
+      clusterHulls.classList.add('opacity-10');
+      
+      // Zoom out to whole constellation
+      scale = 0.75;
+      translateX = 100;
+      translateY = 40;
+      updateTransform();
+      renderGraph();
+    });
+
+    // -------------------------------------------------------------
+    // Inspector Side Panel Collapse/Expand
+    // -------------------------------------------------------------
+    const panel = document.getElementById('lineage-panel');
+    const closePanelBtn = document.getElementById('close-panel-btn');
+    const openTab = document.getElementById('open-panel-tab');
+
+    closePanelBtn.addEventListener('click', () => {
+      panel.classList.add('translate-x-full');
+      openTab.classList.remove('hidden');
+    });
+
+    openTab.addEventListener('click', () => {
+      panel.classList.remove('translate-x-full');
+      openTab.classList.add('hidden');
+    });
+
+    // Initial Render and Node Focus
+    renderGraph();
+    // Default focus
+    selectNodeById('marcus-vance');
+  })();
+</script></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(11,28,48,0.03)] py-space-xl"><div class="w-full px-gutter max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg"><div class="flex flex-col items-center md:items-start gap-space-xs"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">BatchMate</span><span class="font-code-sm text-code-sm text-on-surface-variant">v3.4 Institutional Graph</span></div><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">Honoring lifelong institutional heritage, multi-batch lineages, and legacy faculty mentorship.</p></div><div class="flex flex-wrap items-center justify-center gap-space-lg text-on-surface-variant font-label-md text-label-md"><a class="hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="hover:text-on-surface transition-colors" data-path="directory" href="#">Batch Roll</a><a class="hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty Directory</a><a class="hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam Memorial</a><a class="hover:text-on-surface transition-colors" data-path="steward-console" href="#">Steward Access</a></div><div class="font-code-sm text-code-sm text-on-surface-variant text-center md:text-right">© 2025 BatchMate Network. Dignified collegiate preservation.</div></div></footer></body></html>
