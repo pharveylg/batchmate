@@ -197,7 +197,7 @@ export default function Home() {
             JSON.stringify(next)
           );
           toast.success("Alumni community created", {
-            description: `Your community is at /${slug}. This demo registers slugs in this browser only.`,
+            description: `Your community is at /${slug}. Communities are saved in this browser only.`,
           });
           navigate(`/${slug}`);
         }}
@@ -215,8 +215,8 @@ export default function Home() {
         <span className="eyebrow">COMMUNITY NOT FOUND</span>
         <h1>That school link isn’t registered here.</h1>
         <p>
-          Set up a new community or check the slug in the link. This demo stores
-          community slugs in the current browser only.
+          Set up a new community or check the slug in the link. Communities are
+          saved in the current browser only.
         </p>
         <button className="button-primary" onClick={() => navigate("/setup")}>
           Set up an alumni community <ArrowRight size={15} />
@@ -340,7 +340,7 @@ function WorkflowHome({ navigate }: { navigate: (path: string) => void }) {
       icon: CircleHelp,
       eyebrow: "A QUICK TOUR",
       title: "Would you like to see how it works?",
-      text: "Understand privacy, batch spaces, and what this demo can do.",
+      text: "Understand privacy, batch spaces, and how Batchmate works.",
       action: "See how it works",
       path: "/how-it-works",
     },
@@ -555,12 +555,12 @@ function HowItWorks({ navigate }: { navigate: (path: string) => void }) {
           </span>
         </li>
       </ol>
-      <div className="demo-boundary">
+      <div className="notice-boundary">
         <ShieldCheck size={17} />
         <span>
-          <b>About this demo:</b> profiles, passcodes, and school settings use
-          local browser state. There are no real accounts, shared database, or
-          production-secure privacy controls.
+          <b>Please note:</b> profiles, passcodes, and school settings are saved
+          in this browser only. There are no accounts or shared database yet,
+          and passcodes are not secure.
         </span>
       </div>
       <button className="button-primary" onClick={() => navigate("/")}>
@@ -1624,8 +1624,7 @@ function CreateSpaceModal({
               <div className="modal-privacy">
                 <LockKeyhole size={15} />
                 <span>
-                  Private by default. Your passcode is a local demo only—not
-                  secure storage.
+                  Private by default. Your passcode is not stored securely yet.
                 </span>
               </div>
               <button type="submit" className="button-primary create-submit">
@@ -1731,8 +1730,8 @@ function BatchSpacePage({
             </div>
           </form>
           <small>
-            <ShieldCheck size={13} /> Demo gate only: any passcode of 4+
-            characters opens the space; this is not a secure login.
+            <ShieldCheck size={13} /> Any passcode of 4+ characters opens the
+            space; this is not a secure login yet.
           </small>
         </section>
       ) : (
@@ -1750,7 +1749,7 @@ function BatchSpacePage({
                 onPublishChange(space.name, next);
                 toast.success(
                   next
-                    ? "Opt-in demo publishing enabled"
+                    ? "Published to the network map"
                     : "Space returned to private",
                   {
                     description:
@@ -1767,7 +1766,7 @@ function BatchSpacePage({
             <ShieldCheck size={15} />
             <span>
               {published
-                ? "This demo space is shown as opted in to the network map."
+                ? "This space is opted in to the network map."
                 : "Only members in this batch can see its people and contact details."}
             </span>
           </div>
@@ -1902,7 +1901,7 @@ function AddFacultyModal({
             });
             toast.success("Faculty profile added", {
               description:
-                "It now appears in this browser’s demo faculty directory.",
+                "It now appears in this browser’s faculty directory.",
             });
             onClose();
           }}
@@ -1936,7 +1935,7 @@ function AddFacultyModal({
           <div className="modal-privacy">
             <ShieldCheck size={14} />
             <span>
-              Self-serve demo entry. It is visible in this browser only and is
+              Self-serve entry. It is visible in this browser only and is
               not submitted for verification.
             </span>
           </div>
@@ -2066,7 +2065,7 @@ function AddClassmateModal({
                     onClick={() => {
                       setLinked(true);
                       toast.success("Profile link suggested", {
-                        description: `${duplicate.name} is already represented in this demo community.`,
+                        description: `${duplicate.name} is already in this directory.`,
                       });
                       onClose();
                     }}
@@ -2164,14 +2163,14 @@ function AddClassmateModal({
             </button>
           ) : (
             <button type="submit" className="button-primary create-submit">
-              Add to this demo directory <ArrowRight size={15} />
+              Add to the directory <ArrowRight size={15} />
             </button>
           )}
           <div className="modal-privacy">
             <LockKeyhole size={14} />
             <span>
-              Contact details stay private to the batch space. This demo saves
-              new entries in this browser session only.
+              Contact details stay private to the batch space. New entries are
+              saved in this browser only.
             </span>
           </div>
         </form>

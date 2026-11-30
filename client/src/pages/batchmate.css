@@ -3777,7 +3777,7 @@ a {
   font-size: 11px;
   line-height: 1.7;
 }
-.demo-boundary {
+.notice-boundary {
   max-width: 720px;
   display: flex;
   gap: 10px;
@@ -3789,11 +3789,11 @@ a {
   font-size: 10px;
   line-height: 1.65;
 }
-.demo-boundary svg {
+.notice-boundary svg {
   flex: 0 0 auto;
   margin-top: 2px;
 }
-.demo-boundary b {
+.notice-boundary b {
   color: #1d355e;
 }
 @media (max-width: 620px) {

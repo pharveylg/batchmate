@@ -1,7 +1,7 @@
 # Batchmate — Alumni Network
 
 Interactive MVP of a private-first alumni community: batch spaces, directory, network map,
-faculty & staff, In Memoriam, gallery and homecoming. Runs on local demo data (no backend).
+faculty & staff, In Memoriam, gallery and homecoming. Data is saved in the browser (no backend yet).
 
 React 19 · Vite 7 · Tailwind 4 · wouter
 
