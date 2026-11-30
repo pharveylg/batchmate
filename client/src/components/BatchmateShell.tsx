@@ -1,0 +1,187 @@
+import {
+  Bell,
+  ChevronDown,
+  Command,
+  Compass,
+  Heart,
+  Home,
+  Landmark,
+  Layers3,
+  Network,
+  Search,
+  UsersRound,
+  BookOpen,
+  Menu,
+  X,
+} from "lucide-react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+
+const navGroups = [
+  {
+    title: "YOUR COMMUNITY",
+    links: [
+      { label: "Overview", icon: Home, path: "/" },
+      { label: "Alumni directory", icon: UsersRound, path: "/directory" },
+      { label: "Network map", icon: Network, path: "/network" },
+    ],
+  },
+  {
+    title: "EXPLORE",
+    links: [
+      { label: "Batch spaces", icon: Layers3, path: "/spaces" },
+      { label: "Faculty & staff", icon: Landmark, path: "/b/faculty" },
+      { label: "Yearbook gallery", icon: BookOpen, path: "/gallery" },
+    ],
+  },
+  {
+    title: "REMEMBER & REUNITE",
+    links: [
+      { label: "In memoriam", icon: Heart, path: "/memorials" },
+      { label: "Homecoming", icon: Compass, path: "/homecoming" },
+    ],
+  },
+];
+
+export function BatchmateShell({
+  path,
+  navigate,
+  schoolName,
+  communitySlug,
+  children,
+}: {
+  path: string;
+  navigate: (path: string) => void;
+  schoolName: string;
+  communitySlug?: string;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const pageTitle =
+    navGroups.flatMap(group => group.links).find(link => link.path === path)
+      ?.label ?? "Batchmate";
+  const hrefFor = (destination: string) =>
+    communitySlug && destination !== "/setup"
+      ? `/${communitySlug}${destination === "/" ? "" : destination}`
+      : destination;
+  return (
+    <div className="app-shell">
+      {open && (
+        <button
+          aria-label="Close navigation"
+          className="mobile-scrim"
+          onClick={() => setOpen(false)}
+        />
+      )}
+      <aside className={`sidebar ${open ? "sidebar-open" : ""}`}>
+        <div
+          className="brand-lockup"
+          onClick={() => navigate(hrefFor("/"))}
+          role="button"
+          tabIndex={0}
+        >
+          <img
+            src="/assets/batchmate-logo.png"
+            alt="BatchMate logo"
+          />
+          <span className="brand-name">batchmate</span>
+        </div>
+        <button className="school-switcher" onClick={() => navigate("/setup")}>
+          <span className="school-seal">
+            {schoolName.slice(0, 1).toUpperCase()}
+          </span>
+          <span>
+            <b>{schoolName}</b>
+            <small>Edit community name</small>
+          </span>
+          <ChevronDown size={15} />
+        </button>
+        {navGroups.map(group => (
+          <div className="nav-group" key={group.title}>
+            <div className="nav-heading">{group.title}</div>
+            {group.links.map(({ label, icon: Icon, path: dest }) => (
+              <button
+                key={label}
+                className={`nav-item ${path === dest ? "active" : ""}`}
+                onClick={() => {
+                  navigate(hrefFor(dest));
+                  setOpen(false);
+                }}
+              >
+                <Icon size={17} strokeWidth={1.8} />
+                <span>{label}</span>
+                {label === "Homecoming" && <span className="nav-dot" />}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="sidebar-spacer" />
+        <div className="sidebar-invite">
+          <div className="invite-orbit">✳</div>
+          <b>
+            Good things grow
+            <br />
+            when we reconnect.
+          </b>
+          <p>Invite a classmate back into the circle.</p>
+          <button
+            onClick={() =>
+              navigator.clipboard
+                ?.writeText(window.location.origin)
+                .then(() =>
+                  window.dispatchEvent(new CustomEvent("batchmate:copied"))
+                )
+            }
+          >
+            Invite a classmate <span>↗</span>
+          </button>
+        </div>
+      </aside>
+      <main className="main-column">
+        <header className="topbar">
+          <button
+            className="mobile-menu"
+            onClick={() => setOpen(!open)}
+            aria-label={open ? "Close menu" : "Open menu"}
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          <div className="crumb">
+            <span>{schoolName}</span>
+            <span className="crumb-slash">/</span>
+            <strong>{pageTitle}</strong>
+          </div>
+          <div className="topbar-actions">
+            <label className="global-search">
+              <Search size={16} />
+              <input
+                placeholder="Search Batchmate"
+                onKeyDown={e =>
+                  e.key === "Enter" && navigate(hrefFor("/directory"))
+                }
+              />
+              <kbd>
+                <Command size={11} /> K
+              </kbd>
+            </label>
+            <button
+              className="icon-button notification"
+              aria-label="Notifications"
+            >
+              <Bell size={18} />
+              <i />
+            </button>
+          </div>
+        </header>
+        <div className="page-content">{children}</div>
+        <footer className="page-footer">
+          <span>Made for the ones who made us.</span>
+          <span>
+            Batchmate <i>·</i> A private-first alumni circle
+          </span>
+        </footer>
+      </main>
+    </div>
+  );
+}
+
