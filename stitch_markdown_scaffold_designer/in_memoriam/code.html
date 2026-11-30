@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","outline":"#75777e","background":"#f8f9ff","surface-container-low":"#eff4ff","on-secondary-container":"#1d3989","inverse-primary":"#b9c7e4","on-primary":"#ffffff","surface-dark":"#070f1e","error-container":"#ffdad6","scholastic-chalk":"#f8fafc","secondary-fixed":"#dce1ff","surface-bright":"#f8f9ff","memorial-gold":"#d97706","on-primary-fixed-variant":"#39475f","on-tertiary-fixed":"#00174b","surface-container-highest":"#d3e4fe","tertiary-container":"#00174b","primary-container":"#0d1c32","graph-node-batch":"#38bdf8","primary":"#000000","graph-node-memorial":"#94a3b8","on-tertiary":"#ffffff","surface-tint":"#515f78","surface-container":"#e5eeff","outline-variant":"#c5c6cd","vellum-warm":"#f1f5f9","tertiary":"#000000","on-tertiary-fixed-variant":"#003ea8","secondary-fixed-dim":"#b6c4ff","secondary":"#4059aa","error":"#ba1a1a","on-surface-variant":"#44474d","surface-container-lowest":"#ffffff","on-background":"#0b1c30","on-error-container":"#93000a","surface-variant":"#d3e4fe","on-tertiary-container":"#497cff","graph-edge-bridge":"#60a5fa","graph-node-faculty":"#f59e0b","on-primary-container":"#76849f","on-primary-fixed":"#0d1c32","tertiary-fixed":"#dbe1ff","secondary-container":"#8fa7fe","surface":"#f8f9ff","primary-fixed":"#d6e3ff","tertiary-fixed-dim":"#b4c5ff","on-surface":"#0b1c30","on-error":"#ffffff","on-secondary-fixed":"#00164e","primary-fixed-dim":"#b9c7e4","on-secondary-fixed-variant":"#264191","surface-dim":"#cbdbf5","inverse-on-surface":"#eaf1ff","surface-container-high":"#dce9ff","inverse-surface":"#213145"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-2xl":"4rem","gutter":"1.5rem","margin":"3rem","space-sm":"0.5rem","space-lg":"1.5rem","margin-mobile":"1rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","space-xl":"2.5rem"},fontFamily:{"display-lg":["\"Source Serif 4\""],"headline-lg":["\"Source Serif 4\""],"body-lg":["Manrope"],"title-md":["Manrope"],"headline-xl":["\"Source Serif 4\""],"label-sm":["Manrope"],"display-lg-mobile":["\"Source Serif 4\""],"label-md":["Manrope"],"headline-sm":["\"Source Serif 4\""],"body-md":["Manrope"],"body-sm":["Manrope"],"headline-xl-mobile":["\"Source Serif 4\""],"code-sm":["Space Mono"]},fontSize:{"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,28,48,0.06)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><img alt="BatchMate Graduation Community Logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCkniR4VsVOaw62PuVC36B-Owjnx-fwVw8kTwz2fQKj09KTCZYPbSmDv8ZQnepE_3HXdxdb9Jb3xhPh2katDJrJ1RaubhHahuR0ocH9uawhCVNUDrHBsu67jvujhLkHFMUchjShURj0m6WU4nY9pJrBb0AQYXaFbSF-ExZpjAteElJwKUCCytKnQSi28-56kTL4tuCt5_R7kfWT0r7VQwxqVa27LlTnsK0jtgsk_1oYtwgYDC-jU_sN6Nu6"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">BatchMate</span><span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-low text-secondary font-medium hidden sm:inline-block">ALUMNI NET</span></div><div class="h-5 w-[1px] bg-outline-variant hidden md:block"></div><div class="relative hidden md:flex items-center"><button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-[16px] text-secondary">school</span><span>Batch 1998 — High School</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></button></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-on-surface font-semibold rounded-lg"><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="directory" href="#">Directory</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty &amp; Mentors</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="yearbook-and-events" href="#">Yearbook &amp; Events</a><a aria-current="page" class="px-space-sm py-1.5 transition-colors bg-surface-container text-on-surface font-semibold rounded-lg" data-path="in-memoriam" href="#">In Memoriam</a></nav><div class="flex items-center gap-space-sm flex-shrink-0"><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-graph-edge-bridge animate-pulse"></span><span>Published to Network Map</span></div><div class="relative hidden sm:block"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-44 md:w-56 pl-8 pr-3 py-1.5 bg-surface-container-low focus:bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant rounded-lg text-body-sm font-body-sm transition-colors outline-none focus:ring-1 focus:ring-secondary" placeholder="Search alumni, faculty..." type="text"/></div><button class="flex items-center gap-1 px-space-sm py-1.5 bg-vellum-warm hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-memorial-gold">key</span><span class="hidden sm:inline">Steward Unlock</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<!-- Atmospheric Solemn Canopy / Banner -->
+<section class="relative w-full bg-surface-container overflow-hidden pt-12 pb-16 px-gutter md:px-margin">
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-memorial-gold/5 blur-3xl pointer-events-none"></div>
+<div class="absolute left-1/4 -bottom-16 w-80 h-80 rounded-full bg-secondary-fixed/30 blur-2xl pointer-events-none"></div>
+<div class="max-w-6xl mx-auto flex flex-col items-center text-center relative z-10">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest text-memorial-gold shadow-sm mb-6">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">local_florist</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Honorary Roll &amp; Memorial Register</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface max-w-3xl leading-snug">
+        In Eternal Remembrance
+      </h1>
+<p class="font-headline-lg text-headline-lg italic text-on-surface-variant max-w-2xl mt-3 font-normal opacity-90">
+        “Forever cherished in the halls and memories of our community.”
+      </p>
+<div class="w-16 h-0.5 bg-memorial-gold/40 my-6"></div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+        This sanctum honors alumni, revered class advisers, and venerable faculty whose steps once echoed alongside our own. Their legacy remains woven through our shared institutional story.
+      </p>
+<!-- Key Memorial Metrics / Reverent Counter Ribbon -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-10 w-full max-w-2xl">
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm text-center">
+<span class="block font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">Remembrances</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">24 Souls</span>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm text-center">
+<span class="block font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">Faculty Deans</span>
+<span class="font-headline-sm text-headline-sm text-memorial-gold font-semibold">6 Mentors</span>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm text-center">
+<span class="block font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">Candles Lit</span>
+<span class="font-headline-sm text-headline-sm text-secondary font-semibold" id="global-candle-counter">1,482</span>
+</div>
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm text-center">
+<span class="block font-code-sm text-code-sm text-on-surface-variant uppercase tracking-wider">Batch Legacy</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">1974–2018</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Memorial Layout Grid -->
+<div class="w-full max-w-7xl mx-auto px-gutter md:px-margin py-10">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left / Primary Column: Filters & Memorial Directory Cards -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Navigation Filter Tabs -->
+<div class="flex flex-wrap items-center justify-between gap-3 bg-surface-container-lowest p-2 rounded-xl shadow-sm">
+<div class="flex flex-wrap items-center gap-1.5" id="memorial-filters">
+<button class="filter-btn px-4 py-2 rounded-lg bg-surface-container text-on-surface font-label-md text-label-md transition-colors" data-filter="all" type="button">
+              All Batches
+            </button>
+<button class="filter-btn px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-filter="batch-1998" type="button">
+              Batch 1998
+            </button>
+<button class="filter-btn px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-filter="faculty" type="button">
+              Faculty &amp; Staff
+            </button>
+<button class="filter-btn px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-filter="1990s" type="button">
+              1990s
+            </button>
+<button class="filter-btn px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface font-label-md text-label-md transition-colors" data-filter="2000s" type="button">
+              2000s
+            </button>
+</div>
+<div class="relative w-full sm:w-auto">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-on-surface-variant">search</span>
+<input class="w-full sm:w-48 pl-8 pr-3 py-1.5 text-body-sm font-body-sm bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container transition-colors" id="search-memorials" placeholder="Search by name, year..." type="text"/>
+</div>
+</div>
+<!-- Memorial Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="memorial-grid">
+<!-- Card 1: Honored Faculty Dean -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="faculty">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-memorial-gold"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter sepia-[0.35] grayscale-[0.25] group-hover:scale-105 transition-transform duration-500" data-alt="Sepia toned archival photographic portrait of an elderly distinguished professor in academic robes with spectacles, dignified warm sepia tone, scholastic archival lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDK-3OAwJilX-lkQTCNmR98AD2wUzE3f_mOjf-gXe0g7uAiMLKpOsfOKSU06HxWxDjJBDuIsY3fzDp7X_410SHHYV5YvJQDHJBr65KnXHrhoaRo51kNNLrwEH_mF4UeNfQqN-d9hAsdavoP0zfwsXrHEFCKfGo0aarS69hae7XRH-BixSLWXkvj5aZduzW40TQMXr-wHnovJ1SNeZ4vddfcGoSiudTboJ-k04-XfWmB"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-memorial-gold font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">school</span>
+<span>Class Dean Emeritus</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Prof. Arthur C. Sterling</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1938 – 2021</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-secondary font-label-sm text-label-sm">
+                    Faculty of Natural Philosophy • 34 yrs
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-memorial-gold/50">
+                “Truth is not merely cataloged in our syllabi, but in how kindly you treat your peers when the lecture concludes.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px] animate-pulse" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="312">312</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('Prof. Arthur C. Sterling')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 2: Batch 1998 Alumnus -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="batch-1998 1990s">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-graph-node-memorial"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter grayscale contrast-110 group-hover:scale-105 transition-transform duration-500" data-alt="Classic monochrome high school graduation portrait of an energetic young woman in blazer with warm soft focus, rich silver monochrome, quiet dignity, collegiate setting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDqX1FEOBsUcE5tzziwNGDxPNYHJcTr1utgYbxlCSSnlKx4IhnlNGI_k_vk2pnnSYrOEGiItkWseP20ZnGjRPfJdQOMcdB4i8gigqLLu6BplOFHxuhsay8F7hAWC4rqJ4-FN171LR4_p0Kz1Laj0k3QLAvyztsK87Ok8xeNFKhP4QyhetixL-5cIRAwLZ-FAZ94uBfYEhjJX1q0sa7MrR9aS4_rAVyJA8xcm81146J"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-graph-node-memorial text-[14px]">nature</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+<span>Section 4-B • Class Secretary</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Eleanor Reyes-Vance</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1980 – 2022</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+                    Batch 1998 • Editor-in-Chief
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-outline-variant">
+                “Hold fast to every sunset over the quadrangle quad; time borrows our youth, but never our laughter.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="184">184</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('Eleanor Reyes-Vance')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 3: Batch 1994 Alumnus -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="1990s">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-graph-node-memorial"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter grayscale contrast-105 group-hover:scale-105 transition-transform duration-500" data-alt="Monochrome photograph of a smiling young man in athletic jersey sitting on wooden campus bench, soft nostalgic collegiate lighting, vintage photographic grain, respectful composition" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB_ODZTmG5oqoqh_5jb46sr8SGcXDPH_PWUjEVegGDwqaOKAzldi7vwTWjwjX-TQIZAS5uXD70m9lVLrZHQOMPh9ZTs1rqmSXXPoG_REJQX2wGnOTSQULeXnOdEDBgO-_AUVXmpnTCHsQBTSGWQOB-m8E0WLVd2EDEJQHtvkuqUqMWEHd3i8h6ZgO0CTslAHCf2WbKIIN15Rcb5_zu5-sQ7gQwmHj6epa4YAToX4t-B"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-graph-node-memorial text-[14px]">sports_soccer</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">military_tech</span>
+<span>Varsity Captain • Batch 1994</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">David Liam Thorne</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1976 – 2019</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+                    Honorary Gold Medallion • Civil Eng.
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-outline-variant">
+                “Run the pitch until your lungs burn, then smile at your defender. We leave it all on the field.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="96">96</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('David Liam Thorne')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 4: Revered Music Director & Faculty -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="faculty">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-memorial-gold"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter sepia-[0.3] grayscale-[0.2] group-hover:scale-105 transition-transform duration-500" data-alt="Portrait of an esteemed woman music conductor with baton smiling warmly in classic dark attire, vintage sepia tint, collegiate concert hall background, reverent archival photo" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoyIXbiMixIi5vE4yN-2rXm3ITvfZa5sDYZUxRb842jS0jcGJgxOfuiYMWF6UxzEN_jyXxOFRBHa50PUWZCFEXUShSWInkPDR-7Rlw1VXfuhPFFD8_WNXZ00838_wEZSZtbhA56pdiCB3l1gPOc25oan4cvr494CYKUWPQWD3YsG2cvlBCxECzgnxR4-fp8Vkzst4Tk8pWXYaHwr85Hkk2yOkiKT5j3BtXq50m6OzM"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]" style="font-variation-settings: 'FILL' 1;">music_note</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-memorial-gold font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">piano</span>
+<span>Maestra • Choral Conductor</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Sister Maria Benedicta</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1945 – 2023</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-secondary font-label-sm text-label-sm">
+                    Glee Club • 41 Consecutive Batches
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-memorial-gold/50">
+                “When a solitary voice trembles, let the choir surround it in harmony. There is no loneliness in a song shared.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="451">451</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('Sister Maria Benedicta')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 5: Batch 2004 Alumnus -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="2000s">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-graph-node-memorial"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter grayscale group-hover:scale-105 transition-transform duration-500" data-alt="Monochrome portrait of a thoughtful young scientist in glasses in front of university library stacks, gentle soft studio lighting, vintage black and white print texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTnWRkLfGS2MkKw_OFQo265gqVphP9vVqEYb11x7P3Xs4V2mKCs2Y--xTMKMWju6075dlpMBjqqF8BUlDMFunQp1LOcV1erbJOIifiQ6Vl8RzFh0fgHD27kE1dzbPO6izK5r0iJMy_jlBplFbRBZ8vNiKA5PTRUZGwGIwwvtQuEuc6f3A9ulUIzLBM2ACVO7cIlL0pGlKqIJraqip2U2PDZ4kR9A0UJ7eqU8Ex_1RT"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-graph-node-memorial text-[14px]">biotech</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">biotech</span>
+<span>Section 4-A • Research Scholar</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Julian K. Alcantara</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1986 – 2020</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+                    Batch 2004 • Valedictorian
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-outline-variant">
+                “Every question answered opens ten more corridors. Keep wandering forward through the dark.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="147">147</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('Julian K. Alcantara')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+<!-- Card 6: Batch 1998 Beloved Peer -->
+<article class="memorial-card bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col justify-between transition-all hover:shadow-md relative overflow-hidden group" data-category="batch-1998 1990s">
+<div class="absolute top-0 left-0 right-0 h-1.5 bg-graph-node-memorial"></div>
+<div>
+<div class="flex items-start gap-4 mb-4">
+<div class="relative w-20 h-24 rounded-lg overflow-hidden bg-vellum-warm flex-shrink-0 shadow-inner">
+<img class="w-full h-full object-cover filter sepia-[0.25] grayscale-[0.3] group-hover:scale-105 transition-transform duration-500" data-alt="Sepia toned vintage graduation portrait of a young man with gentle eyes holding architectural drafting tube, soft campus natural lighting, dignified nostalgic photographic grain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqhnllzdKb3Ap2iFhnvDciRA4lPUbFGsRVkfrPIaA7_KD8QDHr_8OdaTvJF82FvG4q84-IguxuUgUTVbvlK10FmB8Epwa6x583R3XiP8SECu7DbEP_cUDn9ZKKEUD95Du8VGcYJzxZ2JPRFG9BomncaOSiYH3z9zGlFnvfihNfCkeGiGtRabNp0SzCfIxWs7jmLXhmg5flyk_xlAEgrDSAnlXNNTqUzexfg8aNuGF0"/>
+<div class="absolute bottom-1 right-1 bg-surface-container-lowest/90 rounded p-0.5">
+<span class="material-symbols-outlined text-graph-node-memorial text-[14px]">architecture</span>
+</div>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-1.5 text-secondary font-label-sm text-label-sm uppercase tracking-wider mb-1">
+<span class="material-symbols-outlined text-[14px]">groups</span>
+<span>Section 4-C • Batch Artist</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface truncate">Marcus Aurelio Santos</h2>
+<div class="font-code-sm text-code-sm text-on-surface-variant mt-0.5">1981 – 2017</div>
+<div class="inline-block mt-2 px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+                    Batch 1998 • Dramatics Guild
+                  </div>
+</div>
+</div>
+<blockquote class="font-headline-sm text-body-md italic text-on-surface-variant line-clamp-3 mb-4 pl-3 border-l-2 border-outline-variant">
+                “Draw the line steady, build the arch wide, and always leave an open chair for the friend who arrives late.”
+              </blockquote>
+</div>
+<div class="pt-4 bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-1 text-on-surface-variant font-code-sm text-code-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span class="candle-count" data-count="292">292</span> lit
+              </div>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center gap-1.5 transition-colors" onclick="lightCandle(this)" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[16px]">local_fire_department</span>
+<span>Light Candle</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1.5 hover:opacity-90 transition-opacity" onclick="openTributeModal('Marcus Aurelio Santos')" type="button">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Tribute</span>
+</button>
+</div>
+</div>
+</article>
+</div>
+</div>
+<!-- Right Column: Quiet Tribute Guestbook Stream & Floral Offerings -->
+<aside class="lg:col-span-4 flex flex-col gap-6">
+<!-- Dedicated Quiet Tribute Registry Stream -->
+<div class="bg-surface-container-lowest rounded-xl p-6 shadow-sm flex flex-col gap-5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-memorial-gold text-[20px]" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Quiet Guestbook</h2>
+</div>
+<span class="font-code-sm text-code-sm px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant">Live Ledger</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Respectful reflections, prayers, and shared vignettes offered by batchmates worldwide.
+          </p>
+<!-- Remembrance Stream List -->
+<div class="flex flex-col gap-4 divide-y divide-surface-container overflow-y-auto max-h-[520px] pr-1" id="tribute-stream">
+<!-- Tribute Item 1 -->
+<div class="pt-3 first:pt-0">
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mb-1.5">
+<span class="font-semibold text-secondary">Atty. Patrick Chen</span>
+<span>Batch '98 • 2h ago</span>
+</div>
+<p class="font-headline-sm text-body-md text-on-surface italic font-normal leading-relaxed">
+                “Eleanor, our class meetings were never boring because you kept us all honest and hopeful. Rest in grace, our dear editor.”
+              </p>
+<div class="mt-2 flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+<span>In memory of Eleanor Reyes-Vance</span>
+</div>
+</div>
+<!-- Tribute Item 2 -->
+<div class="pt-4">
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mb-1.5">
+<span class="font-semibold text-secondary">Dr. Sarah Lindqvist</span>
+<span>Batch '02 • 5h ago</span>
+</div>
+<p class="font-headline-sm text-body-md text-on-surface italic font-normal leading-relaxed">
+                “Professor Sterling was the first teacher who didn't scold me for breaking an optical lens. He told me discovery requires shattered pieces. You will never be forgotten.”
+              </p>
+<div class="mt-2 flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+<span>In memory of Prof. Arthur C. Sterling</span>
+</div>
+</div>
+<!-- Tribute Item 3 -->
+<div class="pt-4">
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mb-1.5">
+<span class="font-semibold text-secondary">Carlos M. Gutierrez</span>
+<span>Batch '94 • 1d ago</span>
+</div>
+<p class="font-headline-sm text-body-md text-on-surface italic font-normal leading-relaxed">
+                “Still hear Liam's laughter echo in the locker corridors after every rainy varsity championship. A captain in every sense.”
+              </p>
+<div class="mt-2 flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+<span>In memory of David Liam Thorne</span>
+</div>
+</div>
+<!-- Tribute Item 4 -->
+<div class="pt-4">
+<div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mb-1.5">
+<span class="font-semibold text-secondary">Regina Coeli Choir Guild</span>
+<span>Inter-batch • 2d ago</span>
+</div>
+<p class="font-headline-sm text-body-md text-on-surface italic font-normal leading-relaxed">
+                “Sister Benedicta, your pitch pipe may be silent on earth, but heavens have received their greatest choirmistress.”
+              </p>
+<div class="mt-2 flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+<span>In memory of Sister Maria Benedicta</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action within Panel -->
+<button class="w-full mt-2 py-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-center gap-2 transition-colors" onclick="openTributeModal()" type="button">
+<span class="material-symbols-outlined text-[16px] text-memorial-gold">stylus</span>
+<span>Write in Memory Book</span>
+</button>
+</div>
+<!-- Memorial Endowment & Archival Preservation Card -->
+<div class="bg-primary-container text-on-primary rounded-xl p-6 shadow-sm relative overflow-hidden">
+<div class="absolute -right-8 -bottom-8 opacity-10 text-on-primary">
+<span class="material-symbols-outlined text-[140px]">shield</span>
+</div>
+<div class="relative z-10">
+<div class="flex items-center gap-2 text-memorial-gold mb-2 font-label-sm text-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<span>Perpetual Remembrance Fund</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white mb-2">Class Legacy Memorial Scholarship</h3>
+<p class="font-body-sm text-body-sm text-inverse-primary leading-relaxed mb-4">
+              Established in honor of departed educators and classmates, providing need-based full tuition for deserving underprivileged scholars.
+            </p>
+<div class="flex items-center justify-between pt-2">
+<div>
+<span class="font-code-sm text-code-sm block text-inverse-primary">Endowed Balance</span>
+<span class="font-title-md text-title-md text-white">$142,850</span>
+</div>
+<button class="px-3.5 py-1.5 rounded-lg bg-memorial-gold text-on-primary font-label-md text-label-md hover:brightness-110 transition-all flex items-center gap-1.5 shadow-sm" type="button">
+<span class="material-symbols-outlined text-[16px]">volunteer_activism</span>
+<span>Contribute</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Steward Verification Notice -->
+<div class="bg-surface-container-low rounded-xl p-4 flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[24px] flex-shrink-0">verified_user</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Memorial records verified by designated Class Archivists. To submit an obituary or epitaph amendment, contact the Batch Stewards.
+          </p>
+</div>
+</aside>
+</div>
+</div>
+<!-- Interactive Tribute / Guestbook Modal Dialog -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-primary-container/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-300" id="tribute-modal">
+<div class="bg-surface-container-lowest max-w-lg w-full rounded-2xl p-6 sm:p-8 shadow-2xl relative flex flex-col gap-5 transform scale-95 transition-transform duration-300" id="tribute-modal-content">
+<!-- Close Button -->
+<button class="absolute top-4 right-4 text-on-surface-variant hover:text-on-surface p-1 rounded-lg hover:bg-surface-container transition-colors" onclick="closeTributeModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+<div class="flex items-center gap-2.5">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center text-memorial-gold">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">local_florist</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Offer a Quiet Tribute</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="tribute-modal-subtitle">Honor the memory of our departed brother or sister</p>
+</div>
+</div>
+<form class="flex flex-col gap-4" onsubmit="handleTributeSubmit(event)">
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1" for="tribute-honoree">Honoring</label>
+<input class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary font-headline-sm" id="tribute-honoree" required="" type="text"/>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1" for="tribute-author">Your Name</label>
+<input class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary" id="tribute-author" placeholder="e.g. Maria Santos" required="" type="text"/>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1" for="tribute-batch">Batch / Affiliation</label>
+<input class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-sm text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary" id="tribute-batch" placeholder="e.g. Batch 1998" required="" type="text"/>
+</div>
+</div>
+<div>
+<label class="block font-label-md text-label-md text-on-surface mb-1" for="tribute-text">Remembrance or Fond Memory</label>
+<textarea class="w-full px-3 py-2 bg-surface-container-low rounded-lg text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-secondary font-headline-sm resize-none" id="tribute-text" placeholder="Write your words of tribute, shared story, or blessing..." required="" rows="4"></textarea>
+</div>
+<div class="flex items-center justify-between pt-2">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="rounded text-secondary focus:ring-0" id="candle-along" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-memorial-gold">local_fire_department</span>
+              Light a candle alongside tribute
+            </span>
+</label>
+<div class="flex items-center gap-2">
+<button class="px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-colors" onclick="closeTributeModal()" type="button">
+              Cancel
+            </button>
+<button class="px-4 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-md text-label-md transition-colors flex items-center gap-1.5 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[16px]">send</span>
+<span>Inscribe</span>
+</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+<!-- Notification Toast Container -->
+<div class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none" id="toast-memorial">
+<div class="bg-surface-dark text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-memorial-gold text-[20px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+<span id="toast-text">Virtual candle lit with reverence.</span>
+</div>
+</div>
+<script>
+    // Tab Filtering Logic
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const memorialCards = document.querySelectorAll('.memorial-card');
+    const searchInput = document.getElementById('search-memorials');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-surface-container', 'text-on-surface');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-surface-container', 'text-on-surface');
+        btn.classList.remove('text-on-surface-variant');
+
+        const filter = btn.getAttribute('data-filter');
+        applyFilters(filter, searchInput.value.toLowerCase());
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const activeFilterBtn = document.querySelector('.filter-btn.bg-surface-container');
+        const currentFilter = activeFilterBtn ? activeFilterBtn.getAttribute('data-filter') : 'all';
+        applyFilters(currentFilter, e.target.value.toLowerCase());
+      });
+    }
+
+    function applyFilters(category, query) {
+      memorialCards.forEach(card => {
+        const catList = card.getAttribute('data-category') || '';
+        const cardText = card.innerText.toLowerCase();
+
+        const matchesCat = (category === 'all') || catList.includes(category);
+        const matchesQuery = !query || cardText.includes(query);
+
+        if (matchesCat && matchesQuery) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Candle Lighting Micro-interaction
+    function lightCandle(buttonElement) {
+      const countSpan = buttonElement.closest('article').querySelector('.candle-count');
+      let currentVal = parseInt(countSpan.getAttribute('data-count') || countSpan.innerText, 10);
+      currentVal += 1;
+      countSpan.innerText = currentVal;
+      countSpan.setAttribute('data-count', currentVal);
+
+      // Global increment
+      const globalCounter = document.getElementById('global-candle-counter');
+      if (globalCounter) {
+        let gCount = parseInt(globalCounter.innerText.replace(/,/g, ''), 10);
+        gCount += 1;
+        globalCounter.innerText = gCount.toLocaleString();
+      }
+
+      buttonElement.disabled = true;
+      buttonElement.classList.add('opacity-70');
+      buttonElement.innerHTML = `
+        <span class="material-symbols-outlined text-memorial-gold text-[16px]" style="font-variation-settings: 'FILL' 1;">wb_incandescent</span>
+        <span>Candle Lit</span>
+      `;
+
+      showToast("A sacred candle has been lit in quiet memory.");
+    }
+
+    // Modal Interaction
+    const modal = document.getElementById('tribute-modal');
+    const modalContent = document.getElementById('tribute-modal-content');
+    const honoreeInput = document.getElementById('tribute-honoree');
+    const subtitle = document.getElementById('tribute-modal-subtitle');
+
+    function openTributeModal(honoree = '') {
+      if (!modal) return;
+      if (honoree) {
+        honoreeInput.value = honoree;
+        subtitle.innerText = `Honoring ${honoree}`;
+      } else {
+        honoreeInput.value = '';
+        subtitle.innerText = 'Honor the memory of our departed brother or sister';
+      }
+      modal.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        modalContent.classList.remove('scale-95');
+      });
+    }
+
+    function closeTributeModal() {
+      if (!modal) return;
+      modal.classList.add('opacity-0');
+      modalContent.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 300);
+    }
+
+    function handleTributeSubmit(event) {
+      event.preventDefault();
+      const honoree = document.getElementById('tribute-honoree').value;
+      const author = document.getElementById('tribute-author').value;
+      const batch = document.getElementById('tribute-batch').value;
+      const text = document.getElementById('tribute-text').value;
+
+      // Prepend to guestbook stream
+      const stream = document.getElementById('tribute-stream');
+      if (stream) {
+        const tributeElem = document.createElement('div');
+        tributeElem.className = 'pt-4 border-t border-surface-container';
+        tributeElem.innerHTML = `
+          <div class="flex items-center justify-between text-on-surface-variant font-code-sm text-code-sm mb-1.5">
+            <span class="font-semibold text-secondary">${escapeHtml(author)}</span>
+            <span>${escapeHtml(batch)} &bull; Just now</span>
+          </div>
+          <p class="font-headline-sm text-body-md text-on-surface italic font-normal leading-relaxed">
+            &ldquo;${escapeHtml(text)}&rdquo;
+          </p>
+          <div class="mt-2 flex items-center gap-1.5 text-on-surface-variant font-label-sm text-label-sm">
+            <span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+            <span>In memory of ${escapeHtml(honoree)}</span>
+          </div>
+        `;
+        stream.insertBefore(tributeElem, stream.firstChild);
+      }
+
+      closeTributeModal();
+      showToast("Your heartfelt tribute has been inscribed in the ledger.");
+      event.target.reset();
+    }
+
+    function escapeHtml(string) {
+      const div = document.createElement('div');
+      div.textContent = string;
+      return div.innerHTML;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast-memorial');
+      const toastText = document.getElementById('toast-text');
+      if (!toast || !toastText) return;
+
+      toastText.innerText = message;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 4000);
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(11,28,48,0.03)] py-space-xl"><div class="w-full px-gutter max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg"><div class="flex flex-col items-center md:items-start gap-space-xs"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">BatchMate</span><span class="font-code-sm text-code-sm text-on-surface-variant">v3.4 Institutional Graph</span></div><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">Honoring lifelong institutional heritage, multi-batch lineages, and legacy faculty mentorship.</p></div><div class="flex flex-wrap items-center justify-center gap-space-lg text-on-surface-variant font-label-md text-label-md"><a class="hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="hover:text-on-surface transition-colors" data-path="directory" href="#">Batch Roll</a><a class="hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty Directory</a><a class="hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam Memorial</a><a class="hover:text-on-surface transition-colors" data-path="steward-console" href="#">Steward Access</a></div><div class="font-code-sm text-code-sm text-on-surface-variant text-center md:text-right">© 2025 BatchMate Network. Dignified collegiate preservation.</div></div></footer></body></html>

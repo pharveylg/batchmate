@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","outline":"#75777e","background":"#f8f9ff","surface-container-low":"#eff4ff","on-secondary-container":"#1d3989","inverse-primary":"#b9c7e4","on-primary":"#ffffff","surface-dark":"#070f1e","error-container":"#ffdad6","scholastic-chalk":"#f8fafc","secondary-fixed":"#dce1ff","surface-bright":"#f8f9ff","memorial-gold":"#d97706","on-primary-fixed-variant":"#39475f","on-tertiary-fixed":"#00174b","surface-container-highest":"#d3e4fe","tertiary-container":"#00174b","primary-container":"#0d1c32","graph-node-batch":"#38bdf8","primary":"#000000","graph-node-memorial":"#94a3b8","on-tertiary":"#ffffff","surface-tint":"#515f78","surface-container":"#e5eeff","outline-variant":"#c5c6cd","vellum-warm":"#f1f5f9","tertiary":"#000000","on-tertiary-fixed-variant":"#003ea8","secondary-fixed-dim":"#b6c4ff","secondary":"#4059aa","error":"#ba1a1a","on-surface-variant":"#44474d","surface-container-lowest":"#ffffff","on-background":"#0b1c30","on-error-container":"#93000a","surface-variant":"#d3e4fe","on-tertiary-container":"#497cff","graph-edge-bridge":"#60a5fa","graph-node-faculty":"#f59e0b","on-primary-container":"#76849f","on-primary-fixed":"#0d1c32","tertiary-fixed":"#dbe1ff","secondary-container":"#8fa7fe","surface":"#f8f9ff","primary-fixed":"#d6e3ff","tertiary-fixed-dim":"#b4c5ff","on-surface":"#0b1c30","on-error":"#ffffff","on-secondary-fixed":"#00164e","primary-fixed-dim":"#b9c7e4","on-secondary-fixed-variant":"#264191","surface-dim":"#cbdbf5","inverse-on-surface":"#eaf1ff","surface-container-high":"#dce9ff","inverse-surface":"#213145"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-2xl":"4rem","gutter":"1.5rem","margin":"3rem","space-sm":"0.5rem","space-lg":"1.5rem","margin-mobile":"1rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","space-xl":"2.5rem"},fontFamily:{"display-lg":["\"Source Serif 4\""],"headline-lg":["\"Source Serif 4\""],"body-lg":["Manrope"],"title-md":["Manrope"],"headline-xl":["\"Source Serif 4\""],"label-sm":["Manrope"],"display-lg-mobile":["\"Source Serif 4\""],"label-md":["Manrope"],"headline-sm":["\"Source Serif 4\""],"body-md":["Manrope"],"body-sm":["Manrope"],"headline-xl-mobile":["\"Source Serif 4\""],"code-sm":["Space Mono"]},fontSize:{"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,28,48,0.06)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><img alt="BatchMate Graduation Community Logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCkniR4VsVOaw62PuVC36B-Owjnx-fwVw8kTwz2fQKj09KTCZYPbSmDv8ZQnepE_3HXdxdb9Jb3xhPh2katDJrJ1RaubhHahuR0ocH9uawhCVNUDrHBsu67jvujhLkHFMUchjShURj0m6WU4nY9pJrBb0AQYXaFbSF-ExZpjAteElJwKUCCytKnQSi28-56kTL4tuCt5_R7kfWT0r7VQwxqVa27LlTnsK0jtgsk_1oYtwgYDC-jU_sN6Nu6"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">BatchMate</span><span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-low text-secondary font-medium hidden sm:inline-block">ALUMNI NET</span></div><div class="h-5 w-[1px] bg-outline-variant hidden md:block"></div><div class="relative hidden md:flex items-center"><button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-[16px] text-secondary">school</span><span>Batch 1998 — High School</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></button></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-on-surface font-semibold rounded-lg"><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a aria-current="page" class="px-space-sm py-1.5 transition-colors bg-surface-container text-on-surface font-semibold rounded-lg" data-path="directory" href="#">Directory</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty &amp; Mentors</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="yearbook-and-events" href="#">Yearbook &amp; Events</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam</a></nav><div class="flex items-center gap-space-sm flex-shrink-0"><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-graph-edge-bridge animate-pulse"></span><span>Published to Network Map</span></div><div class="relative hidden sm:block"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-44 md:w-56 pl-8 pr-3 py-1.5 bg-surface-container-low focus:bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant rounded-lg text-body-sm font-body-sm transition-colors outline-none focus:ring-1 focus:ring-secondary" placeholder="Search alumni, faculty..." type="text"/></div><button class="flex items-center gap-1 px-space-sm py-1.5 bg-vellum-warm hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-memorial-gold">key</span><span class="hidden sm:inline">Steward Unlock</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<!-- Top Ambient Institutional Banner / Stat Ribbon -->
+<section class="w-full bg-surface-container-low px-gutter py-space-lg">
+<div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-secondary">
+<span class="material-symbols-outlined text-[20px]">account_balance</span>
+<span class="font-code-sm text-code-sm uppercase tracking-wider">Archival Census · Batch 1998</span>
+</div>
+<div class="flex items-baseline gap-space-sm flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Alumni Roll &amp; Bridge Registry</h1>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-medium">(Section Valhalla, St. Jude Quad, &amp; Affiliated Co-ops)</span>
+</div>
+</div>
+<!-- Batch Stat Counter Grid -->
+<div class="flex items-stretch gap-space-sm sm:gap-space-md overflow-x-auto pb-1 lg:pb-0">
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex flex-col justify-center min-w-[130px]">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">184</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Batch Members</span>
+</div>
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex flex-col justify-center min-w-[130px]">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-secondary font-semibold">92%</span>
+<span class="w-2 h-2 rounded-full bg-graph-edge-bridge"></span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Verified Active</span>
+</div>
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex flex-col justify-center min-w-[130px]">
+<span class="font-headline-sm text-headline-sm text-memorial-gold font-semibold">14</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Inter-Batch Bridges</span>
+</div>
+<div class="bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm flex flex-col justify-center min-w-[130px]">
+<span class="font-headline-sm text-headline-sm text-on-surface font-semibold">6</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Faculty Advisers</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Smart Bridge AI / Reconciliation Banner -->
+<section class="w-full px-gutter pt-space-lg">
+<div class="max-w-7xl mx-auto">
+<div class="w-full bg-secondary-fixed/50 rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-title-md text-title-md text-on-secondary-fixed">Duplicate &amp; Bridge Detection Active</span>
+<span class="px-space-xs py-0.5 rounded bg-secondary text-on-secondary font-code-sm text-code-sm uppercase">Graph Radar v2.8</span>
+</div>
+<p class="font-body-md text-body-md text-on-secondary-fixed-variant">
+              4 cross-batch connections and 2 potential sibling-lineage profiles have been inferred from 1996–2002 commencement programs.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-end md:self-auto flex-shrink-0">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-vellum-warm font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px] text-secondary">checklist_rtl</span>
+<span>Review Bridges (4)</span>
+</button>
+<button class="px-space-sm py-1.5 rounded-lg bg-secondary text-on-secondary hover:bg-secondary-fixed-dim hover:text-on-secondary-fixed font-label-md text-label-md shadow-sm transition-all flex items-center gap-1" type="button">
+<span>Dismiss</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Directory Search & Filter Engine -->
+<section class="w-full px-gutter py-space-lg">
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg">
+<!-- Primary Controls Container -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Live Text Search -->
+<div class="relative flex-1">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full pl-11 pr-4 py-2.5 bg-surface-container-low focus:bg-surface-container-lowest text-on-surface rounded-lg font-body-md text-body-md outline-none focus:ring-2 focus:ring-secondary transition-all shadow-inner" id="alumniSearchInput" placeholder="Search by full name, nickname ('Gabe'), thesis topic, or employer..." type="text"/>
+</div>
+<!-- Quick Actions & Steward Access -->
+<div class="flex items-center gap-space-sm flex-wrap sm:flex-nowrap">
+<div class="flex items-center bg-surface-container-low rounded-lg p-1">
+<button class="px-3 py-1.5 rounded-md bg-surface-container-lowest shadow-sm text-on-surface font-label-md text-label-md flex items-center gap-1" id="gridToggleBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+<span class="hidden sm:inline">Mosaic</span>
+</button>
+<button class="px-3 py-1.5 rounded-md text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center gap-1 transition-colors" id="rosterToggleBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">table_rows</span>
+<span class="hidden sm:inline">Cadence Roll</span>
+</button>
+</div>
+<!-- Quick Add / Steward Modal Trigger -->
+<button class="px-space-md py-2.5 bg-primary text-on-primary hover:bg-secondary rounded-lg font-title-md text-title-md flex items-center gap-2 shadow-sm transition-all transform hover:-translate-y-0.5" id="openStewardAddBtn" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[18px]">workspace_premium</span>
+<span>Register Alumnus</span>
+<span class="px-1.5 py-0.5 bg-surface-container-highest/20 text-[10px] font-code-sm rounded uppercase tracking-wider">Steward</span>
+</button>
+</div>
+</div>
+<!-- Faceted Filter Pills -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm pt-space-xs">
+<!-- Section / Student Org -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Section / Guild Org</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low hover:bg-surface-container py-2 pl-3 pr-8 rounded-lg text-body-sm font-body-sm text-on-surface outline-none focus:ring-1 focus:ring-secondary transition-colors cursor-pointer">
+<option value="all">All Sections &amp; Guilds (18)</option>
+<option value="homeroom-a">Homeroom A (Alpha Quad)</option>
+<option value="science-club">Physics &amp; Robotics Guild</option>
+<option value="track-field">Track &amp; Field Varsity</option>
+<option value="chamber-choir">St. Jude Chamber Choir</option>
+<option value="debating-union">Parliamentary Debating Union</option>
+<option value="yearbook-board">Yearbook Editorial Board</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Graduation Year -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Commencement Cohort</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low hover:bg-surface-container py-2 pl-3 pr-8 rounded-lg text-body-sm font-body-sm text-on-surface outline-none focus:ring-1 focus:ring-secondary transition-colors cursor-pointer">
+<option selected="" value="1998">1998 (Home Batch)</option>
+<option value="1995">1995 — 30th Jubilarian</option>
+<option value="1996">1996 — Triennial Elder</option>
+<option value="1997">1997 — Senior Sibling</option>
+<option value="1999">1999 — Junior Sibling</option>
+<option value="2003">2003 — Multi-Decade</option>
+<option value="2024">2024 — Modern Legacy</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Current City / Geo Region -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Residing Chapter</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low hover:bg-surface-container py-2 pl-3 pr-8 rounded-lg text-body-sm font-body-sm text-on-surface outline-none focus:ring-1 focus:ring-secondary transition-colors cursor-pointer">
+<option value="all">Global Diaspora (All Chapters)</option>
+<option value="sf">San Francisco Bay Area, USA</option>
+<option value="lon">London &amp; SE England, UK</option>
+<option value="sg">Singapore Central</option>
+<option value="ny">New York Tri-State, USA</option>
+<option value="syd">Sydney &amp; Melbourne, AU</option>
+<option value="tok">Tokyo / Kanto, Japan</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Industry / Domain -->
+<div class="flex flex-col gap-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Domain &amp; Discipline</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-low hover:bg-surface-container py-2 pl-3 pr-8 rounded-lg text-body-sm font-body-sm text-on-surface outline-none focus:ring-1 focus:ring-secondary transition-colors cursor-pointer">
+<option value="all">All Disciplines &amp; Vocations</option>
+<option value="biotech">Biomedical &amp; Clinical Sciences</option>
+<option value="tech">Systems Architecture &amp; AI</option>
+<option value="legal">Jurisprudence &amp; Civic Policy</option>
+<option value="academia">Tenured Academia &amp; Research</option>
+<option value="arts">Fine Arts &amp; Architectural Urbanism</option>
+<option value="venture">Founding &amp; Venture Stewardship</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none text-[18px]">expand_more</span>
+</div>
+</div>
+</div>
+<!-- Filter Tokens Active State -->
+<div class="flex items-center gap-space-xs flex-wrap pt-space-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Active Filters:</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+<span>Batch '98</span>
+<button class="hover:text-error transition-colors"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+<span>Verified Alumni Only</span>
+<button class="hover:text-error transition-colors"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm">
+<span>Mentors Active (1:1 Ready)</span>
+<button class="hover:text-error transition-colors"><span class="material-symbols-outlined text-[14px]">close</span></button>
+</span>
+<button class="text-secondary font-label-sm text-label-sm hover:underline ml-space-xs">Reset All Criteria</button>
+</div>
+</div>
+<!-- Alumni Profile Card Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-space-lg">
+<!-- CARD 1: Alumnus with Dual Port (Yearbook + Now), Mentor Active -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<!-- Dual Throwback / Contemporary Frame -->
+<div class="relative">
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container" data-alt="Dignified contemporary portrait of a 44 year old female technology executive wearing a bespoke navy blazer in an architectural office setting, warm natural sunlight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCbdzct8BsyD6dafvUDpHYrIm-lWKtwB8WnMMjb7cx8oSttPoQYEcIuLCMADe2SfcdTa_Yl7GUH0I93yEMgLUxxBDeL-D0bQLVomiQ4fjR5K4_TJswNeoqCbEL23lHnTNiC0LRnQLv0sGa9_Fp8UfAPvgYSLz1lwFbuW3nlf1AracuohbUxoY6XefUnXF4TovAQhT4_p3undXdSAxIDBz1WLxLc6bMKopwmiJuAUkMO"/>
+<!-- 1998 Yearbook Mini Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-vellum-warm ring-2 ring-surface-container-lowest">
+<img class="w-full h-full object-cover filter contrast-125" data-alt="Monochrome black and white vintage high school yearbook photo from 1998 of a smiling teenage girl with retro 90s haircut and classic school uniform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDL4Zn36O1DGpNaPBkk-F7d4CEWKQyyi0LeNFNfz6WoV9oavhsDpaxWuSAaqFD6xzEycWz6W6yJfm44EYfTk5FXyWMk7J5z1N1L_u5gFNDW2wTrl-08oUKQ741Bm3CyWcIzI1s6h01VFQMr1kS6lda25Z9muuhQWb4ZzoNS1U282Nref1ZSbwdB7XhpdV-Wvi_eXV89SBYS0QYukwxURiFa5HuEDgJltVxAyzPTPLtK"/>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-secondary font-semibold">1998 · VAL-04</span>
+<span class="material-symbols-outlined text-graph-edge-bridge text-[16px]" title="Identity Verified">verified</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Dr. Aris Thorne
+                  </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">“The Alchemist”</span>
+</div>
+</div>
+<!-- Mentor Badge Tag -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+<span>Open Mentor</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Physics &amp; Robotics Guild (Capt.)
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Homeroom A
+              </span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">link</span>
+<span>Cross-Batch '96 Bridge</span>
+</span>
+</div>
+<!-- Career & Location Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">work</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">VP of Quantum Systems, Horizon Dynamics</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
+<span class="font-body-sm text-body-sm">Zurich, Switzerland • Central Europe Chapter</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">school</span>
+<span class="font-body-sm text-body-sm">ETH Zürich Ph.D. • MIT Sloan Post-Doc</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Assisting 1998–2005 cohorts in computational physics, European academic grants, and deep-tech venture spin-offs.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-secondary flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>View Lineage (3)</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Bookmark Alumnus" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-secondary text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">send</span>
+<span>Connect</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 2: Faculty Adviser & Cross-Batch Bridge Luminary -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container" data-alt="Distinguished senior male academic professor in his early 60s with silver wire-rim glasses and tweed jacket in a wood-paneled collegiate library with book stacks." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5QVGdPq6TQ-BexGYt53Ge72RIisZEC5Ngq-LMmrfWSkeWxEayae5EuusldqpwsfbJuyN8MwgRzHLzxciignJu4964BUVD8QvpOVProb1LO111KTt-ckrxwaF-mixZ9C8o6KpqTTo5uAfjO2nzN83c_IXRkFmS1AnNxNW-Y5_p2tEukd66jJzHmZBrGuQU1uAyLMtGREcXRAFLLl53oH8h9QqWTfjGPJ53EsU1_hbi"/>
+<!-- 1998 Era Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-vellum-warm ring-2 ring-surface-container-lowest">
+<img class="w-full h-full object-cover filter contrast-125" data-alt="Sepia toned archive photo of an energetic 35 year old male teacher lecturing in front of a green chalkboard filled with calculus formulas in 1998." src="https://lh3.googleusercontent.com/aida-public/AB6AXuChTsp7FdeZWwl_jvc143pViPkDDg9FwQ_MYdNUg-oVNQtEgVTGfvQ_z0ZZNBPhqjsMVeUvpkxPhZQRK1KiGfOCHGvONxqT0it0w3Sj_jO430WxmfbxrBPIiFlTmv5tzxGIYsczN_UBNTQEoF7XSX_JUoRkLOm5_E4B8JwAAtNgdhGxIHVKW3z936dYxfSuff2gwq0c7_FFWOntyj1tLtlGPgtKAcGSkIfKqCEp2Evv"/>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-memorial-gold font-semibold">FACULTY · 1988–2018</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Prof. Matthew Vance
+                  </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">“The Maestro”</span>
+</div>
+</div>
+<!-- Faculty Bridge Badge -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">school</span>
+<span>Emeritus Pillar</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Chair of Mathematics (30 yrs)
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Debating Union Mentor
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-surface font-label-sm text-label-sm">
+                8 Cohorts Coached
+              </span>
+</div>
+<!-- Career & Location Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">work</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Dean Emeritus, St. Jude Academic Council</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
+<span class="font-body-sm text-body-sm">Oxford, United Kingdom • European Diaspora</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">workspace_premium</span>
+<span class="font-body-sm text-body-sm">Honorary Lifetime Steward, 2012</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Spearheading the 30-year batch endowment archives. Hosting quarterly inter-generational salons for humanities scholars.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-secondary flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">history_edu</span>
+<span>Class Tree (12)</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Bookmark Alumnus" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">mail</span>
+<span>Send Dispatch</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 3: Alumnus with In Memoriam Olive Tribute -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<!-- Monochromatic Restful Frame -->
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container filter grayscale contrast-110" data-alt="High contrast dignified black and white archival portrait of an athletic young man in vintage track uniform from 1998, gentle thoughtful expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCn-X3Auqa87DlOYStcDCKBJnfqOVzrC_xSJmE3kHsN9tZVa1UM7R9y7S0tb8kWcySE6cNv6Jw3Q_QhfQ7nZc85DloZvP8dMJ-9IDvjKf77CprUIiB41vnGqAYA3rq2VThel5M1HNqNXvwcUNhtyIu936cLSgZm6CpggeJzAdG2UOidUb2kTHUjiWbRdp6ct2fRCdUoh0Qzpz-uJZkRAndwZvfKpk2077AvTDhqElCr"/>
+<!-- Memorial Candle Wreath Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-surface-dark flex items-center justify-center ring-2 ring-surface-container-lowest">
+<span class="material-symbols-outlined text-memorial-gold text-[20px]">local_fire_department</span>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-on-surface-variant font-semibold">1998 · VAL-12</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Julian “Jules” Sterling
+                  </h2>
+<span class="font-code-sm text-code-sm text-outline font-medium tracking-tight">1980 — 2021 • In Perpetuum</span>
+</div>
+</div>
+<!-- Memorial Ribbon Tag -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-vellum-warm text-on-surface-variant font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px] text-memorial-gold">yard</span>
+<span>In Memoriam</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Track &amp; Field Captain ('97–'98)
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Civic Relief Envoy
+              </span>
+</div>
+<!-- Memory Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">volunteer_activism</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Founder, Clean Oceans Field Trust</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">place</span>
+<span class="font-body-sm text-body-sm">Honored in Victoria Memorial Quad</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-memorial-gold">military_tech</span>
+<span class="font-body-sm text-body-sm">Class of '98 Memorial Scholar Endowment</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              “His strides paved the ground for every runner behind him.” 32 classmates have left handwritten tributes in the stone vault.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-memorial-gold hover:text-amber-800 flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">menu_book</span>
+<span>Read 32 Remembrances</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest hover:bg-vellum-warm text-on-surface text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-memorial-gold text-[14px]">favorite</span>
+<span>Leave Tribute</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 4: Creative Arts & Lineage Anchor -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container" data-alt="Editorial candid portrait of an expressive 44 year old Asian woman who is an architect, holding blueprints in a sleek modern concrete and timber studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVLZbBDziAtqOZhOOVK0YTYlPK4AVup6i8ucFD7dghgY-J9eyBQ0zCQkWruYoAbn5ENQQliP5E6XYTvNpQdy0W6sMHc1mSJnRCYvaymTho2CGew_QdwKR2tgb9eAyEyw2atQrPwmJfmsoobsLsWwJsJIXqXzWWLmIBkNtO170-wdEX8czXMagMQ_rFNYNmCIfMaypd9ktHaNDpBp5o5_dhip3PndfjoagTpANqrrb7"/>
+<!-- Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-vellum-warm ring-2 ring-surface-container-lowest">
+<img class="w-full h-full object-cover filter contrast-125" data-alt="Vintage 1998 high school yearbook candid of a girl laughing at an art easel holding charcoals and paint palette in art studio." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCD_Xjxn7hVQKCyr9RKXvYs6mioK1HvhFwDl21_dFW4Dse1lkEulbHnWMKOGOd6kKw9u5bQpBJJu5aWqXIPUpLiT3c0pMPzb3B6Y00Qibmmqoks9s2DDtVR5PRGFbSTGkMspNlkJI4d7V8T6TKdHgDM24KNyYAdOiB3dVl4Hs9-QjP1VGeN6YrafCLgVBC3e3oU7ciUVWZjuRH-asG4K4LxzmIBy4EeGnGzjiuCnKwI"/>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-secondary font-semibold">1998 · ART-02</span>
+<span class="material-symbols-outlined text-graph-edge-bridge text-[16px]" title="Identity Verified">verified</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Maya Lin-Tanaka
+                  </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">“Studio Maya”</span>
+</div>
+</div>
+<!-- Mentor Badge Tag -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+<span>Design Lead</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Yearbook Art Director ('98)
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                St. Jude Chamber Choir
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container-highest text-on-secondary-container font-label-sm text-label-sm">
+                Reunion Committee '23
+              </span>
+</div>
+<!-- Career & Location Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">work</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Principal Partner, Atelier Formwork</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
+<span class="font-body-sm text-body-sm">Tokyo • Shinjuku Design District</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">diversity_3</span>
+<span class="font-body-sm text-body-sm">Connected to 1995, 2001 batch siblings</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Currently designing sustainable timber pavilions in East Asia. Welcoming graduates seeking architectural internships in Japan.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-secondary flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>View Lineage (5)</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Bookmark Alumnus" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-secondary text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">send</span>
+<span>Connect</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 5: Legal & Public Policy / Bridge Anchor -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container" data-alt="Portrait of an authoritative 45 year old Black male attorney in a sharp charcoal suit standing in front of high federal court columns with soft ambient daylight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuALToaRqKpAl08_y78ZWSq79rNSrG5mi_Qzei7rGpOb96rUczMzdGS07zq89-EWWeqIGcc6ZYZPs0oc0MzOYg8FVLliie1jlx5sYi57AnBRnuRa-f6Cn5UY7fI0isAi9G2nD8O_T_eKmEPn0SMq7obi1MtEfi14o2lUbG0l4pB6zmYLZOL03DsiJ6fMKAQRzaifjMXlkCyb4Br78Qaq9shWyfKWORugmoMm5XpezybH"/>
+<!-- Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-vellum-warm ring-2 ring-surface-container-lowest">
+<img class="w-full h-full object-cover filter contrast-125" data-alt="High school yearbook black and white headshot of a handsome 18 year old teenage boy wearing debate tournament blazer and medal in 1998." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD9PEu2risjcpGdvu4EDHptVVJl2Hibakr3qgYd_2r6H3ghFRORzg5ofB0esOPEUwgWSw0SyPmJ1zVaRQlkWjucpuhAazLi-UUoBxQuwAifMvJ8neT9Rbvj-5RFy7wP1wCOFdBEdds6AJqvA8h41wjyg55v1giK3SqG6cmYVr5ps8TjICDAT8G12MYzhe3rO8TrB4rPMb_FFxGeMzjZ_kRh4SIeDY1xeeAyibnBp8rJ"/>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-secondary font-semibold">1998 · DEB-01</span>
+<span class="material-symbols-outlined text-graph-edge-bridge text-[16px]" title="Identity Verified">verified</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Hon. Marcus Adebayo
+                  </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">“The Arbiter”</span>
+</div>
+</div>
+<!-- Mentor Badge Tag -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">gavel</span>
+<span>Juris Mentor</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Debating Union President
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Student Council Gov.
+              </span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">link</span>
+<span>Batch '99 Sponsor</span>
+</span>
+</div>
+<!-- Career & Location Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">work</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Appellate Magistrate &amp; Human Rights Rapporteur</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
+<span class="font-body-sm text-body-sm">The Hague / London Chapter</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">balance</span>
+<span class="font-body-sm text-body-sm">Oxford B.C.L. • Columbia Law School J.D.</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Advising young alumni clerking in supreme courts and multilateral institutions. Class Gift Trustee.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-secondary flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>View Lineage (6)</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Bookmark Alumnus" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-secondary text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">send</span>
+<span>Connect</span>
+</button>
+</div>
+</div>
+</div>
+<!-- CARD 6: Silicon Valley Founder / Multi-Batch Nexus -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+<div class="p-space-lg flex flex-col gap-space-md">
+<!-- Port / Year Double Frame -->
+<div class="flex items-start justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative">
+<img class="w-16 h-20 object-cover rounded shadow-sm bg-surface-container" data-alt="Professional modern portrait of a 44 year old Hispanic male technology founder wearing a minimalist merino sweater with glasses in an airy San Francisco loft office." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAXqvkJrytoBQLBHgg9uyJSp4fyZiI8aLFHBf7ckVhL3w8yVVP8K8zl5V1AQRW-SNe-isWbakEEHzB5dpuYWnJsRPYp68U5Fng11XjNiA88npE5Ww2R7uUZK0P9puSiPSaO3o-GsMOT7VCu7Vlf25JlrZI0gm950ZJPMu6g_KJ-EblKfvIPgIn70AFeT7J9UEtnshKDVGHThc2v1-Fx6cZ5lvap1FP_pY8h1gSlODnQ"/>
+<!-- Inset -->
+<div class="absolute -bottom-2 -right-2 w-9 h-11 rounded shadow-md overflow-hidden bg-vellum-warm ring-2 ring-surface-container-lowest">
+<img class="w-full h-full object-cover filter contrast-125" data-alt="Retro 1998 high school yearbook photograph of a smiling teenage boy sitting in front of vintage beige computer terminal with floppy disks." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnCvW1FyNObViW380clNlkpyt6f95bQ3shUmj2bHjj0aKSz7sDllNzVuG7FzsvDCLGI3LKZOVO4h-H5psIhBxlFf94Fi3TcpBHuURCsteQ0vDCBOjdNPB0weTxkmFn18fOhnQlAyhiZ0VWrNP0YijHnKkVl2gsmX89pWdLrngYmwpa0owIQmb5g-Ieop5j0uvsgtB2mwUWkeseM80y5aLtSC9Zqc-H4VGP5TqQIc3u"/>
+</div>
+</div>
+<div class="flex flex-col pl-space-xs">
+<div class="flex items-center gap-1">
+<span class="font-code-sm text-code-sm text-secondary font-semibold">1998 · SCI-08</span>
+<span class="material-symbols-outlined text-graph-edge-bridge text-[16px]" title="Identity Verified">verified</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface group-hover:text-secondary transition-colors">
+                    Gabriel “Gabe” Vega
+                  </h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant italic">“The Hacker”</span>
+</div>
+</div>
+<!-- Mentor Badge Tag -->
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm shadow-sm flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">rocket_launch</span>
+<span>Founders Circle</span>
+</span>
+</div>
+<!-- Sections / Badges -->
+<div class="flex flex-wrap gap-1.5 pt-space-xs">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Science Club Webmaster
+              </span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                Homeroom B
+              </span>
+<span class="px-2 py-0.5 rounded bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[12px]">link</span>
+<span>5 Mentorship Pairs</span>
+</span>
+</div>
+<!-- Career & Location Metadata -->
+<div class="flex flex-col gap-1 pt-space-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface">work</span>
+<span class="font-body-md text-body-md text-on-surface font-medium truncate">Co-founder &amp; CTO, Synapse Data Mesh</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">location_on</span>
+<span class="font-body-sm text-body-sm">Palo Alto, CA • San Francisco Chapter</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">handshake</span>
+<span class="font-body-sm text-body-sm">Stanford Alumni Venture Partner</span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Active angel investor in alumni-founded startups across 1995–2024 classes. Host of the Silicon Valley Annual Quad Dinner.
+            </p>
+</div>
+<!-- Bottom Action Deck -->
+<div class="bg-surface-container-low px-space-lg py-space-sm flex items-center justify-between gap-space-sm">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-secondary flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">account_tree</span>
+<span>View Lineage (8)</span>
+</button>
+<div class="flex items-center gap-space-xs">
+<button class="p-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Bookmark Alumnus" type="button">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-secondary text-label-md font-label-md flex items-center gap-1 shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[14px]">send</span>
+<span>Connect</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Pagination & Archival Ledger Breadcrumb -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md py-space-sm">
+<div class="font-code-sm text-code-sm text-on-surface-variant">
+          Showing 1 – 6 of 184 registered alumni • Folio 1 of 31
+        </div>
+<div class="flex items-center gap-1">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-sm transition-colors disabled:opacity-40" disabled="" type="button">
+            Previous
+          </button>
+<button class="w-8 h-8 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center shadow-sm" type="button">1</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center justify-center transition-colors" type="button">2</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center justify-center transition-colors" type="button">3</button>
+<span class="px-1 text-on-surface-variant font-code-sm">...</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md flex items-center justify-center transition-colors" type="button">31</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface hover:bg-surface-container font-label-md text-label-md shadow-sm transition-colors" type="button">
+            Next
+          </button>
+</div>
+</div>
+</div>
+</section>
+<!-- QUICK-ADD ALUMNUS STEWARD MODAL (Hidden by default, triggered via JS) -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-gutter bg-surface-dark/70 backdrop-blur-sm hidden" id="stewardModal">
+<div class="w-full max-w-2xl bg-surface-container-lowest rounded-xl shadow-2xl overflow-hidden flex flex-col transform transition-all">
+<!-- Modal Header -->
+<div class="bg-primary px-space-lg py-space-md text-on-primary flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded bg-surface-container-highest/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-memorial-gold text-[20px]">workspace_premium</span>
+</div>
+<div class="flex flex-col">
+<h3 class="font-headline-sm text-headline-sm">Steward Archival Inscription</h3>
+<span class="font-code-sm text-code-sm text-outline-variant">Batch 1998 Institutional Registry Passcode Active</span>
+</div>
+</div>
+<button class="text-on-primary hover:text-secondary-fixed transition-colors" id="closeStewardModalBtn" type="button">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+</div>
+<!-- Form Body -->
+<div class="p-space-lg flex flex-col gap-space-md max-h-[75vh] overflow-y-auto">
+<div class="bg-surface-container-low p-space-sm rounded-lg flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">shield</span>
+<p class="font-body-sm text-body-sm text-on-surface">
+            Entries submitted by designated stewards immediately link to Graph Radar for verification. Please verify dual identity credentials before commit.
+          </p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Full Name -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Full Archival Name *</label>
+<input class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="e.g. Katherine Anne Sterling" type="text"/>
+</div>
+<!-- Yearbook Nickname -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Yearbook Nickname / Moniker</label>
+<input class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="e.g. 'Katie', 'The Navigator'" type="text"/>
+</div>
+<!-- Section / Homeroom -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Original Section / Homeroom *</label>
+<select class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary">
+<option>Homeroom A (Alpha Quad)</option>
+<option>Homeroom B (St. Jude Quad)</option>
+<option>Homeroom C (North Cloisters)</option>
+<option>Faculty / Honorary Staff</option>
+</select>
+</div>
+<!-- Co-curricular Organizations -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Primary Society / Student Org</label>
+<input class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="e.g. Physics &amp; Robotics, Track &amp; Field" type="text"/>
+</div>
+<!-- Current Professional Role -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Current Profession &amp; Company</label>
+<input class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="e.g. Lead Research Biologist, Genomix" type="text"/>
+</div>
+<!-- Geographic City & Chapter -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Current Residing City &amp; Chapter</label>
+<input class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="e.g. Boston, MA (New England Chapter)" type="text"/>
+</div>
+</div>
+<!-- Mentorship & Status Options -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<label class="font-label-md text-label-md text-on-surface">Institutional Badges &amp; Status</label>
+<div class="flex flex-wrap gap-space-md">
+<label class="flex items-center gap-2 cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-secondary focus:ring-secondary" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Alumni Mentorship Available</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-4 h-4 rounded text-secondary focus:ring-secondary" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Reunion Class Representative</span>
+</label>
+<label class="flex items-center gap-2 cursor-pointer">
+<input class="w-4 h-4 rounded text-secondary focus:ring-secondary" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Memorial Inscription</span>
+</label>
+</div>
+</div>
+<!-- Verification Note -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-label-md text-on-surface">Steward Verifier Notes</label>
+<textarea class="px-3 py-2 bg-surface-container-low rounded-lg text-body-sm font-body-sm outline-none focus:ring-2 focus:ring-secondary" placeholder="Reference commencement program volume, page number, or verified digital contact..." rows="2"></textarea>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="bg-surface-container-low px-space-lg py-space-md flex items-center justify-between">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Steward ID: #STEW-98-8849</span>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors" id="cancelStewardModalBtn" type="button">
+            Cancel
+          </button>
+<button class="px-space-md py-2 rounded-lg bg-primary hover:bg-secondary text-on-primary font-label-md text-label-md shadow-sm transition-all flex items-center gap-1.5" id="submitStewardModalBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Commit to Archival Roll</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function initDirectoryInteractions() {
+      const openBtn = document.getElementById('openStewardAddBtn');
+      const closeBtn = document.getElementById('closeStewardModalBtn');
+      const cancelBtn = document.getElementById('cancelStewardModalBtn');
+      const submitBtn = document.getElementById('submitStewardModalBtn');
+      const modal = document.getElementById('stewardModal');
+      const searchInput = document.getElementById('alumniSearchInput');
+      const gridToggle = document.getElementById('gridToggleBtn');
+      const rosterToggle = document.getElementById('rosterToggleBtn');
+
+      function showModal() {
+        if (!modal) return;
+        modal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+      }
+
+      function hideModal() {
+        if (!modal) return;
+        modal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+      }
+
+      if (openBtn) openBtn.addEventListener('click', showModal);
+      if (closeBtn) closeBtn.addEventListener('click', hideModal);
+      if (cancelBtn) cancelBtn.addEventListener('click', hideModal);
+      if (submitBtn) {
+        submitBtn.addEventListener('click', function() {
+          submitBtn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[16px]">progress_activity</span> Commit in Progress...';
+          setTimeout(function() {
+            submitBtn.innerHTML = '<span class="material-symbols-outlined text-[16px]">check</span> Inscribed Successfully';
+            setTimeout(hideModal, 700);
+          }, 600);
+        });
+      }
+
+      // Quick visual filter simulation for demonstration
+      if (searchInput) {
+        searchInput.addEventListener('input', function(e) {
+          const val = e.target.value.toLowerCase().trim();
+          const cards = document.querySelectorAll('.group');
+          cards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            if (text.includes(val)) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        });
+      }
+
+      // View toggle UI response
+      if (gridToggle && rosterToggle) {
+        gridToggle.addEventListener('click', function() {
+          gridToggle.classList.add('bg-surface-container-lowest', 'shadow-sm', 'text-on-surface');
+          gridToggle.classList.remove('text-on-surface-variant');
+          rosterToggle.classList.remove('bg-surface-container-lowest', 'shadow-sm', 'text-on-surface');
+          rosterToggle.classList.add('text-on-surface-variant');
+        });
+        rosterToggle.addEventListener('click', function() {
+          rosterToggle.classList.add('bg-surface-container-lowest', 'shadow-sm', 'text-on-surface');
+          rosterToggle.classList.remove('text-on-surface-variant');
+          gridToggle.classList.remove('bg-surface-container-lowest', 'shadow-sm', 'text-on-surface');
+          gridToggle.classList.add('text-on-surface-variant');
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(11,28,48,0.03)] py-space-xl"><div class="w-full px-gutter max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg"><div class="flex flex-col items-center md:items-start gap-space-xs"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">BatchMate</span><span class="font-code-sm text-code-sm text-on-surface-variant">v3.4 Institutional Graph</span></div><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">Honoring lifelong institutional heritage, multi-batch lineages, and legacy faculty mentorship.</p></div><div class="flex flex-wrap items-center justify-center gap-space-lg text-on-surface-variant font-label-md text-label-md"><a class="hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="hover:text-on-surface transition-colors" data-path="directory" href="#">Batch Roll</a><a class="hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty Directory</a><a class="hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam Memorial</a><a class="hover:text-on-surface transition-colors" data-path="steward-console" href="#">Steward Access</a></div><div class="font-code-sm text-code-sm text-on-surface-variant text-center md:text-right">© 2025 BatchMate Network. Dignified collegiate preservation.</div></div></footer></body></html>

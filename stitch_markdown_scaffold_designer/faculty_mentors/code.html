@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"on-secondary":"#ffffff","outline":"#75777e","background":"#f8f9ff","surface-container-low":"#eff4ff","on-secondary-container":"#1d3989","inverse-primary":"#b9c7e4","on-primary":"#ffffff","surface-dark":"#070f1e","error-container":"#ffdad6","scholastic-chalk":"#f8fafc","secondary-fixed":"#dce1ff","surface-bright":"#f8f9ff","memorial-gold":"#d97706","on-primary-fixed-variant":"#39475f","on-tertiary-fixed":"#00174b","surface-container-highest":"#d3e4fe","tertiary-container":"#00174b","primary-container":"#0d1c32","graph-node-batch":"#38bdf8","primary":"#000000","graph-node-memorial":"#94a3b8","on-tertiary":"#ffffff","surface-tint":"#515f78","surface-container":"#e5eeff","outline-variant":"#c5c6cd","vellum-warm":"#f1f5f9","tertiary":"#000000","on-tertiary-fixed-variant":"#003ea8","secondary-fixed-dim":"#b6c4ff","secondary":"#4059aa","error":"#ba1a1a","on-surface-variant":"#44474d","surface-container-lowest":"#ffffff","on-background":"#0b1c30","on-error-container":"#93000a","surface-variant":"#d3e4fe","on-tertiary-container":"#497cff","graph-edge-bridge":"#60a5fa","graph-node-faculty":"#f59e0b","on-primary-container":"#76849f","on-primary-fixed":"#0d1c32","tertiary-fixed":"#dbe1ff","secondary-container":"#8fa7fe","surface":"#f8f9ff","primary-fixed":"#d6e3ff","tertiary-fixed-dim":"#b4c5ff","on-surface":"#0b1c30","on-error":"#ffffff","on-secondary-fixed":"#00164e","primary-fixed-dim":"#b9c7e4","on-secondary-fixed-variant":"#264191","surface-dim":"#cbdbf5","inverse-on-surface":"#eaf1ff","surface-container-high":"#dce9ff","inverse-surface":"#213145"},borderRadius:{"DEFAULT":"0.125rem","lg":"0.25rem","xl":"0.5rem","full":"0.75rem"},spacing:{"space-2xl":"4rem","gutter":"1.5rem","margin":"3rem","space-sm":"0.5rem","space-lg":"1.5rem","margin-mobile":"1rem","space-xs":"0.25rem","space-md":"1rem","gutter-mobile":"1rem","space-xl":"2.5rem"},fontFamily:{"display-lg":["\"Source Serif 4\""],"headline-lg":["\"Source Serif 4\""],"body-lg":["Manrope"],"title-md":["Manrope"],"headline-xl":["\"Source Serif 4\""],"label-sm":["Manrope"],"display-lg-mobile":["\"Source Serif 4\""],"label-md":["Manrope"],"headline-sm":["\"Source Serif 4\""],"body-md":["Manrope"],"body-sm":["Manrope"],"headline-xl-mobile":["\"Source Serif 4\""],"code-sm":["Space Mono"]},fontSize:{"display-lg":["48px",{"lineHeight":"56px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.01em","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"26px","fontWeight":"400"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"0.01em","fontWeight":"700"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.015em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.06em","fontWeight":"700"}],"display-lg-mobile":["32px",{"lineHeight":"40px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.02em","fontWeight":"600"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"22px","fontWeight":"400"}],"body-sm":["12px",{"lineHeight":"18px","fontWeight":"400"}],"headline-xl-mobile":["26px",{"lineHeight":"34px","letterSpacing":"-0.01em","fontWeight":"600"}],"code-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}]}}}};</script></head><body class="bg-surface font-body-md text-on-surface antialiased min-h-screen"><header class="fixed top-0 w-full z-50 bg-surface-container-lowest/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(11,28,48,0.06)]"><div class="h-16 w-full px-gutter flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md flex-shrink-0"><img alt="BatchMate Graduation Community Logo.png" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCkniR4VsVOaw62PuVC36B-Owjnx-fwVw8kTwz2fQKj09KTCZYPbSmDv8ZQnepE_3HXdxdb9Jb3xhPh2katDJrJ1RaubhHahuR0ocH9uawhCVNUDrHBsu67jvujhLkHFMUchjShURj0m6WU4nY9pJrBb0AQYXaFbSF-ExZpjAteElJwKUCCytKnQSi28-56kTL4tuCt5_R7kfWT0r7VQwxqVa27LlTnsK0jtgsk_1oYtwgYDC-jU_sN6Nu6"/><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">BatchMate</span><span class="font-code-sm text-code-sm px-space-xs py-0.5 rounded bg-surface-container-low text-secondary font-medium hidden sm:inline-block">ALUMNI NET</span></div><div class="h-5 w-[1px] bg-outline-variant hidden md:block"></div><div class="relative hidden md:flex items-center"><button class="flex items-center gap-space-xs px-space-sm py-1.5 rounded-lg bg-vellum-warm hover:bg-surface-container transition-colors text-on-surface font-label-md text-label-md" type="button"><span class="material-symbols-outlined text-[16px] text-secondary">school</span><span>Batch 1998 — High School</span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span></button></div></div><nav class="hidden xl:flex items-center gap-space-xs" data-active-classes="bg-surface-container text-on-surface font-semibold rounded-lg"><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="directory" href="#">Directory</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty &amp; Mentors</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="yearbook-and-events" href="#">Yearbook &amp; Events</a><a class="px-space-sm py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam</a></nav><div class="flex items-center gap-space-sm flex-shrink-0"><div class="hidden lg:flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-low text-secondary font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-graph-edge-bridge animate-pulse"></span><span>Published to Network Map</span></div><div class="relative hidden sm:block"><span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-44 md:w-56 pl-8 pr-3 py-1.5 bg-surface-container-low focus:bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant rounded-lg text-body-sm font-body-sm transition-colors outline-none focus:ring-1 focus:ring-secondary" placeholder="Search alumni, faculty..." type="text"/></div><button class="flex items-center gap-1 px-space-sm py-1.5 bg-vellum-warm hover:bg-surface-container text-on-surface rounded-lg font-label-md text-label-md transition-colors" type="button"><span class="material-symbols-outlined text-[16px] text-memorial-gold">key</span><span class="hidden sm:inline">Steward Unlock</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-16 bg-surface min-h-[calc(100vh-64px)]"><div class="flex flex-col w-full">
+<!-- Top Editorial Header & Ambient Crest Background -->
+<section class="relative w-full overflow-hidden bg-surface-container-low py-space-2xl px-gutter">
+<div class="absolute -right-24 -top-24 w-96 h-96 rounded-full bg-secondary-fixed/30 blur-3xl pointer-events-none"></div>
+<div class="absolute left-1/4 -bottom-16 w-80 h-80 rounded-full bg-memorial-gold/10 blur-2xl pointer-events-none"></div>
+<div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-space-xl relative z-10">
+<div class="max-w-3xl flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-1 rounded bg-surface-container-lowest shadow-sm text-memorial-gold font-label-sm text-label-sm uppercase tracking-wider">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">workspace_premium</span>
+            Institutional Legacy Pillar
+          </span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">ARCHIVE REF: FAC-DEPT-98</span>
+</div>
+<h1 class="font-display-lg text-display-lg text-on-surface leading-tight">
+          The living bridges of our campus community — connecting batches across decades.
+        </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">
+          While student cohorts graduate and scatter across continents, our teachers remain the anchor points. Explore the enduring guardians, honorary mentors, and advisers who defined our collective ethos.
+        </p>
+</div>
+<!-- Quick Metrics Strip -->
+<div class="flex items-center gap-space-md flex-shrink-0 bg-surface-container-lowest p-space-md rounded-xl shadow-sm">
+<div class="flex flex-col px-space-sm">
+<span class="font-headline-lg text-headline-lg text-on-surface">42</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Mentors Indexed</span>
+</div>
+<div class="w-px h-10 bg-outline-variant/40"></div>
+<div class="flex flex-col px-space-sm">
+<span class="font-headline-lg text-headline-lg text-secondary">360+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Years Combined</span>
+</div>
+<div class="w-px h-10 bg-outline-variant/40"></div>
+<div class="flex flex-col px-space-sm">
+<span class="font-headline-lg text-headline-lg text-memorial-gold">1,489</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Tributes Left</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Main Content Layout Area -->
+<div class="w-full max-w-7xl mx-auto px-gutter py-space-xl flex flex-col gap-space-2xl">
+<!-- Cross-Batch Bridge Featured Visualization Card -->
+<section class="w-full bg-surface-dark text-scholastic-chalk rounded-xl p-space-lg md:p-space-xl shadow-xl relative overflow-hidden">
+<!-- Glow Gradients -->
+<div class="absolute right-0 top-0 w-3/5 h-full bg-gradient-to-l from-secondary/20 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex flex-col lg:flex-row gap-space-xl items-center relative z-10">
+<!-- Visual Column: Interactive Graph Map Snapshot -->
+<div class="w-full lg:w-7/12 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="w-2.5 h-2.5 rounded-full bg-graph-node-faculty animate-ping"></span>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-graph-node-faculty">Generational Kinship Graph</span>
+</div>
+<span class="font-code-sm text-code-sm text-slate-400">Node Degree: 6 Batches Active</span>
+</div>
+<!-- Network Graphic SVG -->
+<div class="relative w-full h-72 md:h-80 bg-primary-container rounded-lg p-space-md flex items-center justify-center overflow-hidden">
+<!-- Grid Underlay -->
+<svg class="absolute inset-0 w-full h-full opacity-10" height="100%" width="100%">
+<defs>
+<pattern height="30" id="grid" patternunits="userSpaceOnUse" width="30">
+<path d="M 30 0 L 0 0 0 30" fill="none" stroke="#ffffff" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- Node Graphic SVG -->
+<svg class="w-full h-full relative z-10" viewbox="0 0 600 280">
+<!-- Bridge connecting lines -->
+<path class="opacity-80" d="M 300 140 Q 150 40 100 80" fill="none" stroke="#60a5fa" stroke-dasharray="4,3" stroke-width="2.5"></path>
+<path class="opacity-80" d="M 300 140 Q 180 200 90 200" fill="none" stroke="#60a5fa" stroke-dasharray="4,3" stroke-width="2.5"></path>
+<path class="opacity-80" d="M 300 140 Q 320 40 460 70" fill="none" stroke="#60a5fa" stroke-dasharray="4,3" stroke-width="2.5"></path>
+<path class="opacity-80" d="M 300 140 Q 420 180 500 190" fill="none" stroke="#60a5fa" stroke-dasharray="4,3" stroke-width="2.5"></path>
+<path class="opacity-80" d="M 300 140 Q 300 240 330 250" fill="none" stroke="#60a5fa" stroke-dasharray="4,3" stroke-width="2.5"></path>
+<!-- Central Node: Mentor -->
+<g class="cursor-pointer group">
+<circle class="shadow-lg" cx="300" cy="140" fill="#f59e0b" r="34"></circle>
+<circle class="opacity-50 animate-pulse" cx="300" cy="140" fill="none" r="42" stroke="#f59e0b" stroke-width="1.5"></circle>
+<text fill="#070f1e" font-family="'Source Serif 4'" font-size="14" font-weight="700" text-anchor="middle" x="300" y="137">Dr. Aris</text>
+<text fill="#070f1e" font-family="Manrope" font-size="9" font-weight="700" text-anchor="middle" x="300" y="152">34 YRS</text>
+</g>
+<!-- Batch Nodes -->
+<!-- Batch 1992 -->
+<g class="cursor-pointer">
+<circle cx="100" cy="80" fill="#38bdf8" r="22"></circle>
+<text fill="#070f1e" font-family="Manrope" font-size="11" font-weight="700" text-anchor="middle" x="100" y="84">'92</text>
+<text fill="#94a3b8" font-family="Manrope" font-size="10" text-anchor="middle" x="100" y="114">Adviser · Math Club</text>
+</g>
+<!-- Batch 1998 (Current Batch) -->
+<g class="cursor-pointer">
+<circle cx="90" cy="200" fill="#497cff" r="28"></circle>
+<circle cx="90" cy="200" fill="none" r="34" stroke="#ffffff" stroke-width="1.5"></circle>
+<text fill="#ffffff" font-family="Manrope" font-size="12" font-weight="800" text-anchor="middle" x="90" y="204">'98</text>
+<text fill="#d3e4fe" font-family="Manrope" font-size="11" font-weight="600" text-anchor="middle" x="90" y="244">Home Batch</text>
+</g>
+<!-- Batch 2004 -->
+<g class="cursor-pointer">
+<circle cx="460" cy="70" fill="#38bdf8" r="22"></circle>
+<text fill="#070f1e" font-family="Manrope" font-size="11" font-weight="700" text-anchor="middle" x="460" y="74">'04</text>
+<text fill="#94a3b8" font-family="Manrope" font-size="10" text-anchor="middle" x="460" y="104">Robotics Mentor</text>
+</g>
+<!-- Batch 2011 -->
+<g class="cursor-pointer">
+<circle cx="500" cy="190" fill="#38bdf8" r="20"></circle>
+<text fill="#070f1e" font-family="Manrope" font-size="10" font-weight="700" text-anchor="middle" x="500" y="194">'11</text>
+<text fill="#94a3b8" font-family="Manrope" font-size="10" text-anchor="middle" x="500" y="222">Class Sponsor</text>
+</g>
+<!-- Batch 2018 -->
+<g class="cursor-pointer">
+<circle cx="330" cy="250" fill="#38bdf8" r="18"></circle>
+<text fill="#070f1e" font-family="Manrope" font-size="9" font-weight="700" text-anchor="middle" x="330" y="254">'18</text>
+</g>
+</svg>
+<!-- Floating Overlay Tag -->
+<div class="absolute bottom-3 left-3 bg-surface-dark/90 px-3 py-1.5 rounded text-scholastic-chalk font-body-sm text-body-sm flex items-center gap-2 backdrop-blur">
+<span class="w-2 h-2 rounded-full bg-graph-node-batch"></span>
+<span>5 Batches anchored by 1 Shared Mentor</span>
+</div>
+</div>
+</div>
+<!-- Description Column -->
+<div class="w-full lg:w-5/12 flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs text-graph-node-faculty">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Multi-Generational Bridge</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-scholastic-chalk">
+            How Dr. Julian Aris Binds Three Decades of Graduates
+          </h2>
+<p class="font-body-md text-body-md text-slate-300">
+            A mentor does not belong solely to one graduating class. When Batch '98 organized its 25th jubilee, it was Dr. Aris who connected our engineering cohort with Batch '04 tech founders and Batch '92 department chairs.
+          </p>
+<div class="bg-primary-container p-space-md rounded-lg flex flex-col gap-space-xs">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-slate-400">BATCH INTERACTION REACH</span>
+<span class="text-graph-node-faculty font-code-sm text-code-sm">94.2% Affinity Score</span>
+</div>
+<div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+<div class="h-full bg-graph-node-faculty rounded-full" style="width: 94%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-slate-400 mt-1">
+              Recorded 38 cross-batch recommendations, 12 co-founded research ventures, and 4 memorial scholarships.
+            </p>
+</div>
+<div class="pt-2">
+<button class="inline-flex items-center gap-space-xs px-space-md py-2.5 rounded bg-memorial-gold text-surface-dark font-label-md text-label-md hover:bg-amber-400 transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">polyline</span>
+<span>Explore Full Lineage in Network Map</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+<!-- Department Navigation Tabs -->
+<section class="flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider font-semibold">FACULTY ROLL &amp; MENTORSHIP ROSTER</span>
+<h2 class="font-headline-xl text-headline-xl text-on-surface">Distinguished Faculty Members</h2>
+</div>
+<!-- Filter Dropdown & Search -->
+<div class="flex items-center gap-space-sm flex-wrap">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span>
+<input class="pl-9 pr-4 py-2 bg-surface-container-lowest rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-on-surface-variant shadow-sm outline-none focus:ring-2 focus:ring-secondary w-56" placeholder="Filter by teacher name..." type="text"/>
+</div>
+<button class="flex items-center gap-1.5 px-3 py-2 bg-surface-container-lowest text-on-surface font-label-md text-label-md rounded-lg shadow-sm hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">filter_list</span>
+<span>Batch '98 Advisers Only</span>
+</button>
+</div>
+</div>
+<!-- Department Tabs Bar -->
+<div class="w-full overflow-x-auto pb-1">
+<div class="flex items-center gap-space-xs min-w-max p-1 bg-surface-container-low rounded-xl">
+<button class="px-space-md py-2 rounded-lg bg-surface-container-lowest font-label-md text-label-md text-on-surface shadow-sm font-bold flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px] text-secondary">calculate</span>
+<span>Science &amp; Mathematics</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-container text-label-sm font-code-sm">14</span>
+</button>
+<button class="px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+<span>Humanities &amp; Arts</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-code-sm">12</span>
+</button>
+<button class="px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">sports_volleyball</span>
+<span>Athletics &amp; Coaches</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-code-sm">8</span>
+</button>
+<button class="px-space-md py-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors flex items-center gap-2" type="button">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+<span>Campus Administration &amp; Student Life</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-code-sm">8</span>
+</button>
+</div>
+</div>
+<!-- Faculty Cards Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg">
+<!-- Faculty Card 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative flex-shrink-0">
+<img class="w-20 h-20 rounded-lg object-cover bg-surface-container-highest" data-alt="Dignified elderly male physics teacher with wire-rim glasses and warm smile in academic tweed blazer inside library" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE1rX6K5FWBKnZU95eSBirJLnyYR-e4RhVzP85oK-sTULKTCNrPsvjs_tQXA_r3wQ5i9lZ3TdtNP87O7o7w7QCQ0mur9erzSXVm-37Kjs_AXBqztS97aNZnV8Nu1m_7hPUItBJRf6AZbxDOc85h_VBjwqBjR5IrBZ3YIn7YC5EZDQMhmKNyNWSmnd-9GGbyJVwLovGTKVTnEKnxlOaKS3yFibe6za4JaFBejvSQTap"/>
+<span class="absolute -bottom-2 -right-1 bg-surface-container-lowest p-0.5 rounded-full shadow">
+<span class="material-symbols-outlined text-[18px] text-memorial-gold" style="font-variation-settings: 'FILL' 1;">star</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">school</span>
+                    Emeritus
+                  </span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">MATH-01</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate group-hover:text-secondary transition-colors">Dr. Julian Aris</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Senior Physics &amp; Advanced Calculus</p>
+</div>
+</div>
+<!-- Tenured Years & Stats -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
+<span class="font-code-sm text-code-sm">1988 – 2018 (30 yrs)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ret. Class of '18</span>
+</div>
+<!-- Advised Batches Badges -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Advised Batches &amp; Roles</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 rounded bg-secondary-fixed/50 text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Class Adviser '98
+                </span>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Class Adviser '04
+                </span>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Science Olympiad Head
+                </span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Bar & Tributes counter -->
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-memorial-gold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-label-md text-label-md font-bold">142 Tributes</span>
+</div>
+<button class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded text-secondary hover:bg-secondary-fixed/30 font-label-md text-label-md font-semibold transition-colors" type="button">
+<span>Read Notes</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Faculty Card 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative flex-shrink-0">
+<img class="w-20 h-20 rounded-lg object-cover bg-surface-container-highest" data-alt="Stern yet compassionate female biology professor with silver hair and lab coat holding botanic journal" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFBb7HN0q47NFC6JkWactfNE75erqe-umhO4M1SZF5dPchxSwlgX1I1qeup4OC2sS1AxI6nO90T-_N8XKmDdp2HFREh83Z2a54knmKhhH6BLHQi7EjsK8jkODRPKSOPOjWoaQOz8WV85Xm12zxO0eY3-_Vj5MDGHxAnViRMVnMIZVMfpyxirvy0UA6GMPzkaQthesrd6Y2p7n0FhmG152rVwXnEsTwcmExrJCjKvjw"/>
+<span class="absolute -bottom-2 -right-1 bg-surface-container-lowest p-0.5 rounded-full shadow">
+<span class="material-symbols-outlined text-[18px] text-graph-node-batch">verified</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold">Active Faculty</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">BIO-03</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate group-hover:text-secondary transition-colors">Prof. Elena Cruz-Vance</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Biology &amp; Environmental Sciences</p>
+</div>
+</div>
+<!-- Tenured Years & Stats -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
+<span class="font-code-sm text-code-sm">1994 – Present (31 yrs)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Dept. Chair</span>
+</div>
+<!-- Advised Batches Badges -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Advised Batches &amp; Roles</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Class Adviser '01
+                </span>
+<span class="px-2.5 py-1 rounded bg-secondary-fixed/50 text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Bio Club Adviser '98
+                </span>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Eco-Advocacy Head
+                </span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Bar & Tributes counter -->
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-memorial-gold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-label-md text-label-md font-bold">98 Tributes</span>
+</div>
+<button class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded text-secondary hover:bg-secondary-fixed/30 font-label-md text-label-md font-semibold transition-colors" type="button">
+<span>Read Notes</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<!-- Faculty Card 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-start gap-space-md">
+<div class="relative flex-shrink-0">
+<img class="w-20 h-20 rounded-lg object-cover bg-surface-container-highest" data-alt="Kind middle-aged male chemistry teacher standing by chalkboard with complex chemical equations in vintage classroom" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjBigsBw5WWCNkRNUDX4RHKDiEHnWTeMhg3MTUtFWh8uk-wCCc0U3U9Ysac-BvfJxqWR_1SkdCxgHGeeL1c8m_lYp2Krsi60KhmVRSL_6b9vqWmoZPaJVRESVw30mGYOgpmGv_8oxJoi2FR3XgJghFFfNyupSjqTwTkSYeu88h7XzHtEnakX77lhGSPiDwBsv8QEWYCVIRsVqLzIuSWjOPzdWePdRTxU5vokJ25Tkc"/>
+<span class="absolute -bottom-2 -right-1 bg-surface-container-lowest p-0.5 rounded-full shadow">
+<span class="material-symbols-outlined text-[18px] text-graph-node-memorial">sentiment_satisfied</span>
+</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 flex-wrap">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm font-semibold">Retired</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">CHEM-02</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mt-1 truncate group-hover:text-secondary transition-colors">Mr. Robert 'Bob' Sterling</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Organic &amp; Analytical Chemistry</p>
+</div>
+</div>
+<!-- Tenured Years & Stats -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px] text-secondary">history_edu</span>
+<span class="font-code-sm text-code-sm">1982 – 2012 (30 yrs)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ret. Class of '12</span>
+</div>
+<!-- Advised Batches Badges -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Advised Batches &amp; Roles</span>
+<div class="flex flex-wrap gap-1.5">
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Class Adviser '94
+                </span>
+<span class="px-2.5 py-1 rounded bg-secondary-fixed/50 text-on-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+                  Yearbook Co-Chair '98
+                </span>
+<span class="px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+                  Lab Curator
+                </span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Bar & Tributes counter -->
+<div class="mt-space-lg pt-space-sm flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-memorial-gold">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-label-md text-label-md font-bold">115 Tributes</span>
+</div>
+<button class="inline-flex items-center gap-1 px-space-sm py-1.5 rounded text-secondary hover:bg-secondary-fixed/30 font-label-md text-label-md font-semibold transition-colors" type="button">
+<span>Read Notes</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Pagination / Expand Roll Footer -->
+<div class="flex items-center justify-between pt-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant">Showing 3 of 14 Science &amp; Mathematics faculty members</p>
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors" type="button">
+<span>Load Remaining Department Roll</span>
+<span class="material-symbols-outlined text-[16px]">expand_more</span>
+</button>
+</div>
+</section>
+<!-- Split Section: Tribute & Teacher Appreciation Wall Snippet -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<!-- Left Column: Leave a Tribute Box -->
+<div class="lg:col-span-4 bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center gap-space-xs text-memorial-gold">
+<span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;">edit_note</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Leave a Living Tribute</h3>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Messages left here are compiled into commemorative hardcover books for faculty retirement milestones, reunions, and memorial archives.
+        </p>
+<form class="flex flex-col gap-space-sm" onsubmit="event.preventDefault();">
+<label class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Select Honored Mentor</span>
+<select class="px-3 py-2 bg-surface-container-low text-on-surface rounded text-body-sm font-body-sm outline-none focus:ring-1 focus:ring-secondary">
+<option>Dr. Julian Aris (Physics &amp; Math)</option>
+<option>Prof. Elena Cruz-Vance (Biology)</option>
+<option>Mr. Robert Sterling (Chemistry)</option>
+<option>Coach Marcus Morales (Athletics)</option>
+</select>
+</label>
+<label class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Your Batch &amp; Section</span>
+<input class="px-3 py-2 bg-surface-container-low text-on-surface rounded text-body-sm font-body-sm outline-none focus:ring-1 focus:ring-secondary" type="text" value="Batch 1998 • Section St. Thomas"/>
+</label>
+<label class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Heartfelt Note or Memory</span>
+<textarea class="p-3 bg-surface-container-low text-on-surface rounded text-body-sm font-body-sm outline-none focus:ring-1 focus:ring-secondary placeholder:text-on-surface-variant resize-none" placeholder="Recall a favorite lesson, classroom saying, or how they altered your trajectory..." rows="4"></textarea>
+</label>
+<div class="flex items-center justify-between pt-1">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Signed as: Verified Alum</span>
+<button class="px-space-md py-2 rounded bg-primary text-on-primary font-label-md text-label-md hover:bg-secondary transition-colors" type="submit">
+              Submit Tribute
+            </button>
+</div>
+</form>
+</div>
+<!-- Right Column: Tribute Wall Feed Snippet -->
+<div class="lg:col-span-8 flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">format_quote</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Teacher Appreciation Wall</h3>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-code-sm text-code-sm text-on-surface-variant">Recent messages across all classes</span>
+</div>
+</div>
+<!-- Tribute Wall Mosaic -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Tribute 1 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm relative overflow-hidden">
+<div class="w-1.5 h-full bg-secondary absolute left-0 top-0"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-secondary uppercase">To Dr. Julian Aris</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">BATCH '98</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+                “You stayed after class every Tuesday in the damp winter of '97 to help three of us understand projectile vectors. Because of that patience, I am leading propulsion at JPL today.”
+              </p>
+</div>
+<div class="pl-2 pt-2 flex items-center justify-between border-t border-transparent">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">— David Chen, PE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">3 days ago</span>
+</div>
+</div>
+<!-- Tribute 2 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm relative overflow-hidden">
+<div class="w-1.5 h-full bg-memorial-gold absolute left-0 top-0"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-memorial-gold uppercase">To Prof. Cruz-Vance</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">BATCH '06</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+                “The campus bird sanctuary you started back in 1999 is still alive. When Batch '06 visited during homecoming, the current students were caring for the exact same mangrove plots.”
+              </p>
+</div>
+<div class="pl-2 pt-2 flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">— Maria Santos, PhD</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Oct 14</span>
+</div>
+</div>
+<!-- Tribute 3 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm relative overflow-hidden">
+<div class="w-1.5 h-full bg-graph-node-batch absolute left-0 top-0"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface uppercase">To Coach Marcus Morales</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">BATCH '98</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+                “'Discipline when no one is watching.' That slogan painted above the gym locker room in 1995 has guided every company boardroom I've sat in for twenty years.”
+              </p>
+</div>
+<div class="pl-2 pt-2 flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">— Carlos Valdes</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sep 28</span>
+</div>
+</div>
+<!-- Tribute 4 -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm relative overflow-hidden">
+<div class="w-1.5 h-full bg-secondary absolute left-0 top-0"></div>
+<div class="flex flex-col gap-2 pl-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-secondary uppercase">To Dr. Julian Aris</span>
+<span class="font-code-sm text-code-sm text-on-surface-variant">BATCH '14</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface italic">
+                “You used to tell us stories about the Class of '98 building the first dial-up radio in the lab closet. Thank you for keeping that scholastic mythology alive for us younger kids.”
+              </p>
+</div>
+<div class="pl-2 pt-2 flex items-center justify-between">
+<span class="font-body-sm text-body-sm font-semibold text-on-surface">— Jeremy O'Connor</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Sep 19</span>
+</div>
+</div>
+</div>
+<div class="w-full text-center pt-2">
+<button class="inline-flex items-center gap-2 px-space-md py-2 text-secondary hover:text-on-secondary-container font-label-md text-label-md font-bold transition-colors" type="button">
+<span>View All 1,489 Archived Tributes</span>
+<span class="material-symbols-outlined text-[16px]">arrow_downward</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+</div></main><footer class="w-full bg-surface-container-lowest shadow-[0_-1px_6px_rgba(11,28,48,0.03)] py-space-xl"><div class="w-full px-gutter max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-space-lg"><div class="flex flex-col items-center md:items-start gap-space-xs"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface">BatchMate</span><span class="font-code-sm text-code-sm text-on-surface-variant">v3.4 Institutional Graph</span></div><p class="font-body-sm text-body-sm text-on-surface-variant text-center md:text-left">Honoring lifelong institutional heritage, multi-batch lineages, and legacy faculty mentorship.</p></div><div class="flex flex-wrap items-center justify-center gap-space-lg text-on-surface-variant font-label-md text-label-md"><a class="hover:text-on-surface transition-colors" data-path="network-map" href="#">Network Map</a><a class="hover:text-on-surface transition-colors" data-path="directory" href="#">Batch Roll</a><a class="hover:text-on-surface transition-colors" data-path="faculty-and-mentors" href="#">Faculty Directory</a><a class="hover:text-on-surface transition-colors" data-path="in-memoriam" href="#">In Memoriam Memorial</a><a class="hover:text-on-surface transition-colors" data-path="steward-console" href="#">Steward Access</a></div><div class="font-code-sm text-code-sm text-on-surface-variant text-center md:text-right">© 2025 BatchMate Network. Dignified collegiate preservation.</div></div></footer></body></html>
