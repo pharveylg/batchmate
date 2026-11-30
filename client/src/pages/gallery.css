@@ -1,0 +1,246 @@
+.gallery-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.gallery-tabs button {
+  border: 1px solid #e5e9f0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 8px 18px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #768197;
+}
+.gallery-tabs button.selected {
+  background: #091d50;
+  border-color: #091d50;
+  color: #fff;
+}
+.gallery-intro {
+  color: #768197;
+  margin: 0 0 14px;
+  max-width: 70ch;
+}
+.gallery-toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.yearbook-group {
+  margin: 0 0 26px;
+}
+.yearbook-group h3 {
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+.yearbook-group h3 small {
+  font-family: "DM Sans", Arial, sans-serif;
+  font-size: 13px;
+  color: #768197;
+  margin-left: 6px;
+}
+.yearbook-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+.yearbook-card {
+  border: 1px solid #e5e9f0;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px;
+  cursor: pointer;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+.yearbook-card:hover {
+  box-shadow: 0 8px 22px rgba(9, 29, 80, 0.12);
+}
+.yearbook-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.yearbook-card span {
+  font-weight: 600;
+  font-size: 13px;
+}
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.memory-card {
+  border: 1px solid #e5e9f0;
+  border-radius: 16px;
+  background: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.memory-card img {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  background: #f0f5fc;
+}
+.memory-card-body {
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.memory-card h4 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 17px;
+}
+.memory-card p {
+  margin: 0;
+  color: #17233c;
+  white-space: pre-wrap;
+}
+.memory-card-foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.memory-actions {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.memory-toggle {
+  padding: 5px 10px;
+  font-size: 12px;
+  height: auto;
+}
+.memory-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: #dce8fb;
+  color: #091d50;
+}
+.memory-badge.muted {
+  background: #f0f2f6;
+  color: #768197;
+}
+.memory-upload {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 18px;
+  background: #fff;
+  border: 1px solid #e5e9f0;
+  border-radius: 16px;
+  padding: 18px;
+  margin-bottom: 8px;
+}
+.memory-upload-photo {
+  position: relative;
+  min-height: 180px;
+  border-radius: 12px;
+  background: #f0f5fc;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.memory-upload-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  max-height: 260px;
+}
+.memory-upload-pick {
+  border: 2px dashed #b9c6e2;
+  background: none;
+  border-radius: 12px;
+  width: calc(100% - 20px);
+  height: calc(100% - 20px);
+  min-height: 160px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  color: #3157a4;
+}
+.memory-upload-clear {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  background: rgba(9, 29, 80, 0.8);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.memory-upload-fields {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.memory-upload-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #768197;
+}
+.memory-upload-fields input[type="text"],
+.memory-upload-fields input:not([type]),
+.memory-upload-fields textarea {
+  font: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: #17233c;
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #fff;
+}
+.memory-upload-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.memory-upload-fields .memory-upload-check {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: #17233c;
+}
+.memory-upload-actions {
+  display: flex;
+  gap: 10px;
+}
+.space-gallery {
+  margin-top: 6px;
+}
+@media (max-width: 700px) {
+  .memory-upload {
+    grid-template-columns: 1fr;
+  }
+}

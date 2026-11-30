@@ -1,10 +1,10 @@
 # Batchmate MVP — ToDo
 
-## Batch and chapter spaces with privacy-by-default and steward onboarding
+## Batch and chapter spaces with privacy-by-default and organizer onboarding
 
 - Each graduating batch, department, or student organization gets its own dedicated space.
-- Any batch representative can register a new batch space with a name, graduation year, and steward passcode.
-- A batch space is private to its members until a steward explicitly opts in to publish it to the public Alumni Network Map.
+- Any batch representative can register a new batch space with a name, graduation year, and organizer passcode.
+- A batch space is private to its members until an organizer explicitly opts in to publish it to the public Alumni Network Map.
 - For this MVP, use interactive local demo state; do not imply that passcodes or privacy controls are production-secure.
 
 ## Alumni directory, profile details, and cross-batch matching
@@ -42,6 +42,6 @@
 
 ## Proposal scope and technical boundary
 
-- The proposed production architecture is Next.js App Router, TypeScript, Tailwind CSS, PostgreSQL with pooled connection and relational + JSONB storage, custom SVG force-directed graph with interactive pan and zoom, per-batch hashed steward passcodes with rate limiting, and Vercel + managed PostgreSQL.
+- The proposed production architecture is Next.js App Router, TypeScript, Tailwind CSS, PostgreSQL with pooled connection and relational + JSONB storage, custom SVG force-directed graph with interactive pan and zoom, per-batch hashed organizer passcodes with rate limiting, and Vercel + managed PostgreSQL.
 - The requested deliverable here is an interactive MVP; local demo data is not a production database, persistent account system, secure passcode gate, or actual media upload service.
-- Rollout context: Phase 1 is batch registration, steward passcode gate, Alumni Directory, Section/Org Chart, and In Memoriam support; Phase 2 is opt-in publishing, interactive Member Network, Faculty & Staff space (`/b/faculty`), and verified cross-batch/mentor links; Phase 3 is photo uploads, reunion RSVP, and batch announcements; Phase 4 is official school landing page with batch switcher, search across published batches, and alumni association admin tools. This MVP demonstrates features across those phases with sample data.
+- Rollout context: Phase 1 is batch registration, organizer passcode gate, Alumni Directory, Section/Org Chart, and In Memoriam support; Phase 2 is opt-in publishing, interactive Member Network, Faculty & Staff space (`/b/faculty`), and verified cross-batch/mentor links; Phase 3 is photo uploads, reunion RSVP, and batch announcements; Phase 4 is official school landing page with batch switcher, search across published batches, and alumni association admin tools. This MVP demonstrates features across those phases with sample data.

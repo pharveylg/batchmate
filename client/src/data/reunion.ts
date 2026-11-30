@@ -19,6 +19,8 @@ export type Txn = {
 
 export type Rsvp = {
   id: string;
+  /** Registered alum this RSVP belongs to. */
+  personId?: string;
   name: string;
   status: "going" | "maybe" | "declined";
   guests: number;
@@ -67,7 +69,7 @@ export const newId = () =>
   `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 export const money = (n: number) =>
-  n.toLocaleString(undefined, { style: "currency", currency: "USD" });
+  n.toLocaleString("en-PH", { style: "currency", currency: "PHP" });
 
 export function daysUntil(date: string): number | null {
   if (!date) return null;

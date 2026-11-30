@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { ReunionForm } from "@/components/ReunionForm";
+import { RsvpTracker } from "@/components/RsvpTracker";
+import type { Person } from "@/data/types";
 import {
   type Committee,
   type Reunion,
@@ -15,15 +17,21 @@ import {
 import "@/pages/reunion.css";
 
 type Props = {
+  alumni: Person[];
   spaceName: string;
   reunion: Reunion | undefined;
   onChange: (next: Reunion | null) => void;
 };
 
-const TABS = ["Overview", "Committees", "Financials"] as const;
+const TABS = ["Overview", "Committees", "Financials", "Guests"] as const;
 type Tab = (typeof TABS)[number];
 
-export function ReunionPlanner({ spaceName, reunion, onChange }: Props) {
+export function ReunionPlanner({
+  alumni,
+  spaceName,
+  reunion,
+  onChange,
+}: Props) {
   const [tab, setTab] = useState<Tab>("Overview");
   const [editing, setEditing] = useState(false);
 
@@ -111,6 +119,17 @@ export function ReunionPlanner({ spaceName, reunion, onChange }: Props) {
       {tab === "Financials" && (
         <Financials reunion={reunion} onChange={update} />
       )}
+      {tab === "Guests" && (
+        <div className="planner-body">
+          <RsvpTracker
+            alumni={alumni}
+            rsvps={reunion.rsvps}
+            capacity={reunion.capacity}
+            rsvpDeadline={reunion.rsvpDeadline}
+            onChange={rsvps => update({ rsvps })}
+          />
+        </div>
+      )}
     </section>
   );
 }
@@ -194,9 +213,6 @@ function Overview({
         <button className="button-secondary" onClick={onEdit}>
           Edit event details
         </button>
-        <a className="button-secondary" href="/homecoming">
-          Open guest list
-        </a>
         <button className="planner-danger" onClick={onDelete}>
           <Trash2 size={14} /> Delete reunion
         </button>

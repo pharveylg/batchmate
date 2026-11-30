@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 /** useState that persists to localStorage (browser-only storage). */
 export function useStoredState<T>(key: string, initial: T) {
@@ -15,7 +16,9 @@ export function useStoredState<T>(key: string, initial: T) {
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      /* storage unavailable or full */
+      toast.error("Browser storage is full or unavailable.", {
+        description: "Recent changes may not be saved. Remove some photos to free space.",
+      });
     }
   }, [key, value]);
   return [value, setValue] as const;

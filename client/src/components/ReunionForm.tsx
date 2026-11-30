@@ -85,7 +85,7 @@ export function ReunionForm({
       </div>
       <div className="reunion-form-row">
         <label>
-          TICKET PRICE PER PERSON
+          TICKET PRICE PER PERSON (₱)
           <input
             name="ticketPrice"
             type="number"

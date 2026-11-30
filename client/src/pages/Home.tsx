@@ -32,6 +32,9 @@ import { ReunionPlanner } from "@/components/ReunionPlanner";
 import { useStoredState } from "@/hooks/useStoredState";
 import type { Reunion } from "@/data/reunion";
 import HomecomingPage from "./Homecoming";
+import GalleryPage from "./Gallery";
+import { SpaceGallery } from "@/components/SpaceGallery";
+import type { Memory } from "@/data/gallery";
 import NetworkGraph from "@/components/NetworkGraph";
 import { avatarFor, type Person, type Space } from "@/data/types";
 import "./batchmate.css";
@@ -71,7 +74,7 @@ const pathToTitle: Record<
       "A quiet place to honor the classmates and teachers who remain part of us.",
   },
   "/gallery": {
-    eyebrow: "FROM THE YEARBOOKS & AFTER",
+    eyebrow: "GALLERY",
     title: "Remember when?",
     description:
       "A growing collection of reunions, familiar faces, and moments we still talk about.",
@@ -154,6 +157,14 @@ export default function Home() {
       else delete copy[spaceName];
       return copy;
     });
+  const [homecoming, setHomecoming] = useStoredState<Reunion | null>(
+    "batchmate-homecoming",
+    null
+  );
+  const [memories, setMemories] = useStoredState<Memory[]>(
+    "batchmate-memories",
+    []
+  );
   const peopleData = localPeople;
   const facultyData = useMemo(
     () => peopleData.filter(person => person.batch === "Faculty"),
@@ -249,14 +260,19 @@ export default function Home() {
     ) : routePath === "/memorials" ? (
       <Memorials setProfile={setProfile} peopleData={peopleData} />
     ) : routePath === "/gallery" ? (
-      <Gallery />
+      <GalleryPage
+        header={<PageHeader path="/gallery" />}
+        peopleData={peopleData}
+        memories={memories}
+        setMemories={setMemories}
+        setProfile={setProfile}
+      />
     ) : routePath === "/homecoming" ? (
       <HomecomingPage
         header={<PageHeader path="/homecoming" />}
-        spacesData={spacesData}
-        reunions={reunions}
-        setReunion={setReunion}
-        navigate={communityNavigate}
+        homecoming={homecoming}
+        setHomecoming={setHomecoming}
+        peopleData={peopleData}
       />
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
@@ -266,6 +282,8 @@ export default function Home() {
         setProfile={setProfile}
         reunions={reunions}
         setReunion={setReunion}
+        memories={memories}
+        setMemories={setMemories}
         onPublishChange={(name, published) =>
           setPublicationUpdates(current => ({ ...current, [name]: published }))
         }
@@ -557,7 +575,7 @@ function HowItWorks({ navigate }: { navigate: (path: string) => void }) {
         <li>
           <b>Keep batch spaces private by default.</b>
           <span>
-            A steward can opt a space into the public network map. Private
+            An organizer can opt a space into the public network map. Private
             spaces stay off that map.
           </span>
         </li>
@@ -1092,7 +1110,7 @@ function BatchOverviewGraph({
         <small>Verified bridge</small>
       </a>
       <div className="overview-map-caption">
-        <ShieldCheck size={14} /> Only spaces explicitly published by a steward
+        <ShieldCheck size={14} /> Only spaces explicitly published by an organizer
         appear here. Private circles stay hidden.
       </div>
       {!publicSpaces.length && (
@@ -1136,7 +1154,7 @@ function Spaces({
           <b>Every circle is private until you say otherwise.</b>
           <p>
             Your batch space is yours. Publishing to the alumni map is always a
-            steward’s choice.
+            organizer’s choice.
           </p>
         </div>
         <span className="privacy-pill">
@@ -1212,7 +1230,7 @@ function Spaces({
           <b>Not seeing your chapter?</b>
           <p>
             Any batch representative can start a space with a name, graduation
-            year, and steward passcode.
+            year, and passcode.
           </p>
         </div>
         <button onClick={onCreate}>
@@ -1423,21 +1441,6 @@ function Memorials({
   );
 }
 
-function Gallery() {
-  return (
-    <div>
-      <PageHeader path="/gallery" />
-      <div className="empty-state">
-        <div className="empty-icon">
-          <ImageIcon size={24} />
-        </div>
-        <h3>The gallery is empty.</h3>
-        <p>Photo uploads are not available yet.</p>
-      </div>
-    </div>
-  );
-}
-
 function ProfileModal({
   person,
   onClose,
@@ -1559,7 +1562,7 @@ function CreateSpaceModal({
             <span className="eyebrow">MAKE A LITTLE ROOM FOR EVERYONE</span>
             <h2 id="create-space-heading">Start a new circle.</h2>
             <p>
-              Give your batch or chapter a name, year, and steward passcode. It
+              Give your batch or chapter a name, year, and passcode. It
               starts private.
             </p>
             <form
@@ -1568,7 +1571,7 @@ function CreateSpaceModal({
                 const form = new FormData(e.currentTarget);
                 onCreate({
                   name: String(form.get("spaceName")),
-                  detail: "A new private circle, started by its batch steward.",
+                  detail: "A new private circle, started by its batch organizer.",
                   members: 1,
                   year: String(form.get("graduationYear")),
                   published: false,
@@ -1600,7 +1603,7 @@ function CreateSpaceModal({
                   />
                 </label>
                 <label>
-                  STEWARD PASSCODE
+                  PASSCODE
                   <input
                     required
                     type="password"
@@ -1633,6 +1636,8 @@ function BatchSpacePage({
   setProfile,
   reunions,
   setReunion,
+  memories,
+  setMemories,
   onPublishChange,
 }: {
   slug: string;
@@ -1641,13 +1646,15 @@ function BatchSpacePage({
   setProfile: (person: Person) => void;
   reunions: Record<string, Reunion>;
   setReunion: (spaceName: string, next: Reunion | null) => void;
+  memories: Memory[];
+  setMemories: (updater: (current: Memory[]) => Memory[]) => void;
   onPublishChange: (name: string, published: boolean) => void;
 }) {
   const space = spacesData.find(
     item => item.name.toLowerCase().replaceAll(" ", "-") === slug
   );
   const [unlocked, setUnlocked] = useState(false);
-  const [spaceTab, setSpaceTab] = useState<"Members" | "Reunion planning">(
+  const [spaceTab, setSpaceTab] = useState<"Members" | "Gallery" | "Reunion planning">(
     "Members"
   );
   const [published, setPublished] = useState(space?.published ?? false);
@@ -1701,7 +1708,7 @@ function BatchSpacePage({
           <span className="eyebrow">A PRIVATE SPACE FOR YOUR PEOPLE</span>
           <h2>Good to see you back.</h2>
           <p>
-            Enter the steward passcode to open this batch's member directory,
+            Enter the passcode to open this batch's member directory,
             section groups, and class updates.
           </p>
           <form
@@ -1710,7 +1717,7 @@ function BatchSpacePage({
               setUnlocked(true);
             }}
           >
-            <label htmlFor="batch-passcode">STEWARD PASSCODE</label>
+            <label htmlFor="batch-passcode">PASSCODE</label>
             <div>
               <input
                 id="batch-passcode"
@@ -1748,7 +1755,7 @@ function BatchSpacePage({
                     : "Space returned to private",
                   {
                     description:
-                      "Only a real steward action could publish a community space.",
+                      "Publishing is saved in this browser only.",
                   }
                 );
               }}
@@ -1758,7 +1765,7 @@ function BatchSpacePage({
             </button>
           </div>
           <div className="batch-tabs" role="tablist">
-            {(["Members", "Reunion planning"] as const).map(tab => (
+            {(["Members", "Gallery", "Reunion planning"] as const).map(tab => (
               <button
                 key={tab}
                 role="tab"
@@ -1770,8 +1777,16 @@ function BatchSpacePage({
               </button>
             ))}
           </div>
+          {spaceTab === "Gallery" && (
+            <SpaceGallery
+              spaceName={space.name}
+              memories={memories}
+              setMemories={setMemories}
+            />
+          )}
           {spaceTab === "Reunion planning" && (
             <ReunionPlanner
+              alumni={peopleData.filter(p => p.batch !== "Faculty")}
               spaceName={space.name}
               reunion={reunions[space.name]}
               onChange={next => setReunion(space.name, next)}

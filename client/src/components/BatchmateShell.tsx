@@ -31,7 +31,7 @@ const navGroups = [
     links: [
       { label: "Batch spaces", icon: Layers3, path: "/spaces" },
       { label: "Faculty & staff", icon: Landmark, path: "/b/faculty" },
-      { label: "Yearbook gallery", icon: BookOpen, path: "/gallery" },
+      { label: "Gallery", icon: BookOpen, path: "/gallery" },
     ],
   },
   {
