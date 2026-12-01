@@ -5,7 +5,7 @@ import { abbreviateAll, sameName } from "@/lib/names";
 
 type Point = { id: string; x: number; y: number };
 type Hub = { id: string; label: string; abbr: string; count: number; x: number; y: number; members: string[] };
-type Segment = { a: string; b: string };
+type Segment = { a: string; b: string; bridge?: boolean };
 
 /** How people are grouped: the "root" of the map. */
 export type MapRoot = "batch" | "section";
@@ -75,7 +75,7 @@ function layoutRooted(people: Person[], root: MapRoot) {
   people.forEach(p => {
     if (!p.mentor) return;
     const m = people.find(q => q.batch === "Faculty" && sameName(q.name, p.mentor!));
-    if (m) segments.push({ a: p.id, b: m.id });
+    if (m) segments.push({ a: p.id, b: m.id, bridge: true });
   });
 
   return { pos, hubs, segments };
@@ -324,7 +324,7 @@ export default function NetworkGraph({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                className={hot ? "line-highlight" : ""}
+                className={`${s.bridge ? "line-bridge" : ""} ${hot ? "line-highlight" : ""}`}
               />
             );
           })}
@@ -366,7 +366,7 @@ export default function NetworkGraph({
                 {person.batch === "Faculty" ? person.name : person.name.split(" ")[0]}
                 {person.memorial && <small>✦</small>}
               </span>
-              {person.department && <span className="node-bridge">Faculty bridge</span>}
+              {person.department && <span className="node-bridge">{person.department}</span>}
             </button>
           );
         })}
@@ -400,7 +400,11 @@ export default function NetworkGraph({
           </span>
           <span>
             <i className="legend-faculty" />
-            Faculty bridge
+            Faculty &amp; staff
+          </span>
+          <span>
+            <i className="legend-bridge-line" />
+            Faculty bridge (adviser link)
           </span>
           <span>
             <i className="legend-memorial" />

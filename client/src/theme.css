@@ -1545,3 +1545,17 @@ textarea[aria-invalid="true"] {
 .faculty-node .node-label { white-space: normal; text-align: center; line-height: 1.25; max-width: 104px; }
 .network-compact .graph-node.faculty-node { width: 29px; }
 .network-compact .faculty-node .node-avatar { width: 24px; height: 30px; }
+
+/* Faculty on the maps: same size as the round avatars, square corners; bridge lines are gold */
+.faculty-node .node-avatar { width: 44px; height: 44px; border-radius: 8px; }
+@media (max-width: 760px) { .faculty-node .node-avatar { width: 37px; height: 37px; } }
+.network-compact .faculty-node .node-avatar { width: 25px; height: 25px; }
+.network-compact .graph-node.faculty-node { width: 29px; overflow: visible; }
+.network-compact .faculty-node .node-label {
+  display: block; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  width: 76px; font-size: 8px; padding: 1px 3px; line-height: 1.2; white-space: normal; text-align: center;
+}
+.graph-lines line.line-bridge { stroke: #c9a63f; stroke-width: 0.45; stroke-dasharray: none; }
+.graph-lines line.line-bridge.line-highlight { stroke: #a8821c; stroke-width: 0.8; }
+.legend-faculty { border-radius: 2px; }
+.legend-bridge-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid #c9a63f; vertical-align: middle; }
