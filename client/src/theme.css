@@ -848,3 +848,27 @@ button.stat-item:focus-visible .stat-arrow {
 .community-publish {
   flex-wrap: wrap;
 }
+
+/* ---------- Google sign-in ---------- */
+.google-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #8a94a8;
+  font-size: 12px;
+}
+.auth-or:before,
+.auth-or:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
