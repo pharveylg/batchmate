@@ -487,3 +487,105 @@ button.stat-item:focus-visible .stat-arrow {
   align-items: center;
   gap: 6px;
 }
+
+/* ---------- Community directory ---------- */
+.community-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 14px;
+  padding: 0 14px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+  color: #6b7790;
+}
+.community-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 15px;
+  color: var(--ink);
+}
+.community-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.community-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+.community-list li > div {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.community-list small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #6b7790;
+}
+.community-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--navy);
+  color: var(--gold);
+  display: grid;
+  place-items: center;
+  font: 800 18px var(--serif);
+}
+.community-suggestions {
+  border: 1px solid #f0d27a;
+  background: #fffaf0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+}
+.community-suggestions > small {
+  color: #7a5b00;
+  font-weight: 600;
+}
+.community-suggestions ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.community-suggestions li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.community-suggestions li > span {
+  flex: 1;
+}
+.community-publish {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.community-publish small {
+  color: #6b7790;
+}

@@ -29,8 +29,18 @@ import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CoverChange, CoverField } from "@/components/CoverField";
+import {
+  CommunityAction,
+  CommunityDirectory,
+  useCommunitySearch,
+} from "@/components/CommunityDirectory";
 import { ReunionPlanner } from "@/components/ReunionPlanner";
-import { useBatchmateData, type CommunityRequest } from "@/hooks/useBatchmateData";
+import {
+  useBatchmateData,
+  type CommunityInfo,
+  type CommunityRequest,
+  type PublicCommunity,
+} from "@/hooks/useBatchmateData";
 import type { AuthInfo } from "@/components/AuthGate";
 import type { Reunion } from "@/data/reunion";
 import HomecomingPage from "./Homecoming";
@@ -107,6 +117,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     "/memorials",
     "/gallery",
     "/homecoming",
+    "/communities",
   ];
   const firstSegment = `/${path.split("/").filter(Boolean)[0] || ""}`;
   const hasCommunitySegment =
@@ -190,6 +201,10 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       <WorkflowHome navigate={navigate} />
     ) : path === "/setup" ? (
       <SetupCommunity
+        mine={communities}
+        search={data.searchCommunities}
+        onOpen={slug => navigate(`/${slug}`)}
+        onRequest={data.requestCommunityAccess}
         onSave={async (name, slug) => {
           if (communities.some(item => item.slug === slug)) {
             toast.error("That community link is already in use.");
@@ -202,6 +217,14 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           });
           navigate(`/${slug}`);
         }}
+      />
+    ) : path === "/communities" ? (
+      <CommunityDirectory
+        mine={communities}
+        search={data.searchCommunities}
+        onOpen={slug => navigate(`/${slug}`)}
+        onRequest={data.requestCommunityAccess}
+        onSetup={() => navigate("/setup")}
       />
     ) : path === "/classmates" ? (
       <ClassmateWorkflow
@@ -256,6 +279,15 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             : []
         }
         onReview={data.reviewCommunityRequest}
+        ownerTools={
+          isOwner && community
+            ? {
+                published: community.published,
+                toggle: () =>
+                  data.setCommunityPublished(community.id, !community.published),
+              }
+            : undefined
+        }
       />
     ) : routePath === "/directory" ? (
       <Directory
@@ -402,6 +434,14 @@ function WorkflowHome({ navigate }: { navigate: (path: string) => void }) {
       path: "/setup",
     },
     {
+      icon: Search,
+      eyebrow: "ALREADY EXISTS?",
+      title: "Looking for your school's community?",
+      text: "Browse the communities that are listed and ask to join.",
+      action: "Find a community",
+      path: "/communities",
+    },
+    {
       icon: UsersRound,
       eyebrow: "PEOPLE & PROFILES",
       title: "Do you want to add or update a batchmate?",
@@ -468,11 +508,23 @@ function WorkflowHome({ navigate }: { navigate: (path: string) => void }) {
 
 function SetupCommunity({
   onSave,
+  mine,
+  search,
+  onOpen,
+  onRequest,
 }: {
   onSave: (name: string, slug: string) => void;
+  mine: CommunityInfo[];
+  search: (q: string) => Promise<PublicCommunity[]>;
+  onOpen: (slug: string) => void;
+  onRequest: (slug: string) => void | Promise<unknown>;
 }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const { results } = useCommunitySearch(name, search, 2);
+  const exact = results.find(
+    c => c.name.trim().toLowerCase() === name.trim().toLowerCase()
+  );
   return (
     <div className="guided-page">
       <a className="setup-back" href="/">
@@ -496,6 +548,7 @@ function SetupCommunity({
           )
             .trim()
             .toLowerCase();
+          if (exact) return;
           if (submittedName && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(submittedSlug))
             onSave(submittedName, submittedSlug);
         }}
@@ -524,6 +577,30 @@ function SetupCommunity({
           }}
           placeholder="e.g. St. Anne's Academy"
         />
+        {results.length > 0 && (
+          <div className="community-suggestions" role="status">
+            <small>
+              {exact
+                ? "A community with this name already exists. Join it instead of creating a duplicate."
+                : "Is your school one of these? Join it instead of creating a duplicate."}
+            </small>
+            <ul>
+              {results.slice(0, 5).map(c => (
+                <li key={c.id}>
+                  <span>
+                    <b>{c.name}</b> · {c.members} {c.members === 1 ? "member" : "members"}
+                  </span>
+                  <CommunityAction
+                    community={c}
+                    mine={mine.find(m => m.id === c.id)}
+                    onOpen={onOpen}
+                    onRequest={onRequest}
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <label htmlFor="community-slug">YOUR COMMUNITY URL SLUG</label>
         <div className="slug-input-wrap">
           <span>/</span>
@@ -553,7 +630,7 @@ function SetupCommunity({
         <small>
           The link must be unique. Anyone who signs in can open it.
         </small>
-        <button className="button-primary" type="submit">
+        <button className="button-primary" type="submit" disabled={Boolean(exact)}>
           Create community <ArrowRight size={15} />
         </button>
       </form>
@@ -658,6 +735,7 @@ function Dashboard({
   spacesData,
   requests,
   onReview,
+  ownerTools,
 }: {
   navigate: (p: string) => void;
   setProfile: (p: Person) => void;
@@ -665,6 +743,7 @@ function Dashboard({
   spacesData: Space[];
   requests: CommunityRequest[];
   onReview: (r: CommunityRequest, approve: boolean) => void | Promise<unknown>;
+  ownerTools?: { published: boolean; toggle: () => void | Promise<unknown> };
 }) {
   const alumni = peopleData.filter(p => p.batch !== "Faculty");
   const faculty = peopleData.length - alumni.length;
@@ -716,6 +795,25 @@ function Dashboard({
           alt=""
         />
       </section>
+      {ownerTools && (
+        <div className="community-publish">
+          <div>
+            <b>{ownerTools.published ? "Listed in the community directory" : "Private community"}</b>
+            <br />
+            <small>
+              {ownerTools.published
+                ? "Anyone signed in can find it by name and request to join. Only the name and member count are shown."
+                : "Only people with your link can ask to join. List it so batchmates can find it by searching."}
+            </small>
+          </div>
+          <button
+            className={ownerTools.published ? "button-secondary" : "button-primary"}
+            onClick={ownerTools.toggle}
+          >
+            {ownerTools.published ? "Make private" : "List in directory"}
+          </button>
+        </div>
+      )}
       {requests.length > 0 && (
         <section className="home-panel community-requests">
           <span className="eyebrow">PEOPLE WAITING TO JOIN</span>

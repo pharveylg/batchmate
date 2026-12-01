@@ -7,7 +7,8 @@ import { supabase } from "@/lib/supabase";
 
 export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
 export type JoinRequest = { spaceId: string; userId: string; name: string };
-export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member" };
+export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean };
+export type PublicCommunity = { id: string; name: string; slug: string; members: number };
 export type CommunityRequest = { communityId: string; userId: string; name: string };
 
 type Row = Record<string, any>;
@@ -205,6 +206,7 @@ export function useBatchmateData(userId: string) {
           schoolName: c.name,
           status: (adminQ.data || myRows[c.id]?.status === "approved") ? "approved" : "pending",
           role: (adminQ.data || myRows[c.id]?.role === "owner") ? "owner" : "member",
+          published: Boolean(c.published),
         } as CommunityInfo)),
         communityRequests,
         spaces,
@@ -338,6 +340,16 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("spaces").update({ cover_path }).eq("id", spaceId);
         if (error) throw error;
       }, "Space photo updated"),
+    searchCommunities: async (q: string): Promise<PublicCommunity[]> => {
+      const { data: rows, error } = await supabase.rpc("public_communities", { p_q: q });
+      if (error) return [];
+      return (rows ?? []).map((r: Row) => ({ id: r.id, name: r.name, slug: r.slug, members: Number(r.members) }));
+    },
+    setCommunityPublished: (communityId: string, published: boolean) =>
+      run(async () => {
+        const { error } = await supabase.from("communities").update({ published }).eq("id", communityId);
+        if (error) throw error;
+      }, published ? "Community is now listed in the directory" : "Community is private again"),
     requestCommunityAccess: (slug: string) =>
       run(async () => {
         const { error } = await supabase.rpc("request_community_access", { p_slug: slug });
