@@ -24,7 +24,6 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
-  Trash2,
   UsersRound,
   X,
 } from "lucide-react";
@@ -537,8 +536,6 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         faculty={facultyData}
         setProfile={setProfile}
         onAdd={() => setFacultyOpen(true)}
-        canRemove={p => canAdmin || p.createdBy === auth.userId}
-        onRemove={p => data.removePerson(p.id, p.name)}
       />
     ) : routePath === "/memorials" ? (
       <Memorials setProfile={setProfile} peopleData={peopleData} />
@@ -684,6 +681,18 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           person={data.people.find(p => p.id === profile.id) ?? profile}
           facultyList={facultyData}
           onSave={edits => data.updatePerson(profile.id, edits)}
+          onRemove={
+            profile.claimedBy === auth.userId
+              ? undefined
+              : async () => {
+                  const ok = await data.removePerson(profile.id, profile.name);
+                  if (ok) {
+                    setEditingProfile(false);
+                    setProfile(null);
+                  }
+                  return Boolean(ok);
+                }
+          }
           onClose={() => setEditingProfile(false)}
         />
       )}
@@ -1909,14 +1918,10 @@ function Faculty({
   faculty,
   setProfile,
   onAdd,
-  canRemove,
-  onRemove,
 }: {
   faculty: Person[];
   setProfile: (p: Person) => void;
   onAdd: () => void;
-  canRemove: (p: Person) => boolean;
-  onRemove: (p: Person) => void | Promise<unknown>;
 }) {
   const [facultyQuery, setFacultyQuery] = useState("");
   const shownFaculty = faculty.filter(p =>
@@ -2016,23 +2021,6 @@ function Faculty({
               </div>
               <ArrowUpRight className="faculty-arrow" size={18} />
             </button>
-            {canRemove(person) && (
-              <button
-                className="faculty-remove"
-                aria-label={`Remove ${person.name}`}
-                title="Remove from faculty & staff"
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      `Remove ${person.name} from faculty & staff? Batchmates who named them as an adviser will keep the name, but they will no longer appear on the list or the map.`
-                    )
-                  )
-                    onRemove(person);
-                }}
-              >
-                <Trash2 size={14} />
-              </button>
-            )}
           </div>
         ))}
       </div>

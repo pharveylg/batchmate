@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Trash2, X } from "lucide-react";
 import { PhotoField } from "@/components/PhotoField";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { avatarFor, type Person } from "@/data/types";
@@ -26,13 +26,17 @@ export function EditProfileModal({
   person,
   facultyList,
   onSave,
+  onRemove,
   onClose,
 }: {
   person: Person;
   facultyList: Person[];
   onSave: (edits: ProfileEdits) => Promise<boolean>;
+  /** Present when the viewer may remove this entry. */
+  onRemove?: () => Promise<boolean>;
   onClose: () => void;
 }) {
+  const [removing, setRemoving] = useState(false);
   const faculty = person.batch === "Faculty";
   const hasPhoto = !person.image.startsWith("data:image/svg+xml");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
@@ -164,6 +168,37 @@ export function EditProfileModal({
             {busy ? "Saving…" : "Save profile"} <ArrowRight size={15} />
           </button>
         </form>
+        {onRemove && (
+          <div className="remove-zone">
+            <div>
+              <b>{faculty ? "Remove from faculty & staff" : "Remove this profile"}</b>
+              <small>
+                {faculty
+                  ? "Takes them off the faculty list and the map. Batchmates who named them as an adviser keep the name."
+                  : "Takes this profile off the directory, Yearbook and maps."}
+              </small>
+            </div>
+            <button
+              type="button"
+              className="button-danger"
+              disabled={removing || busy}
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    `Remove ${person.name}? ${faculty ? "They will no longer appear in faculty & staff or on the map." : "They will no longer appear in the directory or on the maps."}`
+                  )
+                )
+                  return;
+                setRemoving(true);
+                const ok = await onRemove();
+                setRemoving(false);
+                if (ok) onClose();
+              }}
+            >
+              <Trash2 size={14} /> {removing ? "Removing…" : "Remove"}
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );
