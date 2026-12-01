@@ -36,6 +36,7 @@ import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from
 import { buildMapPeople } from "@/lib/mapPeople";
 import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
+import { sameName as isSameName } from "@/lib/names";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -358,6 +359,34 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     } catch {
       /* ignore */
     }
+    // They already gave name, batch and section when signing up: build the profile
+    // now, unless that would duplicate someone in the directory or the batch has no space yet.
+    const su = auth.signup;
+    const space = su ? spacesData.find(x => x.year === String(su.year)) : undefined;
+    const duplicate = data.people.some(
+      p => p.communityId === community.id && !p.claimedBy && isSameName(p.name, auth.name)
+    );
+    if (su && space && !duplicate) {
+      void data
+        .createMyProfile(
+          {
+            name: auth.name,
+            year: su.year,
+            section: su.section,
+            city: "",
+            mentor: "",
+            joinSpaceIds: data.spaces
+              .filter(x => x.communityId === community.id && x.year === String(su.year) && !data.memberships[x.id])
+              .map(x => x.id),
+          },
+          community.id
+        )
+        .then(ok => {
+          if (ok) communityNavigate(`/b/${space.slug}`);
+          else setCreateMineOpen(true);
+        });
+      return;
+    }
     setCreateMineOpen(true);
   }, [data.loaded, community?.id, community?.isMember]);
 
@@ -620,6 +649,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       {createMineOpen && community && (
         <CreateMyProfileModal
           defaultName={auth.name}
+          initialYear={auth.signup?.year}
+          initialSection={auth.signup?.section}
           faculty={facultyData}
           peopleData={peopleData}
           spaces={spacesData}

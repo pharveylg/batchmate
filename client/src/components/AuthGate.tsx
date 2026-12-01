@@ -5,7 +5,14 @@ import { FieldError } from "@/components/UiStates";
 import { friendlyError } from "@/lib/errors";
 import "@/pages/reunion.css";
 
-export type AuthInfo = { userId: string; email: string; name: string; signOut: () => void };
+export type AuthInfo = {
+  userId: string;
+  email: string;
+  name: string;
+  /** Batch and section entered on the sign-up form, used to build the profile without a second step. */
+  signup?: { year: number; section: string };
+  signOut: () => void;
+};
 
 /** Shows sign-in / sign-up until there is a session, then renders the app. */
 export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode }) {
@@ -94,6 +101,13 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
           (session.user.user_metadata?.display_name as string | undefined) ||
           session.user.email?.split("@")[0] ||
           "Member",
+        signup: (() => {
+          const m = session.user.user_metadata ?? {};
+          const year = Number(m.batch_year);
+          return Number.isInteger(year) && year >= 1900 && year <= 2100
+            ? { year, section: String(m.section ?? "") }
+            : undefined;
+        })(),
         signOut: () => {
           try { window.sessionStorage.setItem("batchmate:signing-out", "1"); } catch { /* ignore */ }
           return supabase.auth.signOut();
@@ -137,12 +151,16 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 email,
                 password,
                 options: {
-                  data: { display_name: String(f.get("name") ?? "").trim() },
+                  data: {
+                    display_name: String(f.get("name") ?? "").trim(),
+                    batch_year: Number(f.get("year")),
+                    section: String(f.get("section") ?? "").trim(),
+                  },
                   emailRedirectTo: window.location.href,
                 },
               });
               if (error) throw error;
-              if (!data.session) setMessage("Check your email to confirm your account, then sign in.");
+              if (!data.session) setMessage("Check your email to confirm your account. Your profile is created automatically when you sign in.");
             } else {
               const { error } = await supabase.auth.signInWithPassword({ email, password });
               if (error) throw error;
@@ -175,7 +193,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
           </h1>
         <p className="auth-sub">
           {mode === "up"
-            ? "Create your account."
+            ? "Create your account and profile in one go."
             : mode === "reset"
               ? "Reset your password."
               : "Sign in to your alumni community."}
@@ -214,6 +232,26 @@ function SignIn({ notice = "" }: { notice?: string }) {
             YOUR NAME
             <input name="name" required maxLength={120} autoComplete="name" />
           </label>
+        )}
+        {mode === "up" && (
+          <div className="create-form-row">
+            <label>
+              BATCH (GRADUATION YEAR)
+              <input
+                name="year"
+                required
+                inputMode="numeric"
+                pattern="(19|20)[0-9]{2}"
+                maxLength={4}
+                placeholder="e.g. 1998"
+                title="Four-digit year, like 1998"
+              />
+            </label>
+            <label>
+              SECTION
+              <input name="section" maxLength={80} placeholder="Optional" />
+            </label>
+          </div>
         )}
         <label>
           EMAIL

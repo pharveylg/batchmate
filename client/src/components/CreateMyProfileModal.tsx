@@ -21,6 +21,8 @@ type Membership = { role: string; status: string } | undefined;
 /** One step: make my own profile, and join the spaces for my batch. */
 export function CreateMyProfileModal({
   defaultName,
+  initialYear,
+  initialSection,
   faculty,
   peopleData,
   spaces,
@@ -31,6 +33,8 @@ export function CreateMyProfileModal({
   onClose,
 }: {
   defaultName: string;
+  initialYear?: number;
+  initialSection?: string;
   faculty: Person[];
   peopleData: Person[];
   spaces: Space[];
@@ -41,7 +45,7 @@ export function CreateMyProfileModal({
   onClose: () => void;
 }) {
   const [name, setName] = useState(defaultName);
-  const [yearText, setYearText] = useState("");
+  const [yearText, setYearText] = useState(initialYear ? String(initialYear) : "");
   const [photo, setPhoto] = useState("");
   const [mentor, setMentor] = useState("");
   const [busy, setBusy] = useState(false);
@@ -140,7 +144,7 @@ export function CreateMyProfileModal({
             </label>
             <label>
               SECTION
-              <input name="section" maxLength={80} placeholder="Optional" />
+              <input name="section" maxLength={80} placeholder="Optional" defaultValue={initialSection ?? ""} />
             </label>
           </div>
           <label>
