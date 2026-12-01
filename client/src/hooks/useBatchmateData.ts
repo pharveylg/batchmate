@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 
 export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
 export type JoinRequest = { spaceId: string; userId: string; name: string };
-export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean; category: string; isMember: boolean };
+export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean; category: string; isMember: boolean; autoApprove: boolean };
 export type PublicCommunity = { id: string; name: string; slug: string; members: number; category: string };
 export type ClaimRequest = { id: string; personId: string; userId: string; name: string };
 export type RenameRequest = { id: string; communityId: string; currentName: string; newName: string };
@@ -303,6 +303,7 @@ export function useBatchmateData(userId: string) {
           role: (adminQ.data || myRows[c.id]?.role === "owner") ? "owner" : "member",
           published: Boolean(c.published),
           category: c.category ?? "other",
+          autoApprove: c.auto_approve ?? true,
           isMember: myRows[c.id]?.status === "approved",
         } as CommunityInfo)),
         communityRequests,
@@ -645,6 +646,11 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("communities").update({ category }).eq("id", communityId);
         if (error) throw error;
       }, "Category updated"),
+    setCommunityAutoApprove: (communityId: string, autoApprove: boolean) =>
+      run(async () => {
+        const { error } = await supabase.from("communities").update({ auto_approve: autoApprove }).eq("id", communityId);
+        if (error) throw error;
+      }, autoApprove ? "People who open your link now join automatically" : "You now approve everyone yourself"),
     setCommunityPublished: (communityId: string, published: boolean) =>
       run(async () => {
         const { error } = await supabase.from("communities").update({ published }).eq("id", communityId);
@@ -657,9 +663,11 @@ export function useBatchmateData(userId: string) {
       }, "Request sent. The community owner will review it."),
     /** Opening a community link asks to join automatically. Quiet on failure. */
     autoRequestCommunityAccess: async (slug: string): Promise<"sent" | "missing" | "error"> => {
-      const { data: name, error } = await supabase.rpc("request_community_access", { p_slug: slug });
+      const { data: res, error } = await supabase.rpc("request_community_access", { p_slug: slug, p_via_link: true });
       if (error) return /not found/i.test(error.message) ? "missing" : "error";
-      toast.success(`Request sent to join ${name}. The owner will review it.`);
+      const joined = (res as { name: string; status: string }).status === "approved";
+      const name = (res as { name: string }).name;
+      toast.success(joined ? `You’re in ${name}.` : `Request sent to join ${name}. The owner will review it.`);
       await refresh();
       return "sent";
     },

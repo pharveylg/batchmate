@@ -517,6 +517,9 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             ? {
                 published: community.published,
                 category: community.category,
+                autoApprove: community.autoApprove,
+                toggleAutoApprove: () =>
+                  data.setCommunityAutoApprove(community.id, !community.autoApprove),
                 setCategory: (c: string) => data.setCommunityCategory(community.id, c),
                 toggle: () =>
                   data.setCommunityPublished(community.id, !community.published),
@@ -1107,6 +1110,8 @@ function Dashboard({
   ownerTools?: {
     published: boolean;
     category: string;
+    autoApprove: boolean;
+    toggleAutoApprove: () => void | Promise<unknown>;
     setCategory: (c: string) => void | Promise<unknown>;
     toggle: () => void | Promise<unknown>;
   };
@@ -1257,6 +1262,20 @@ function Dashboard({
           >
             {ownerTools.published ? "Make private" : "List in directory"}
           </button>
+          <label className="space-autojoin community-autoapprove">
+            <input
+              type="checkbox"
+              checked={ownerTools.autoApprove}
+              onChange={ownerTools.toggleAutoApprove}
+            />
+            <span>
+              <b>Let in anyone who opens your community link</b>
+              <small>
+                They join right away. Turn this off to approve each person yourself. People who
+                ask from the directory always wait for your approval.
+              </small>
+            </span>
+          </label>
         </div>
       )}
       {requests.length > 0 && (

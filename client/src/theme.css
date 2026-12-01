@@ -1535,3 +1535,5 @@ textarea[aria-invalid="true"] {
 .pending-batch { margin-top: 1.5rem; max-width: 520px; display: grid; gap: .75rem; text-align: left; background: #fff; border: 1px solid #e3e6ee; border-radius: 16px; padding: 1.1rem 1.25rem; }
 .pending-batch h3, .pending-batch p { margin: 0; }
 .space-offer-pending { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; }
+
+.community-autoapprove { flex-basis: 100%; width: 100%; grid-column: 1 / -1; }
