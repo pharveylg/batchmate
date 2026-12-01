@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, Trash2, X } from "lucide-react";
 import { PhotoField } from "@/components/PhotoField";
 import { FacultyPicker } from "@/components/FacultyPicker";
+import { SectionPicker } from "@/components/SectionPicker";
 import { avatarFor, type Person } from "@/data/types";
 
 export type ProfileEdits = {
@@ -30,10 +31,13 @@ export function EditProfileModal({
   onSave,
   onRemove,
   canSetDeathYear = false,
+  people = [],
   onClose,
 }: {
   person: Person;
   facultyList: Person[];
+  /** Everyone in the community, to suggest the sections already in use. */
+  people?: Person[];
   canSetDeathYear?: boolean;
   onSave: (edits: ProfileEdits) => Promise<boolean>;
   /** Present when the viewer may remove this entry. */
@@ -46,6 +50,7 @@ export function EditProfileModal({
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [mentor, setMentor] = useState(person.mentor ?? "");
+  const [sectionText, setSectionText] = useState(person.section === "Unlisted" ? "" : person.section);
   const shown = photo === undefined ? (hasPhoto ? person.image : "") : photo;
   const val = (v: unknown) => String(v ?? "").trim();
   return (
@@ -112,11 +117,7 @@ export function EditProfileModal({
             {!faculty && (
               <label>
                 SECTION
-                <input
-                  name="section"
-                  maxLength={80}
-                  defaultValue={person.section === "Unlisted" ? "" : person.section}
-                />
+                <SectionPicker value={sectionText} onChange={setSectionText} people={people} year={person.year} />
               </label>
             )}
           </div>

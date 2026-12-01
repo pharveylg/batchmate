@@ -1812,3 +1812,5 @@ textarea[aria-invalid="true"] {
 
 .graph-selection .graph-view-profile { grid-column: 1 / -1; width: 100%; padding: 6px 10px; background: var(--navy); color: #fff; border: 1px solid var(--navy); border-radius: 8px; }
 .graph-selection .graph-view-profile:hover { background: #12306f; }
+
+.batch-section-chart .list-search { margin: 0 0 8px; }

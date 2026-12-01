@@ -3,6 +3,7 @@ import { ArrowRight, UsersRound, X } from "lucide-react";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { FacultyPicker } from "@/components/FacultyPicker";
+import { SectionPicker } from "@/components/SectionPicker";
 import { FieldError } from "@/components/UiStates";
 import { avatarFor, type Person, type Space } from "@/data/types";
 
@@ -48,6 +49,7 @@ export function CreateMyProfileModal({
   const [yearText, setYearText] = useState(initialYear ? String(initialYear) : "");
   const [photo, setPhoto] = useState("");
   const [mentor, setMentor] = useState("");
+  const [sectionText, setSectionText] = useState(initialSection ?? "");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [skipped, setSkipped] = useState<Record<string, boolean>>({});
@@ -144,7 +146,13 @@ export function CreateMyProfileModal({
             </label>
             <label>
               SECTION
-              <input name="section" maxLength={80} placeholder="Optional" defaultValue={initialSection ?? ""} />
+              <SectionPicker
+                value={sectionText}
+                onChange={setSectionText}
+                people={peopleData}
+                year={validYear ? year : undefined}
+                placeholder="Search or type (optional)"
+              />
             </label>
           </div>
           <label>

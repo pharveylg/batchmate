@@ -38,6 +38,7 @@ import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { sameName as isSameName } from "@/lib/names";
 import { PendingBatchPrompt } from "@/components/PendingBatchPrompt";
+import { SectionPicker } from "@/components/SectionPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -687,6 +688,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         <EditProfileModal
           person={data.people.find(p => p.id === profile.id) ?? profile}
           facultyList={facultyData}
+          people={peopleData}
           canSetDeathYear={
             canAdmin ||
             Boolean(
@@ -2741,7 +2743,36 @@ function BatchSpacePage({
                 : "Only members in this batch can see its people and contact details."}
             </span>
           </div>
-          <details className="batch-section-chart">
+          <SectionChart sections={sections} members={members} setProfile={setProfile} />
+          </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Sections in this batch, folded away by default, with a search over section and member names. */
+function SectionChart({
+  sections,
+  members,
+  setProfile,
+}: {
+  sections: string[];
+  members: Person[];
+  setProfile: (p: Person) => void;
+}) {
+  const [q, setQ] = useState("");
+  const needle = q.trim().toLowerCase();
+  const shown = needle
+    ? sections.filter(
+        section =>
+          section.toLowerCase().includes(needle) ||
+          members.some(m => m.section === section && m.name.toLowerCase().includes(needle))
+      )
+    : sections;
+  return (
+          <details className="batch-section-chart" open={Boolean(q.trim()) || undefined}>
             <summary className="batch-chart-head">
               <div>
                 <span className="eyebrow">SECTION & ROOM CHART</span>
@@ -2749,7 +2780,13 @@ function BatchSpacePage({
               </div>
               <span>{sections.length} {sections.length === 1 ? "section" : "sections"} · {members.length} {members.length === 1 ? "member" : "members"}</span>
             </summary>
-            {sections.map(section => (
+            {sections.length > 3 && (
+              <ListSearch value={q} onChange={setQ} placeholder="Search sections or members…" />
+            )}
+            {needle && !shown.length && (
+              <NoResults query={q} noun="sections" onClear={() => setQ("")} />
+            )}
+            {shown.map(section => (
               <div className="batch-section-row" key={section}>
                 <div className="batch-section-name">
                   <span>✳</span>
@@ -2789,11 +2826,6 @@ function BatchSpacePage({
               </div>
             )}
           </details>
-          </>
-          )}
-        </>
-      )}
-    </div>
   );
 }
 
@@ -2986,6 +3018,7 @@ function AddClassmateModal({
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState("");
   const [mentorName, setMentorName] = useState("");
+  const [sectionText, setSectionText] = useState("");
   const [messengerError, setMessengerError] = useState("");
   const [allowSeparate, setAllowSeparate] = useState(false);
   const [linked, setLinked] = useState(false);
@@ -3145,7 +3178,7 @@ function AddClassmateModal({
           <div className="create-form-row">
             <label>
               SECTION / ROOM
-              <input name="section" placeholder="e.g. Orchid" />
+              <SectionPicker value={sectionText} onChange={setSectionText} people={peopleData} placeholder="Search or type, e.g. Orchid" />
             </label>
             <label>
               ADVISER / MENTOR
