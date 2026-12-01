@@ -872,3 +872,62 @@ button.stat-item:focus-visible .stat-arrow {
   height: 1px;
   background: var(--line);
 }
+
+/* ---------- Legal pages ---------- */
+.legal-page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 36px 22px 64px;
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 15px;
+}
+.legal-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 800 20px var(--serif);
+  letter-spacing: -0.03em;
+  color: var(--navy);
+  margin-bottom: 22px;
+}
+.legal-brand img {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.legal-brand i {
+  color: var(--gold-deep);
+}
+.legal-page h1 {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--navy);
+  margin: 0 0 4px;
+}
+.legal-page h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 26px 0 6px;
+  color: var(--navy);
+}
+.legal-updated {
+  color: #6b7790;
+  margin: 0 0 18px;
+}
+.legal-page ul {
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+.legal-foot {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: #6b7790;
+}
+.legal-foot a,
+.legal-page p a {
+  color: var(--blue);
+  text-decoration: underline;
+}
