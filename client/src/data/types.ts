@@ -39,6 +39,7 @@ export type Space = {
   image: string;
   tag: string;
   communityId?: string;
+  autoJoin?: boolean;
 };
 
 /** Generates a neutral initials avatar as a data URI (no uploaded photo needed). */

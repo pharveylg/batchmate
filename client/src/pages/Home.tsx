@@ -2592,6 +2592,8 @@ function BatchSpacePage({
             members={data.spaceMembers[space.id] ?? []}
             meId={me}
             canManage={canModerate}
+            autoJoin={space.autoJoin ?? true}
+            onToggleAutoJoin={next => data.setSpaceAutoJoin(space.id, next)}
             withProfile={new Set(peopleData.filter(p => p.claimedBy).map(p => p.claimedBy as string))}
             onSetRole={(userId, role) => data.setSpaceRole(space.id, userId, role)}
           />

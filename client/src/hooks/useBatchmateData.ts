@@ -203,6 +203,7 @@ export function useBatchmateData(userId: string) {
         members: counts[s.id] ?? 0,
         year: s.grad_year ? String(s.grad_year) : "All years",
         published: s.published,
+        autoJoin: s.auto_join ?? true,
         communityId: s.community_id,
         tint: "blue",
         image: s.cover_path ? coverUrls[s.cover_path] ?? "" : "",
@@ -604,14 +605,20 @@ export function useBatchmateData(userId: string) {
         if (error) throw error;
         const { error: claimErr } = await supabase.rpc("claim_person", { p_person: row.id });
         if (claimErr) throw claimErr;
+        const outcomes: string[] = [];
         for (const spaceId of input.joinSpaceIds) {
-          const { error: joinErr } = await supabase.from("space_members").insert({ space_id: spaceId });
-          if (joinErr && joinErr.code !== "23505") throw joinErr;
+          const { data: st, error: joinErr } = await supabase.rpc("join_batch_space", { p_space: spaceId });
+          if (joinErr) throw joinErr;
+          outcomes.push(String(st));
         }
         toast.success(
-          input.joinSpaceIds.length
-            ? "Your profile is ready. Join requests were sent to your batch space."
-            : "Your profile is ready."
+          !outcomes.length
+            ? "Your profile is ready."
+            : outcomes.every(o => o === "approved")
+              ? "Your profile is ready and you’re in your batch space."
+              : outcomes.some(o => o === "approved")
+                ? "Your profile is ready. You’re in some spaces; the others will review your request."
+                : "Your profile is ready. Your batch space will review your request."
         );
       }),
     setSpaceRole: (spaceId: string, userId: string, role: "organizer" | "member") =>
@@ -669,9 +676,17 @@ export function useBatchmateData(userId: string) {
       }),
     requestJoin: (spaceId: string) =>
       run(async () => {
-        const { error } = await supabase.from("space_members").insert({ space_id: spaceId });
+        const { data: st, error } = await supabase.rpc("join_batch_space", { p_space: spaceId });
         if (error) throw error;
-      }, "Request sent. An organizer will review it."),
+        toast.success(
+          st === "approved" ? "You’re in this space." : "Request sent. An organizer will review it."
+        );
+      }),
+    setSpaceAutoJoin: (spaceId: string, autoJoin: boolean) =>
+      run(async () => {
+        const { error } = await supabase.from("spaces").update({ auto_join: autoJoin }).eq("id", spaceId);
+        if (error) throw error;
+      }, autoJoin ? "Members of this batch are let in automatically" : "New members now need your approval"),
     reviewRequest: (req: JoinRequest, approve: boolean) =>
       run(async () => {
         const q = approve

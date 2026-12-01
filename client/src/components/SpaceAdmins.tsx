@@ -10,6 +10,8 @@ export function SpaceAdmins({
   meId,
   canManage,
   withProfile,
+  autoJoin,
+  onToggleAutoJoin,
   onSetRole,
 }: {
   members: SpaceMember[];
@@ -17,6 +19,8 @@ export function SpaceAdmins({
   canManage: boolean;
   /** user ids that have claimed a directory profile */
   withProfile: Set<string>;
+  autoJoin: boolean;
+  onToggleAutoJoin: (next: boolean) => void | Promise<unknown>;
   onSetRole: (userId: string, role: "organizer" | "member") => void | Promise<unknown>;
 }) {
   const [q, setQ] = useState("");
@@ -45,6 +49,22 @@ export function SpaceAdmins({
           </p>
         </div>
       </div>
+      {canManage && (
+        <label className="space-autojoin">
+          <input
+            type="checkbox"
+            checked={autoJoin}
+            onChange={e => onToggleAutoJoin(e.target.checked)}
+          />
+          <span>
+            <b>Let members of this batch in automatically</b>
+            <small>
+              People who created a profile with this batch year join right away. Anyone
+              else still needs your approval. Turn this off to approve everyone yourself.
+            </small>
+          </span>
+        </label>
+      )}
       {members.length > 6 && (
         <ListSearch value={q} onChange={setQ} placeholder="Search members of this space…" />
       )}

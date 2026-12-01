@@ -155,6 +155,9 @@ export function CreateMyProfileModal({
           {validYear && (
             <div className="space-offers" aria-live="polite">
               <span className="eyebrow">SPACES FOR BATCH {year}</span>
+              <small className="space-offers-note">
+                You’re let in right away when the space allows it. Otherwise its admin approves you.
+              </small>
               {matching.length ? (
                 <ul>
                   {matching.map(s => {
@@ -181,7 +184,7 @@ export function CreateMyProfileModal({
                                 setSkipped(k => ({ ...k, [s.id]: !e.target.checked }))
                               }
                             />
-                            Ask to join
+                            Join
                           </label>
                         )}
                       </li>
