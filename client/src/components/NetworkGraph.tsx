@@ -211,6 +211,21 @@ export default function NetworkGraph({
   };
 
   const { pos, hubs, segments } = useMemo(() => layoutRooted(people, root), [people, root]);
+  // Bridge lines to the same faculty member fan out as separate curves instead of stacking up
+  const bends = useMemo(() => {
+    const byFaculty = new Map<string, number[]>();
+    segments.forEach((sg, i) => {
+      if (!sg.bridge) return;
+      byFaculty.set(sg.b, [...(byFaculty.get(sg.b) ?? []), i]);
+    });
+    const out = new Map<number, number>();
+    byFaculty.forEach(idxs => {
+      idxs
+        .sort((i, j) => (pos.get(segments[i].a)?.x ?? 0) - (pos.get(segments[j].a)?.x ?? 0))
+        .forEach((i, rank) => out.set(i, (rank - (idxs.length - 1) / 2) * 7 + (idxs.length === 1 ? 6 : 0)));
+    });
+    return out;
+  }, [segments, pos]);
   const personById = useMemo(
     () => Object.fromEntries(people.map(p => [p.id, p])),
     [people]
@@ -317,6 +332,21 @@ export default function NetworkGraph({
             const bVisible = s.b.startsWith("hub:") ? visibleHubIds.has(s.b) : visibleIds.has(s.b);
             if (!a || !b || !aVisible || !bVisible) return null;
             const hot = selected && connected.has(s.a) && connected.has(s.b);
+            if (s.bridge) {
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const bend = bends.get(i) ?? 6;
+              const cx = (a.x + b.x) / 2 + (-dy / len) * bend;
+              const cy = (a.y + b.y) / 2 + (dx / len) * bend;
+              return (
+                <path
+                  key={i}
+                  d={`M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`}
+                  className={`line-bridge ${hot ? "line-highlight" : ""}`}
+                />
+              );
+            }
             return (
               <line
                 key={i}
@@ -324,7 +354,7 @@ export default function NetworkGraph({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                className={`${s.bridge ? "line-bridge" : ""} ${hot ? "line-highlight" : ""}`}
+                className={hot ? "line-highlight" : ""}
               />
             );
           })}

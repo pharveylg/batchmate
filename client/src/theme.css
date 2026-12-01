@@ -1559,3 +1559,8 @@ textarea[aria-invalid="true"] {
 .graph-lines line.line-bridge.line-highlight { stroke: #a8821c; stroke-width: 0.8; }
 .legend-faculty { border-radius: 2px; }
 .legend-bridge-line { display: inline-block; width: 18px; height: 0; border-top: 2px solid #c9a63f; vertical-align: middle; }
+
+/* Faculty bridge lines: faint dashed gold curves */
+.graph-lines path.line-bridge { fill: none; stroke: #c9a63f; stroke-opacity: 0.45; stroke-width: 0.4; stroke-dasharray: 1.6 1.1; transition: 0.2s; }
+.graph-lines path.line-bridge.line-highlight { stroke-opacity: 0.95; stroke-width: 0.7; stroke-dasharray: 1.6 1.1; }
+.legend-bridge-line { border-top: 2px dashed #c9a63f; opacity: 0.7; }
