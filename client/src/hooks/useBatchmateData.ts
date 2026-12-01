@@ -7,6 +7,8 @@ import { supabase } from "@/lib/supabase";
 
 export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
 export type JoinRequest = { spaceId: string; userId: string; name: string };
+export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member" };
+export type CommunityRequest = { communityId: string; userId: string; name: string };
 
 type Row = Record<string, any>;
 
@@ -72,7 +74,8 @@ type Data = {
   loaded: boolean;
   isAdmin: boolean;
   people: Person[];
-  communities: Array<{ id: string; slug: string; schoolName: string }>;
+  communities: CommunityInfo[];
+  communityRequests: CommunityRequest[];
   spaces: Space[];
   memories: Memory[];
   reunionsById: Record<string, Reunion>;
@@ -86,6 +89,7 @@ const EMPTY: Data = {
   isAdmin: false,
   people: [],
   communities: [],
+  communityRequests: [],
   spaces: [],
   memories: [],
   reunionsById: {},
@@ -101,7 +105,7 @@ export function useBatchmateData(userId: string) {
 
   const refresh = useCallback(async () => {
     try {
-      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ] =
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ] =
         await Promise.all([
           supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
           supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
@@ -111,8 +115,9 @@ export function useBatchmateData(userId: string) {
           supabase.from("homecoming").select("*"),
           supabase.rpc("am_i_admin"),
           supabase.from("communities").select("*").order("created_at", { ascending: true }),
+          supabase.from("community_members").select("*"),
         ]);
-      for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ]) {
+      for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ, cmQ]) {
         if (q.error) throw q.error;
       }
 
@@ -170,6 +175,23 @@ export function useBatchmateData(userId: string) {
         }));
       }
 
+      const cmRows = (cmQ.data ?? []) as Row[];
+      const myRows = Object.fromEntries(cmRows.filter(m => m.user_id === userId).map(m => [m.community_id, m]));
+      const pendingCm = cmRows.filter(m => m.status === "pending" && m.user_id !== userId);
+      let communityRequests: CommunityRequest[] = [];
+      if (pendingCm.length) {
+        const { data: profs } = await supabase
+          .from("profiles")
+          .select("user_id, display_name")
+          .in("user_id", pendingCm.map(p => p.user_id));
+        const cnames = Object.fromEntries((profs ?? []).map(p => [p.user_id, p.display_name]));
+        communityRequests = pendingCm.map(p => ({
+          communityId: p.community_id,
+          userId: p.user_id,
+          name: cnames[p.user_id] || "Unnamed member",
+        }));
+      }
+
       const reunionsById: Record<string, Reunion> = {};
       (reunionsQ.data ?? []).forEach(r => (reunionsById[r.space_id] = r.data as Reunion));
 
@@ -177,7 +199,14 @@ export function useBatchmateData(userId: string) {
         loaded: true,
         isAdmin: Boolean(adminQ.data),
         people: (peopleQ.data ?? []).map(r => toPerson(r, r.photo_path ? avatarUrls[r.photo_path] : undefined)),
-        communities: (communitiesQ.data ?? []).map(c => ({ id: c.id, slug: c.slug, schoolName: c.name })),
+        communities: (communitiesQ.data ?? []).map(c => ({
+          id: c.id,
+          slug: c.slug,
+          schoolName: c.name,
+          status: (adminQ.data || myRows[c.id]?.status === "approved") ? "approved" : "pending",
+          role: (adminQ.data || myRows[c.id]?.role === "owner") ? "owner" : "member",
+        } as CommunityInfo)),
+        communityRequests,
         spaces,
         memories: (memoriesQ.data ?? []).map(m => ({
           id: m.id,
@@ -304,6 +333,19 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("spaces").update({ cover_path }).eq("id", spaceId);
         if (error) throw error;
       }, "Space photo updated"),
+    requestCommunityAccess: (slug: string) =>
+      run(async () => {
+        const { error } = await supabase.rpc("request_community_access", { p_slug: slug });
+        if (error) throw error;
+      }, "Request sent. The community owner will review it."),
+    reviewCommunityRequest: (req: CommunityRequest, approve: boolean) =>
+      run(async () => {
+        const q = approve
+          ? supabase.from("community_members").update({ status: "approved" })
+          : supabase.from("community_members").delete();
+        const { error } = await q.eq("community_id", req.communityId).eq("user_id", req.userId);
+        if (error) throw error;
+      }),
     setPublished: (spaceId: string, published: boolean) =>
       run(async () => {
         const { error } = await supabase.from("spaces").update({ published }).eq("id", spaceId);

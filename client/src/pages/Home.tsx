@@ -30,7 +30,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CoverChange, CoverField } from "@/components/CoverField";
 import { ReunionPlanner } from "@/components/ReunionPlanner";
-import { useBatchmateData } from "@/hooks/useBatchmateData";
+import { useBatchmateData, type CommunityRequest } from "@/hooks/useBatchmateData";
 import type { AuthInfo } from "@/components/AuthGate";
 import type { Reunion } from "@/data/reunion";
 import HomecomingPage from "./Homecoming";
@@ -114,7 +114,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   const activeSlug = hasCommunitySegment
     ? path.split("/").filter(Boolean)[0]
     : "";
-  const community = communities.find(item => item.slug === activeSlug);
+  const foundCommunity = communities.find(item => item.slug === activeSlug);
+  const community =
+    foundCommunity?.status === "approved" ? foundCommunity : undefined;
+  const isOwner = community?.role === "owner";
+  const canAdmin = data.isAdmin || isOwner;
   const schoolName = community?.schoolName || "";
   const routePath = community
     ? `/${path.split("/").filter(Boolean).slice(1).join("/")}`
@@ -155,8 +159,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     [data.spaces, community]
   );
   const scopedData = useMemo(
-    () => ({ ...data, spaces: spacesData, people: peopleData, memories: memoriesData }),
-    [data, spacesData, peopleData, memoriesData]
+    () => ({ ...data, isAdmin: canAdmin, spaces: spacesData, people: peopleData, memories: memoriesData }),
+    [data, canAdmin, spacesData, peopleData, memoriesData]
   );
   useEffect(() => {
     const copied = () =>
@@ -194,22 +198,49 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     ) : path === "/how-it-works" ? (
       <HowItWorks navigate={navigate} />
     ) : !community && hasCommunitySegment ? (
-      <div className="guided-page">
-        <span className="eyebrow">COMMUNITY NOT FOUND</span>
-        <h1>That school link isn’t registered here.</h1>
-        <p>
-          Set up a new community or check the slug in the link.
-        </p>
-        <button className="button-primary" onClick={() => navigate("/setup")}>
-          Set up an alumni community <ArrowRight size={15} />
-        </button>
-      </div>
+      foundCommunity ? (
+        <div className="guided-page">
+          <span className="eyebrow">REQUEST SENT</span>
+          <h1>Waiting for approval to join {foundCommunity.schoolName}.</h1>
+          <p>
+            The community owner will review your request. You will see the
+            community here once it is approved.
+          </p>
+        </div>
+      ) : (
+        <div className="guided-page">
+          <span className="eyebrow">PRIVATE COMMUNITY</span>
+          <h1>Ask to join this school community.</h1>
+          <p>
+            Each school community is private. If this link was shared with you,
+            send a request and the owner will approve you. If you are starting a
+            new school instead, set one up.
+          </p>
+          <div className="dash-hero-actions">
+            <button
+              className="button-primary"
+              onClick={() => data.requestCommunityAccess(activeSlug)}
+            >
+              Request to join <ArrowRight size={15} />
+            </button>
+            <button className="button-secondary" onClick={() => navigate("/setup")}>
+              Set up an alumni community
+            </button>
+          </div>
+        </div>
+      )
     ) : routePath === "/" && community ? (
       <Dashboard
         navigate={communityNavigate}
         setProfile={setProfile}
         peopleData={peopleData}
         spacesData={spacesData}
+        requests={
+          isOwner
+            ? data.communityRequests.filter(r => r.communityId === community.id)
+            : []
+        }
+        onReview={data.reviewCommunityRequest}
       />
     ) : routePath === "/directory" ? (
       <Directory
@@ -237,7 +268,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       <GalleryPage
         header={<PageHeader path="/gallery" />}
         me={auth.userId}
-        isAdmin={data.isAdmin}
+        isAdmin={canAdmin}
         peopleData={peopleData}
         memories={memoriesData}
         onAdd={m => (community ? data.addMemory(m, community.id) : needCommunity())}
@@ -596,11 +627,15 @@ function Dashboard({
   setProfile,
   peopleData,
   spacesData,
+  requests,
+  onReview,
 }: {
   navigate: (p: string) => void;
   setProfile: (p: Person) => void;
   peopleData: Person[];
   spacesData: Space[];
+  requests: CommunityRequest[];
+  onReview: (r: CommunityRequest, approve: boolean) => void | Promise<unknown>;
 }) {
   const alumni = peopleData.filter(p => p.batch !== "Faculty");
   const faculty = peopleData.length - alumni.length;
@@ -652,6 +687,32 @@ function Dashboard({
           alt=""
         />
       </section>
+      {requests.length > 0 && (
+        <section className="home-panel community-requests">
+          <span className="eyebrow">PEOPLE WAITING TO JOIN</span>
+          <ul className="join-request-list">
+            {requests.map(r => (
+              <li key={r.userId}>
+                <b>{r.name}</b>
+                <span className="planner-actions">
+                  <button
+                    className="button-primary"
+                    onClick={() => onReview(r, true)}
+                  >
+                    Approve
+                  </button>
+                  <button
+                    className="button-secondary"
+                    onClick={() => onReview(r, false)}
+                  >
+                    Decline
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="stats-row">
         <Stat
           icon={<UsersRound size={17} />}
