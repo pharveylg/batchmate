@@ -7,6 +7,7 @@ import {
   Heart,
   Home,
   Landmark,
+  MessageSquarePlus,
   Layers3,
   Network,
   Search,
@@ -43,7 +44,10 @@ const navGroups = [
   },
   {
     title: "SUPPORT",
-    links: [{ label: "Faculty & staff", icon: Landmark, path: "/b/faculty" }],
+    links: [
+      { label: "Faculty & staff", icon: Landmark, path: "/b/faculty" },
+      { label: "Feedback", icon: MessageSquarePlus, path: "/feedback" },
+    ],
   },
 ];
 
@@ -53,6 +57,7 @@ export function BatchmateShell({
   schoolName,
   communitySlug,
   communities = [],
+  feedbackBadge = 0,
   onSchoolClick,
   schoolHint,
   userName,
@@ -63,6 +68,7 @@ export function BatchmateShell({
   navigate: (path: string) => void;
   schoolName: string;
   communitySlug?: string;
+  feedbackBadge?: number;
   communities?: Array<{
     slug: string;
     schoolName: string;
@@ -173,6 +179,9 @@ export function BatchmateShell({
                 <Icon size={17} strokeWidth={1.8} />
                 <span>{label}</span>
                 {label === "Homecoming" && <span className="nav-dot" />}
+                {label === "Feedback" && feedbackBadge > 0 && (
+                  <small className="community-pending">{feedbackBadge}</small>
+                )}
               </button>
             ))}
           </div>

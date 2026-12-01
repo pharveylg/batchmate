@@ -708,3 +708,102 @@ button.stat-item:focus-visible .stat-arrow {
 .claim-banner > div {
   flex: 1;
 }
+
+/* ---------- Feedback ---------- */
+.feedback-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+.feedback-kinds {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.feedback-kinds button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  color: #4b5873;
+  cursor: pointer;
+}
+.feedback-kinds button.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.feedback-form textarea,
+.feedback-inbox input {
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.feedback-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #6b7790;
+}
+.feedback-list {
+  margin-top: 28px;
+}
+.feedback-list ul {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.feedback-list li {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.feedback-list li p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.feedback-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.feedback-kind {
+  font-weight: 700;
+  color: var(--navy);
+}
+.feedback-status {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #eef2fb;
+  color: #3b4a6b;
+}
+.feedback-status.status-new {
+  background: #fff4cc;
+  color: #6a4f00;
+}
+.feedback-status.status-done {
+  background: #e3f6ea;
+  color: #1d7a46;
+}
+.feedback-reply {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #f4f6fb;
+}

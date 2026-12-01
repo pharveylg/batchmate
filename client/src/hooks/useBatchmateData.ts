@@ -11,6 +11,17 @@ export type CommunityInfo = { id: string; slug: string; schoolName: string; stat
 export type PublicCommunity = { id: string; name: string; slug: string; members: number };
 export type ClaimRequest = { id: string; personId: string; userId: string; name: string };
 export type RenameRequest = { id: string; communityId: string; currentName: string; newName: string };
+export type FeedbackItem = {
+  id: string;
+  kind: "feature" | "bug" | "note";
+  message: string;
+  status: "new" | "seen" | "done";
+  adminReply?: string;
+  createdAt: number;
+  mine: boolean;
+  authorName: string;
+  communityName?: string;
+};
 export type CommunityRequest = { communityId: string; userId: string; name: string };
 
 type Row = Record<string, any>;
@@ -85,6 +96,7 @@ type Data = {
   myClaims: Record<string, string>;
   claimRequests: ClaimRequest[];
   renameRequests: RenameRequest[];
+  feedback: FeedbackItem[];
   spaces: Space[];
   memories: Memory[];
   reunionsById: Record<string, Reunion>;
@@ -102,6 +114,7 @@ const EMPTY: Data = {
   myClaims: {},
   claimRequests: [],
   renameRequests: [],
+  feedback: [],
   spaces: [],
   memories: [],
   reunionsById: {},
@@ -117,7 +130,7 @@ export function useBatchmateData(userId: string) {
 
   const refresh = useCallback(async () => {
     try {
-      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ, contactsQ, claimsQ, renameQ] =
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ, contactsQ, claimsQ, renameQ, feedbackQ] =
         await Promise.all([
           supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
           supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
@@ -131,6 +144,7 @@ export function useBatchmateData(userId: string) {
           supabase.from("person_contacts").select("person_id, messenger_url"),
           supabase.from("person_claims").select("*"),
           supabase.from("community_rename_requests").select("*").eq("status", "pending"),
+          supabase.from("feedback").select("*").order("created_at", { ascending: false }).limit(200),
         ]);
       for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ, cmQ]) {
         if (q.error) throw q.error;
@@ -229,6 +243,26 @@ export function useBatchmateData(userId: string) {
           name: cn[c.user_id] || "Unnamed member",
         }));
       }
+      const fbRows = (feedbackQ.data ?? []) as Row[];
+      let fbNames: Record<string, string> = {};
+      if (adminQ.data && fbRows.some(r => r.created_by !== userId)) {
+        const { data: fprofs } = await supabase
+          .from("profiles")
+          .select("user_id, display_name")
+          .in("user_id", Array.from(new Set(fbRows.map(r => r.created_by))));
+        fbNames = Object.fromEntries((fprofs ?? []).map(p => [p.user_id, p.display_name]));
+      }
+      const feedback: FeedbackItem[] = fbRows.map(r => ({
+        id: r.id,
+        kind: r.kind,
+        message: r.message,
+        status: r.status,
+        adminReply: r.admin_reply ?? undefined,
+        createdAt: new Date(r.created_at).getTime(),
+        mine: r.created_by === userId,
+        authorName: r.created_by === userId ? "You" : fbNames[r.created_by] || "Member",
+        communityName: (communitiesQ.data ?? []).find((c: Row) => c.id === r.community_id)?.name,
+      }));
       const reunionsById: Record<string, Reunion> = {};
       (reunionsQ.data ?? []).forEach(r => (reunionsById[r.space_id] = r.data as Reunion));
 
@@ -247,6 +281,7 @@ export function useBatchmateData(userId: string) {
         communityRequests,
         myClaims,
         claimRequests,
+        feedback,
         renameRequests: ((renameQ.data ?? []) as Row[]).map(r => ({
           id: r.id,
           communityId: r.community_id,
@@ -442,6 +477,21 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("people").update(patch).eq("id", personId);
         if (error) throw error;
       }, "Profile saved"),
+    sendFeedback: (kind: FeedbackItem["kind"], message: string, communityId?: string) =>
+      run(async () => {
+        const { error } = await supabase
+          .from("feedback")
+          .insert({ kind, message, community_id: communityId ?? null });
+        if (error) throw error;
+      }, "Sent. Thank you!"),
+    updateFeedback: (id: string, status: FeedbackItem["status"], reply: string) =>
+      run(async () => {
+        const { error } = await supabase
+          .from("feedback")
+          .update({ status, admin_reply: reply.trim() || null })
+          .eq("id", id);
+        if (error) throw error;
+      }),
     setMessenger: (personId: string, url: string | null) =>
       run(async () => {
         const { error } = await supabase

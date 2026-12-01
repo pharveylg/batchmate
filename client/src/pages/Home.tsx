@@ -31,6 +31,7 @@ import { normalizeMessenger, MESSENGER_HELP } from "@/lib/messenger";
 import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
+import { FeedbackPage } from "@/components/FeedbackPage";
 import { EditProfileModal } from "@/components/EditProfileModal";
 import { CoverChange, CoverField } from "@/components/CoverField";
 import {
@@ -122,6 +123,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     "/gallery",
     "/homecoming",
     "/communities",
+    "/feedback",
   ];
   const firstSegment = `/${path.split("/").filter(Boolean)[0] || ""}`;
   const hasCommunitySegment =
@@ -222,6 +224,13 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           });
           navigate(`/${slug}`);
         }}
+      />
+    ) : routePath === "/feedback" ? (
+      <FeedbackPage
+        items={data.feedback}
+        isAdmin={data.isAdmin}
+        onSend={(kind, message) => data.sendFeedback(kind, message, community?.id)}
+        onUpdate={data.updateFeedback}
       />
     ) : path === "/communities" ? (
       <CommunityDirectory
@@ -375,6 +384,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       schoolName={schoolName || "Batchmate"}
       communitySlug={community?.slug}
       communities={communities}
+      feedbackBadge={data.isAdmin ? data.feedback.filter(i => i.status === "new" && !i.mine).length : 0}
       schoolHint={
         isOwner
           ? data.renameRequests.some(r => r.communityId === community?.id)
