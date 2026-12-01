@@ -1393,3 +1393,31 @@ textarea[aria-invalid="true"] {
 .space-map-head h3 {
   margin: 2px 0 0;
 }
+
+/* ---------- Free pan and zoom on the maps ---------- */
+.network-canvas.pannable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.network-canvas.pannable.is-panning {
+  cursor: grabbing;
+}
+.network-canvas.pannable .graph-node,
+.network-canvas.pannable .graph-hub {
+  cursor: pointer;
+}
+.graph-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  z-index: 4;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--line);
+  color: #6b7790;
+  font-size: 11px;
+  pointer-events: none;
+}

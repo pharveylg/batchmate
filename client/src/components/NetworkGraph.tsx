@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Maximize2, Minus, Plus, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { LocateFixed, Maximize2, Minus, Plus, Search, X } from "lucide-react";
 import type { Person } from "@/data/types";
 import { sameName } from "@/lib/names";
 
@@ -92,7 +92,122 @@ export default function NetworkGraph({
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [panning, setPanning] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<{
+    sx: number; sy: number; px: number; py: number; moved: boolean;
+    pinchDist?: number; pinchZoom?: number;
+  } | null>(null);
+  const justDragged = useRef(false);
+  const view = useRef({ zoom: 1, pan: { x: 0, y: 0 } });
+  view.current = { zoom, pan };
+
+  const MIN_ZOOM = 0.4;
+  const MAX_ZOOM = 2.5;
+  const clampPan = (v: number) => Math.max(-160, Math.min(160, v));
+
+  /** Zoom keeping the point under (cx, cy), in percent of the canvas, where it is. */
+  const zoomTo = (nextZoom: number, cx = 50, cy = 50) => {
+    const { zoom: z, pan: p } = view.current;
+    const z2 = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
+    if (z2 === z) return;
+    setPan({
+      x: clampPan(p.x + ((cx - 50 - p.x) / z) * (z - z2)),
+      y: clampPan(p.y + ((cy - 50 - p.y) / z) * (z - z2)),
+    });
+    setZoom(z2);
+  };
+  const resetView = () => {
+    setZoom(1);
+    setPan({ x: 0, y: 0 });
+  };
+
+  // Ctrl/⌘ + scroll (or a trackpad pinch) zooms; plain scroll still scrolls the page
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el || compact) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      zoomTo(
+        view.current.zoom * Math.exp(-e.deltaY * 0.0025),
+        ((e.clientX - r.left) / r.width) * 100,
+        ((e.clientY - r.top) / r.height) * 100
+      );
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [compact]);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (compact) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 1) {
+      gesture.current = {
+        sx: e.clientX, sy: e.clientY, px: view.current.pan.x, py: view.current.pan.y, moved: false,
+      };
+    } else if (pointers.current.size === 2 && gesture.current) {
+      const [a, b] = Array.from(pointers.current.values());
+      gesture.current.pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+      gesture.current.pinchZoom = view.current.zoom;
+      gesture.current.moved = true;
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const g = gesture.current;
+    const el = canvasRef.current;
+    if (compact || !g || !el || !pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const rect = el.getBoundingClientRect();
+    if (pointers.current.size >= 2 && g.pinchDist && g.pinchZoom) {
+      const [a, b] = Array.from(pointers.current.values());
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      zoomTo(
+        g.pinchZoom * (dist / g.pinchDist),
+        (((a.x + b.x) / 2 - rect.left) / rect.width) * 100,
+        (((a.y + b.y) / 2 - rect.top) / rect.height) * 100
+      );
+      return;
+    }
+    const dx = e.clientX - g.sx;
+    const dy = e.clientY - g.sy;
+    if (!g.moved && Math.hypot(dx, dy) > 4) {
+      g.moved = true;
+      setPanning(true);
+      el.setPointerCapture?.(e.pointerId); // only once it is a drag, so taps still reach the dots
+    }
+    if (g.moved) {
+      setPan({
+        x: clampPan(g.px + (dx / rect.width) * 100),
+        y: clampPan(g.py + (dy / rect.height) * 100),
+      });
+    }
+  };
+  const endPointer = (e: React.PointerEvent) => {
+    pointers.current.delete(e.pointerId);
+    const g = gesture.current;
+    if (!g) return;
+    if (pointers.current.size === 0) {
+      if (g.moved) {
+        justDragged.current = true;
+        window.setTimeout(() => (justDragged.current = false), 0);
+      }
+      gesture.current = null;
+      setPanning(false);
+    } else if (pointers.current.size === 1) {
+      // went from pinch back to one finger: restart the drag from here
+      const [rest] = Array.from(pointers.current.values());
+      gesture.current = { sx: rest.x, sy: rest.y, px: view.current.pan.x, py: view.current.pan.y, moved: true };
+    }
+  };
+  const pick = (id: string) => {
+    if (justDragged.current) return;
+    setSelected(prev => (prev === id ? null : id));
+  };
 
   const { pos, hubs, segments } = useMemo(() => layoutRooted(people, root), [people, root]);
   const personById = useMemo(
@@ -138,7 +253,7 @@ export default function NetworkGraph({
   const place = (id: string) => {
     const p = pos.get(id) ?? hubById[id];
     if (!p) return null;
-    return { x: 50 + (p.x - 50) * zoom, y: 50 + (p.y - 50) * zoom };
+    return { x: 50 + (p.x - 50) * zoom + pan.x, y: 50 + (p.y - 50) * zoom + pan.y };
   };
   const reset = () => {
     setQuery("");
@@ -162,12 +277,15 @@ export default function NetworkGraph({
             />
           </label>
           <div className="network-tools">
-            <button title="Zoom out" onClick={() => setZoom(z => Math.max(0.7, z - 0.15))}>
+            <button title="Zoom out" onClick={() => zoomTo(zoom / 1.25)}>
               <Minus size={16} />
             </button>
             <span>{Math.round(zoom * 100)}%</span>
-            <button title="Zoom in" onClick={() => setZoom(z => Math.min(1.5, z + 0.15))}>
+            <button title="Zoom in" onClick={() => zoomTo(zoom * 1.25)}>
               <Plus size={16} />
+            </button>
+            <button title="Reset view" onClick={resetView}>
+              <LocateFixed size={16} />
             </button>
             <i />
             <button title="Toggle fullscreen" onClick={() => setFullscreen(!fullscreen)}>
@@ -176,7 +294,15 @@ export default function NetworkGraph({
           </div>
         </div>
       )}
-      <div className="network-canvas" style={{ "--graph-zoom": zoom } as React.CSSProperties}>
+      <div
+        ref={canvasRef}
+        className={`network-canvas ${compact ? "" : "pannable"} ${panning ? "is-panning" : ""}`}
+        style={{ "--graph-zoom": zoom } as React.CSSProperties}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
+      >
         <svg
           className="graph-lines"
           viewBox="0 0 100 100"
@@ -211,7 +337,7 @@ export default function NetworkGraph({
               key={h.id}
               className={`graph-hub ${isSelected ? "hub-selected" : ""} ${selected && !connected.has(h.id) ? "node-dim" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              onClick={() => setSelected(isSelected ? null : h.id)}
+              onClick={() => pick(h.id)}
               aria-label={`${rootLabel} ${h.label}, ${h.count} ${h.count === 1 ? "person" : "people"}`}
             >
               <b>{h.label}</b>
@@ -228,7 +354,7 @@ export default function NetworkGraph({
               key={person.id}
               className={`graph-node ${isSelected ? "node-selected" : ""} ${selected && !connected.has(person.id) ? "node-dim" : ""} ${person.memorial ? "memorial-node" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              onClick={() => setSelected(isSelected ? null : person.id)}
+              onClick={() => pick(person.id)}
               aria-label={`Select ${person.name}`}
             >
               <span className="node-avatar">
@@ -257,6 +383,9 @@ export default function NetworkGraph({
             <p>Try a shorter name, or clear your search to see the whole map.</p>
             <button onClick={reset}>Clear search</button>
           </div>
+        )}
+        {!compact && (
+          <div className="graph-hint">Drag to move · pinch or Ctrl/⌘ + scroll to zoom</div>
         )}
         <div className="graph-legend">
           <span>
