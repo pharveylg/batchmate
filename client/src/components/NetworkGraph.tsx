@@ -93,10 +93,13 @@ export default function NetworkGraph({
   compact = false,
   people,
   root = "batch",
+  onOpenProfile,
 }: {
   compact?: boolean;
   people: Person[];
   root?: MapRoot;
+  /** Lets the selected person's profile be opened (and edited) from the map. */
+  onOpenProfile?: (personId: string) => void;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
@@ -700,6 +703,11 @@ export default function NetworkGraph({
                 </small>
               </div>
             </>
+          )}
+          {onOpenProfile && selected && !selectedHub && !selected.startsWith("member:") && (
+            <button className="graph-view-profile" onClick={() => onOpenProfile(selected)}>
+              View profile
+            </button>
           )}
           <button onClick={() => setSelected(null)} aria-label="Close connection summary">
             <X size={16} />

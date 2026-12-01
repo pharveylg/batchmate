@@ -177,6 +177,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     navigate(`/${target.slug}${path === "/" ? "" : path}`, { replace: true });
   }, [data.loaded, community?.slug, path, approvedCommunities.length, communities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
+  /** Opens a person's profile by id, from the maps. */
+  const openPerson = (id: string) => {
+    const p = data.people.find(x => x.id === id);
+    if (p) setProfile(p);
+  };
   const [editingProfile, setEditingProfile] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [createMineOpen, setCreateMineOpen] = useState(false);
@@ -524,7 +529,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         onAdd={() => setAddOpen(true)}
       />
     ) : routePath === "/network" ? (
-      <NetworkPage spacesData={spacesData} peopleData={mapPeople} />
+      <NetworkPage spacesData={spacesData} peopleData={mapPeople} onOpenProfile={openPerson} />
     ) : routePath === "/spaces" ? (
       <Spaces
         spacesData={spacesData}
@@ -1351,7 +1356,11 @@ function Dashboard({
             </button>
           </div>
           <div className="map-preview">
-            <NetworkGraph compact people={mapPeople} />
+            <NetworkGraph compact people={mapPeople} onOpenProfile={id => {
+                const p = peopleData.find(x => x.id === id);
+                if (p) setProfile(p);
+              }}
+            />
           </div>
         </section>
         <section className="home-panel people-panel">
@@ -1676,9 +1685,11 @@ function Directory({
 function NetworkPage({
   spacesData,
   peopleData,
+  onOpenProfile,
 }: {
   spacesData: Space[];
   peopleData: Person[];
+  onOpenProfile: (personId: string) => void;
 }) {
   const [view, setView] = useState("Members");
   return (
@@ -1721,7 +1732,7 @@ function NetworkPage({
       <section className="large-network-card">
         {view === "Members" ? (
           <>
-            <NetworkGraph people={peopleData} />
+            <NetworkGraph people={peopleData} onOpenProfile={onOpenProfile} />
             <div className="network-caption">
               <span>
                 <span className="caption-dot" /> Each line is a shared batch,
@@ -2649,6 +2660,10 @@ function BatchSpacePage({
               </div>
               <NetworkGraph
                 root="section"
+                onOpenProfile={id => {
+                  const p = peopleData.find(x => x.id === id);
+                  if (p) setProfile(p);
+                }}
                 people={buildMapPeople([space], data.spaceMembers, peopleData).filter(
                   p => p.spaceId === space.id && p.batch !== "Faculty"
                 )}
@@ -2687,6 +2702,10 @@ function BatchSpacePage({
             onToggleAutoJoin={next => data.setSpaceAutoJoin(space.id, next)}
             withProfile={new Set(peopleData.filter(p => p.claimedBy).map(p => p.claimedBy as string))}
             onSetRole={(userId, role) => data.setSpaceRole(space.id, userId, role)}
+            onOpenProfile={userId => {
+              const p = peopleData.find(x => x.claimedBy === userId);
+              if (p) setProfile(p);
+            }}
           />
           {isOrganizer && requests.length > 0 && (
             <section className="moderation-queue">

@@ -13,6 +13,7 @@ export function SpaceAdmins({
   autoJoin,
   onToggleAutoJoin,
   onSetRole,
+  onOpenProfile,
 }: {
   members: SpaceMember[];
   meId: string;
@@ -22,6 +23,8 @@ export function SpaceAdmins({
   autoJoin: boolean;
   onToggleAutoJoin: (next: boolean) => void | Promise<unknown>;
   onSetRole: (userId: string, role: "organizer" | "member") => void | Promise<unknown>;
+  /** Opens that member's profile (where it can be edited). */
+  onOpenProfile?: (userId: string) => void;
 }) {
   const [q, setQ] = useState("");
   const admins = members.filter(m => m.role === "organizer");
@@ -82,7 +85,17 @@ export function SpaceAdmins({
           {shown.map(m => (
             <li key={m.userId}>
               <span className="space-admin-name">
-                <b>{m.name}</b>
+                {onOpenProfile && withProfile.has(m.userId) ? (
+                  <button
+                    className="space-admin-link"
+                    onClick={() => onOpenProfile(m.userId)}
+                    title="View profile"
+                  >
+                    {m.name}
+                  </button>
+                ) : (
+                  <b>{m.name}</b>
+                )}
                 {m.userId === meId && <small>You</small>}
                 {!withProfile.has(m.userId) && (
                   <small className="no-profile-tag" title="Not in the directory, Yearbook or map until they create a profile">
