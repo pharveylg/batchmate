@@ -22,6 +22,9 @@ export type Person = {
   department?: string;
   spaceId?: string;
   communityId?: string;
+  messenger?: string;
+  createdBy?: string;
+  claimedBy?: string;
 };
 
 export type Space = {

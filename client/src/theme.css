@@ -589,3 +589,45 @@ button.stat-item:focus-visible .stat-arrow {
 .community-publish small {
   color: #6b7790;
 }
+
+/* ---------- Messenger link ---------- */
+.messenger-btn,
+.messenger-edit {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.messenger-btn {
+  background: #0a7cff;
+  border-color: #0a7cff;
+  color: #fff;
+}
+.messenger-btn:hover {
+  background: #0668d6;
+}
+.messenger-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.messenger-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #6b7790;
+}
+.messenger-form input {
+  font: inherit;
+  letter-spacing: 0;
+  font-weight: 400;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.messenger-form small {
+  color: #6b7790;
+}

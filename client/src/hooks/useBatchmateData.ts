@@ -42,7 +42,7 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-function toPerson(r: Row, url?: string): Person {
+function toPerson(r: Row, url?: string, messenger?: string): Person {
   const faculty = r.kind === "faculty";
   const name: string = r.full_name;
   return {
@@ -68,6 +68,9 @@ function toPerson(r: Row, url?: string): Person {
     department: r.department ?? undefined,
     spaceId: r.space_id ?? undefined,
     communityId: r.community_id ?? undefined,
+    messenger,
+    createdBy: r.created_by ?? undefined,
+    claimedBy: r.claimed_by ?? undefined,
   };
 }
 
@@ -106,7 +109,7 @@ export function useBatchmateData(userId: string) {
 
   const refresh = useCallback(async () => {
     try {
-      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ] =
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ, contactsQ] =
         await Promise.all([
           supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
           supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
@@ -117,6 +120,7 @@ export function useBatchmateData(userId: string) {
           supabase.rpc("am_i_admin"),
           supabase.from("communities").select("*").order("created_at", { ascending: true }),
           supabase.from("community_members").select("*"),
+          supabase.from("person_contacts").select("person_id, messenger_url"),
         ]);
       for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ, cmQ]) {
         if (q.error) throw q.error;
@@ -193,13 +197,16 @@ export function useBatchmateData(userId: string) {
         }));
       }
 
+      const messengerBy: Record<string, string> = Object.fromEntries(
+        ((contactsQ.data ?? []) as Row[]).filter(c => c.messenger_url).map(c => [c.person_id, c.messenger_url])
+      );
       const reunionsById: Record<string, Reunion> = {};
       (reunionsQ.data ?? []).forEach(r => (reunionsById[r.space_id] = r.data as Reunion));
 
       setData({
         loaded: true,
         isAdmin: Boolean(adminQ.data),
-        people: (peopleQ.data ?? []).map(r => toPerson(r, r.photo_path ? avatarUrls[r.photo_path] : undefined)),
+        people: (peopleQ.data ?? []).map(r => toPerson(r, r.photo_path ? avatarUrls[r.photo_path] : undefined, messengerBy[r.id])),
         communities: (communitiesQ.data ?? []).map(c => ({
           id: c.id,
           slug: c.slug,
@@ -271,7 +278,7 @@ export function useBatchmateData(userId: string) {
 
   const actions = {
     refresh,
-    addPerson: (person: Person, opts: { photo?: string; contact?: string; communityId: string }) =>
+    addPerson: (person: Person, opts: { photo?: string; contact?: string; messenger?: string; communityId: string }) =>
       run(async () => {
         const faculty = person.batch === "Faculty";
         const space = faculty
@@ -305,10 +312,10 @@ export function useBatchmateData(userId: string) {
           .select("id")
           .single();
         if (error) throw error;
-        if (opts.contact) {
+        if (opts.contact || opts.messenger) {
           const { error: ce } = await supabase
             .from("person_contacts")
-            .insert({ person_id: row.id, email_or_social: opts.contact });
+            .insert({ person_id: row.id, email_or_social: opts.contact ?? null, messenger_url: opts.messenger ?? null });
           if (ce) throw ce;
         }
       }),
@@ -340,6 +347,13 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("spaces").update({ cover_path }).eq("id", spaceId);
         if (error) throw error;
       }, "Space photo updated"),
+    setMessenger: (personId: string, url: string | null) =>
+      run(async () => {
+        const { error } = await supabase
+          .from("person_contacts")
+          .upsert({ person_id: personId, messenger_url: url }, { onConflict: "person_id" });
+        if (error) throw error;
+      }, url ? "Messenger link saved" : "Messenger link removed"),
     searchCommunities: async (q: string): Promise<PublicCommunity[]> => {
       const { data: rows, error } = await supabase.rpc("public_communities", { p_q: q });
       if (error) return [];

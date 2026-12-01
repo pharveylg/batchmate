@@ -17,6 +17,7 @@ import {
   LockKeyhole,
   Landmark,
   MapPin,
+  MessageCircle,
   Network,
   Plus,
   Search,
@@ -25,6 +26,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
+import { normalizeMessenger, MESSENGER_HELP } from "@/lib/messenger";
 import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
@@ -371,7 +373,17 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     >
       {content}
       {profile && (
-        <ProfileModal person={profile} onClose={() => setProfile(null)} />
+        <ProfileModal
+          person={data.people.find(p => p.id === profile.id) ?? profile}
+          canEdit={
+            canAdmin ||
+            (profile.claimedBy
+              ? profile.claimedBy === auth.userId
+              : profile.createdBy === auth.userId)
+          }
+          onSaveMessenger={url => data.setMessenger(profile.id, url)}
+          onClose={() => setProfile(null)}
+        />
       )}
       {createOpen && (
         <CreateSpaceModal
@@ -1631,11 +1643,17 @@ function Memorials({
 
 function ProfileModal({
   person,
+  canEdit,
+  onSaveMessenger,
   onClose,
 }: {
   person: Person;
+  canEdit: boolean;
+  onSaveMessenger: (url: string | null) => void | Promise<unknown>;
   onClose: () => void;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
   return (
     <div
       className="modal-backdrop"
@@ -1698,6 +1716,59 @@ function ProfileModal({
               </span>
             )}
           </div>
+          {person.messenger && (
+            <a
+              className="button-primary messenger-btn"
+              href={person.messenger}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={16} /> Message on Messenger
+            </a>
+          )}
+          {canEdit && !editing && (
+            <button
+              className="button-secondary messenger-edit"
+              onClick={() => {
+                setDraft(person.messenger ?? "");
+                setEditing(true);
+              }}
+            >
+              {person.messenger ? "Change Messenger link" : "Add Messenger link"}
+            </button>
+          )}
+          {canEdit && editing && (
+            <form
+              className="messenger-form"
+              onSubmit={async e => {
+                e.preventDefault();
+                const url = normalizeMessenger(draft);
+                if (url === null) {
+                  toast.error("That doesn't look like a Facebook or Messenger link.");
+                  return;
+                }
+                await onSaveMessenger(url || null);
+                setEditing(false);
+              }}
+            >
+              <label>
+                MESSENGER OR FACEBOOK LINK (OPT-IN)
+                <input
+                  value={draft}
+                  onChange={e => setDraft(e.target.value)}
+                  placeholder="facebook.com/yourname or m.me/yourname"
+                  autoFocus
+                />
+              </label>
+              <small>{MESSENGER_HELP} Leave it empty to remove it.</small>
+              <div className="planner-actions">
+                <button type="submit" className="button-primary">Save</button>
+                <button type="button" className="button-secondary" onClick={() => setEditing(false)}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
           <div className="private-contact">
             <LockKeyhole size={13} /> Contact details are only visible to
             members in this person's batch space.
@@ -2225,7 +2296,7 @@ function AddClassmateModal({
   onClose: () => void;
   onCreate: (
     person: Person,
-    opts: { photo?: string; contact?: string }
+    opts: { photo?: string; contact?: string; messenger?: string }
   ) => Promise<boolean>;
 }) {
   const [name, setName] = useState("");
@@ -2264,6 +2335,11 @@ function AddClassmateModal({
             event.preventDefault();
             if (duplicate && !allowSeparate) return;
             const form = new FormData(event.currentTarget);
+            const messenger = normalizeMessenger(String(form.get("messenger") || ""));
+            if (messenger === null) {
+              toast.error("That doesn't look like a Facebook or Messenger link.");
+              return;
+            }
             const fullName = String(form.get("fullName")).trim();
             const year = Number(form.get("batchYear"));
             const deathYear = Number(form.get("deathYear")) || undefined;
@@ -2298,6 +2374,7 @@ function AddClassmateModal({
             }, {
               photo: photo || undefined,
               contact: String(form.get("contact") || "").trim() || undefined,
+              messenger: messenger || undefined,
             });
             if (ok) onClose();
           }}
@@ -2433,6 +2510,13 @@ function AddClassmateModal({
             <input
               name="contact"
               placeholder="Optional · only for the batch space"
+            />
+          </label>
+          <label>
+            MESSENGER OR FACEBOOK LINK (OPT-IN)
+            <input
+              name="messenger"
+              placeholder="Optional · facebook.com/name or m.me/name"
             />
           </label>
           {duplicate && !allowSeparate ? (
