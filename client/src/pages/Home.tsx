@@ -154,13 +154,18 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       window.localStorage.setItem("batchmate-last-community", community.slug);
       return;
     }
+    // Brand-new users with no community yet: send them to "Find your school"
+    if (path === "/" && communities.length === 0) {
+      navigate("/communities", { replace: true });
+      return;
+    }
     const redirectable = ["/", "/directory", "/network", "/spaces", "/memorials", "/gallery", "/homecoming", "/b"];
     if (hasCommunitySegment || !redirectable.includes(firstSegment)) return;
     if (!approvedCommunities.length) return;
     const last = window.localStorage.getItem("batchmate-last-community");
     const target = approvedCommunities.find(c => c.slug === last) ?? approvedCommunities[0];
     navigate(`/${target.slug}${path === "/" ? "" : path}`, { replace: true });
-  }, [data.loaded, community?.slug, path, approvedCommunities.length]);
+  }, [data.loaded, community?.slug, path, approvedCommunities.length, communities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);

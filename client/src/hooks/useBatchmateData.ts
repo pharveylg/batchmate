@@ -324,6 +324,19 @@ export function useBatchmateData(userId: string) {
     refresh();
   }, [refresh]);
 
+  // Pick up new join requests and other changes when you come back to the tab
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = window.setInterval(onVisible, 60000);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.clearInterval(timer);
+    };
+  }, [refresh]);
+
   /** Runs a write, shows any error as a toast, then reloads. */
   const run = useCallback(
     async (fn: () => Promise<void>, success?: string) => {
