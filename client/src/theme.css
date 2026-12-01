@@ -807,3 +807,9 @@ button.stat-item:focus-visible .stat-arrow {
   border-radius: 10px;
   background: #f4f6fb;
 }
+
+.my-communities {
+  margin: 22px 0 6px;
+  display: grid;
+  gap: 8px;
+}

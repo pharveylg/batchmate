@@ -125,24 +125,6 @@ export function BatchmateShell({
         </button>
         <div className="nav-group">
           <div className="nav-heading">COMMUNITIES</div>
-          {communities.map(c => (
-            <button
-              key={c.slug}
-              className={`nav-item community-item ${c.slug === communitySlug ? "active" : ""}`}
-              onClick={() => {
-                navigate(`/${c.slug}`);
-                setOpen(false);
-              }}
-            >
-              <span className="community-dot">
-                {c.schoolName.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="community-item-name">{c.schoolName}</span>
-              {c.status === "pending" && (
-                <small className="community-pending">pending</small>
-              )}
-            </button>
-          ))}
           <button
             className={`nav-item ${path === "/communities" ? "active" : ""}`}
             onClick={() => {

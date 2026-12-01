@@ -479,10 +479,14 @@ export function useBatchmateData(userId: string) {
       }, "Profile saved"),
     sendFeedback: (kind: FeedbackItem["kind"], message: string, communityId?: string) =>
       run(async () => {
-        const { error } = await supabase
+        const { data: row, error } = await supabase
           .from("feedback")
-          .insert({ kind, message, community_id: communityId ?? null });
+          .insert({ kind, message, community_id: communityId ?? null })
+          .select("id")
+          .single();
         if (error) throw error;
+        // Email the admin. Best effort: a failure here never blocks the note.
+        void supabase.functions.invoke("batchmate-notify-feedback", { body: { id: row.id } }).catch(() => {});
       }, "Sent. Thank you!"),
     updateFeedback: (id: string, status: FeedbackItem["status"], reply: string) =>
       run(async () => {
