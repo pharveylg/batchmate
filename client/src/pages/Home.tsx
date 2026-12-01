@@ -208,6 +208,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         peopleData={peopleData}
         setProfile={setProfile}
         onAdd={() => setAddOpen(true)}
+        directoryHref={community ? `/${community.slug}/directory` : "/directory"}
       />
     ) : path === "/how-it-works" ? (
       <HowItWorks navigate={navigate} />
@@ -303,6 +304,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         data={scopedData}
         me={auth.userId}
         setProfile={setProfile}
+        spacesHref={community ? `/${community.slug}/spaces` : "/spaces"}
       />
     ) : (
       <div className="guided-page">
@@ -563,10 +565,12 @@ function ClassmateWorkflow({
   peopleData,
   setProfile,
   onAdd,
+  directoryHref,
 }: {
   peopleData: Person[];
   setProfile: (person: Person) => void;
   onAdd: () => void;
+  directoryHref: string;
 }) {
   return (
     <div className="guided-page classmate-workflow">
@@ -581,7 +585,7 @@ function ClassmateWorkflow({
         <button className="button-primary" onClick={onAdd}>
           <UsersRound size={16} /> Add a batchmate <ArrowRight size={15} />
         </button>
-        <a className="button-secondary" href="/directory">
+        <a className="button-secondary" href={directoryHref}>
           Browse the full directory <ArrowRight size={15} />
         </a>
       </div>
@@ -1711,11 +1715,13 @@ function BatchSpacePage({
   data,
   me,
   setProfile,
+  spacesHref,
 }: {
   slug: string;
   data: DataApi;
   me: string;
   setProfile: (person: Person) => void;
+  spacesHref: string;
 }) {
   const { people: peopleData, spaces: spacesData, memories } = data;
   const space = spacesData.find(item => item.slug === slug);
@@ -1740,7 +1746,7 @@ function BatchSpacePage({
         </div>
         <h3>We couldn't find that circle.</h3>
         <p>Try the spaces directory to find a batch or section.</p>
-        <a className="button-secondary" href="/spaces">
+        <a className="button-secondary" href={spacesHref}>
           Browse batch spaces
         </a>
       </div>
