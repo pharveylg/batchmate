@@ -319,6 +319,11 @@ export function useBatchmateData(userId: string) {
         if (error)
           throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
       }),
+    renameCommunity: (communityId: string, name: string) =>
+      run(async () => {
+        const { error } = await supabase.from("communities").update({ name: name.trim() }).eq("id", communityId);
+        if (error) throw error;
+      }, "Community renamed"),
     addCommunity: (name: string, slug: string) =>
       run(async () => {
         const { error } = await supabase

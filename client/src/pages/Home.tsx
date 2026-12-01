@@ -129,6 +129,20 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         ? `/${community.slug}${destination === "/" ? "" : destination}`
         : destination
     );
+  const approvedCommunities = communities.filter(c => c.status === "approved");
+  useEffect(() => {
+    if (!data.loaded) return;
+    if (community) {
+      window.localStorage.setItem("batchmate-last-community", community.slug);
+      return;
+    }
+    const redirectable = ["/", "/directory", "/network", "/spaces", "/memorials", "/gallery", "/homecoming", "/b"];
+    if (hasCommunitySegment || !redirectable.includes(firstSegment)) return;
+    if (!approvedCommunities.length) return;
+    const last = window.localStorage.getItem("batchmate-last-community");
+    const target = approvedCommunities.find(c => c.slug === last) ?? approvedCommunities[0];
+    navigate(`/${target.slug}${path === "/" ? "" : path}`, { replace: true });
+  }, [data.loaded, community?.slug, path, approvedCommunities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
@@ -307,6 +321,17 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       navigate={navigate}
       schoolName={schoolName || "Batchmate"}
       communitySlug={community?.slug}
+      schoolHint={isOwner ? "Rename community" : community ? "Your community" : undefined}
+      onSchoolClick={
+        community
+          ? () => {
+              if (!isOwner) return;
+              const next = window.prompt("Community name", community.schoolName);
+              if (next && next.trim().length >= 2 && next.trim() !== community.schoolName)
+                data.renameCommunity(community.id, next);
+            }
+          : undefined
+      }
       userName={auth.name}
       onSignOut={auth.signOut}
     >

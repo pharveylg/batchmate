@@ -51,6 +51,8 @@ export function BatchmateShell({
   navigate,
   schoolName,
   communitySlug,
+  onSchoolClick,
+  schoolHint,
   userName,
   onSignOut,
   children,
@@ -59,6 +61,8 @@ export function BatchmateShell({
   navigate: (path: string) => void;
   schoolName: string;
   communitySlug?: string;
+  onSchoolClick?: () => void;
+  schoolHint?: string;
   userName?: string;
   onSignOut?: () => void;
   children: ReactNode;
@@ -93,13 +97,16 @@ export function BatchmateShell({
           />
           <span className="brand-name"><i>my</i>BatchMate</span>
         </div>
-        <button className="school-switcher" onClick={() => navigate("/setup")}>
+        <button
+          className="school-switcher"
+          onClick={onSchoolClick ?? (() => navigate("/setup"))}
+        >
           <span className="school-seal">
             {schoolName.slice(0, 1).toUpperCase()}
           </span>
           <span>
             <b>{schoolName}</b>
-            <small>Edit community name</small>
+            <small>{schoolHint ?? "Edit community name"}</small>
           </span>
           <ChevronDown size={15} />
         </button>
