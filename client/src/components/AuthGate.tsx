@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { FieldError } from "@/components/UiStates";
 import { friendlyError } from "@/lib/errors";
+import { InstallGuide } from "@/components/InstallGuide";
 import "@/pages/reunion.css";
 
 export type AuthInfo = {
@@ -121,6 +122,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
+  const [installOpen, setInstallOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -295,6 +297,9 @@ function SignIn({ notice = "" }: { notice?: string }) {
           {busy ? "Please wait…" : mode === "up" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
         </button>
         <div className="auth-links">
+          <button type="button" onClick={() => setInstallOpen(true)}>
+            Install on your phone
+          </button>
           {mode !== "in" && (
             <button type="button" onClick={() => setMode("in")}>
               Back to sign in
@@ -312,6 +317,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
           )}
         </div>
       </form>
+      {installOpen && <InstallGuide onClose={() => setInstallOpen(false)} />}
     </div>
   );
 }

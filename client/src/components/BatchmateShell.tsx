@@ -14,9 +14,11 @@ import {
   UsersRound,
   BookOpen,
   Menu,
+  Smartphone,
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { InstallGuide } from "@/components/InstallGuide";
 import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 import type { ReactNode } from "react";
 
@@ -88,6 +90,7 @@ export function BatchmateShell({
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
+  const [installOpen, setInstallOpen] = useState(false);
   const pageTitle =
     navGroups.flatMap(group => group.links).find(link => link.path === path)
       ?.label ?? "Batchmate";
@@ -199,6 +202,9 @@ export function BatchmateShell({
             Invite a classmate <span>↗</span>
           </button>
         </div>
+        <button className="sidebar-install" onClick={() => setInstallOpen(true)}>
+          <Smartphone size={15} /> Install the app
+        </button>
         {onSignOut && (
           <button className="sidebar-signout" onClick={onSignOut}>
             <span>
@@ -213,6 +219,7 @@ export function BatchmateShell({
           </button>
         )}
       </aside>
+      {installOpen && <InstallGuide onClose={() => setInstallOpen(false)} />}
       <main className="main-column">
         <header className="topbar">
           <button

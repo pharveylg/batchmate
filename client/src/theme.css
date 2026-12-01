@@ -1517,3 +1517,17 @@ textarea[aria-invalid="true"] {
 .finance-file .skeleton, .receipt-chip .skeleton { display: block; width: 100%; height: 100%; min-height: 30px; background: #e9edf5; border-radius: 6px; }
 
 .auth-note { margin: 0; font-size: .78rem; line-height: 1.45; color: #55607a; background: #f4f6fb; border-radius: 10px; padding: .6rem .75rem; }
+
+/* Install guide */
+.install-guide { max-width: 460px; }
+.install-tabs { display: inline-flex; gap: 4px; padding: 4px; background: #eef1f8; border-radius: 12px; margin: .5rem 0 1rem; }
+.install-tabs button { border: 0; background: transparent; padding: .45rem .9rem; border-radius: 9px; font-weight: 600; cursor: pointer; }
+.install-tabs button.selected { background: #fff; box-shadow: 0 1px 3px rgba(0,23,75,.15); }
+.install-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: .75rem; }
+.install-steps li { display: flex; gap: .75rem; align-items: flex-start; }
+.install-steps li > span { flex: none; width: 26px; height: 26px; border-radius: 999px; background: #00174b; color: #ffc928; display: grid; place-items: center; font-size: .8rem; font-weight: 700; }
+.install-steps p { margin: 0; line-height: 1.45; }
+.install-glyph { display: inline; vertical-align: -3px; }
+.install-now { margin-bottom: 1rem; }
+.install-note { display: block; opacity: .7; }
+.sidebar-install { display: flex; align-items: center; gap: .5rem; width: 100%; padding: .55rem .75rem; margin-top: .5rem; border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font-size: .85rem; }
