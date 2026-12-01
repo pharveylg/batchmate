@@ -112,7 +112,12 @@ function SignIn() {
               if (error) throw error;
             }
           } catch (e: any) {
-            setError(e?.message ?? "Something went wrong");
+            const msg: string = e?.message ?? "Something went wrong";
+            setError(
+              /rate limit/i.test(msg)
+                ? "Too many confirmation emails were sent in the last hour. Please try again in a little while, or ask the admin for help."
+                : msg
+            );
           } finally {
             setBusy(false);
           }
