@@ -1443,6 +1443,10 @@ function PageHeader({
   );
 }
 
+/** "1950–2020" when the birth year is known, otherwise "Passed 2020". */
+const lifeSpan = (p: Person) =>
+  p.deathYear ? (p.birthYear ? `${p.birthYear}–${p.deathYear}` : `Passed ${p.deathYear}`) : "";
+
 function Directory({
   peopleData,
   setProfile,
@@ -1577,35 +1581,44 @@ function Directory({
         <div className="directory-grid">
           {filtered.map(person => (
             <button
-              className="directory-card"
+              className={`directory-card ${person.memorial ? "is-memorial" : ""}`}
               key={person.id}
               onClick={() => setProfile(person)}
             >
-              <div className="directory-card-top">
-                <img className="directory-avatar" src={person.image} alt="" />
-                <span className="online-dot" title="In the community" />
-              </div>
+              <img className="directory-avatar" src={person.image} alt="" />
               <div className="directory-card-main">
                 <span className="profile-batch">
                   {person.batch} <i>·</i> {person.section}
                 </span>
-                <h3>{person.name}</h3>
-                <p>{person.role}</p>
-                <span className="company-line">{person.company}</span>
-              </div>
-              <div className="directory-card-foot">
-                <span>
-                  <MapPin size={13} />
-                  {person.city.split(",")[0] || "—"}
-                </span>
-                <span className="connect-mark">
-                  <ArrowUpRight size={15} />
-                </span>
-              </div>
-              {person.mentor && (
-                <div className="mentor-badge">
-                  <span>✳</span> Mentored by {person.mentor}
+                <h3>
+                  {person.name}
+                  {person.memorial && (
+                    <span className="memorial-star" title="In memoriam" aria-label="In memoriam">
+                      ✦
+                    </span>
+                  )}
+                </h3>
+                <p>
+                  {person.role}
+                  {person.company ? <span className="company-line"> · {person.company}</span> : null}
+                </p>
+                <div className="directory-card-meta">
+                  <span>
+                    <MapPin size={11} />
+                    {person.city.split(",")[0] || "—"}
+                  </span>
+                  {person.mentor && (
+                    <span className="mentor-line">
+                      <b>✳</b> Mentored by {person.mentor}
+                    </span>
+                  )}
                 </div>
+              </div>
+              <ArrowUpRight className="directory-arrow" size={15} />
+              {person.memorial && (
+                <span className="directory-memorial-ribbon">
+                  ✦ In memoriam{lifeSpan(person) ? ` · ${lifeSpan(person)}` : ""}
+                </span>
               )}
             </button>
           ))}
@@ -2098,16 +2111,18 @@ function Memorials({
             >
               <img src={person.image} alt={person.name} />
               <span className="memorial-badge">
-                <Heart size={12} /> IN MEMORIAM
+                <Heart size={13} /> IN MEMORIAM
               </span>
             </button>
             <div className="memorial-card-text">
               <span className="eyebrow">
                 {person.batch} <i>·</i> {person.section}
               </span>
-              <h3>{person.name}</h3>
+              <h3>
+                <span className="memorial-star" aria-hidden="true">✦</span> {person.name}
+              </h3>
               <span className="memorial-years">
-                {person.year}–{person.deathYear} <i>·</i> {person.role}
+                {lifeSpan(person)} <i>·</i> Batch {person.year} <i>·</i> {person.role}
               </span>
               <p>“{person.bio}”</p>
               <div className="memorial-actions">
