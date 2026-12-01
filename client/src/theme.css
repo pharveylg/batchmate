@@ -1588,3 +1588,60 @@ textarea[aria-invalid="true"] {
 .button-danger { display: inline-flex; align-items: center; gap: 6px; flex: none; padding: 8px 14px; border: 1px solid #c25b5b; border-radius: 10px; background: #fff; color: #b03d3d; font-weight: 600; cursor: pointer; }
 .button-danger:hover:not(:disabled) { background: #b03d3d; color: #fff; }
 .button-danger:disabled { opacity: 0.6; cursor: default; }
+
+/* Dark, constellation-style maps with hairline links */
+.network-canvas,
+.network-compact .network-canvas {
+  background-color: #070d1c;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, #12204a 0%, rgba(18, 32, 74, 0) 70%),
+    radial-gradient(rgba(150, 175, 230, 0.16) 0.8px, transparent 0.8px);
+  background-size: 100% 100%, 22px 22px;
+}
+.graph-lines line,
+.graph-lines path {
+  vector-effect: non-scaling-stroke;
+}
+.graph-lines line {
+  stroke: #8da4d6;
+  stroke-opacity: 0.42;
+  stroke-width: 1px;
+  stroke-dasharray: none;
+}
+.graph-lines line.line-highlight {
+  stroke: #cfe0ff;
+  stroke-opacity: 0.95;
+  stroke-width: 1px;
+}
+.graph-lines path.line-bridge {
+  stroke: #e0b94f;
+  stroke-opacity: 0.4;
+  stroke-width: 1px;
+  stroke-dasharray: 5 4;
+}
+.graph-lines path.line-bridge.line-highlight {
+  stroke-opacity: 0.95;
+  stroke-width: 1px;
+}
+.node-avatar {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 14px rgba(120, 160, 255, 0.28);
+}
+.node-selected .node-avatar {
+  box-shadow: 0 0 0 2px #ffc928, 0 0 18px rgba(255, 201, 40, 0.55);
+}
+.node-label {
+  background: rgba(7, 13, 28, 0.62);
+  color: #dfe8fb;
+  box-shadow: none;
+}
+.node-label small { color: #e0b94f; }
+.node-bridge {
+  background: rgba(224, 185, 79, 0.16);
+  color: #e8cf8a;
+}
+.graph-hub {
+  box-shadow: 0 0 22px rgba(255, 201, 40, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.graph-hub.hub-selected {
+  box-shadow: 0 0 0 3px rgba(255, 201, 40, 0.5), 0 0 26px rgba(255, 201, 40, 0.5);
+}
