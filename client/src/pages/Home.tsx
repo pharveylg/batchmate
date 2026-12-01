@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import {
@@ -168,6 +168,17 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   }, [data.loaded, community?.slug, path, approvedCommunities.length, communities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
+  const autoTried = useRef(new Set<string>());
+  const [missingSlug, setMissingSlug] = useState("");
+  // Opening a school link while signed in sends the join request automatically
+  useEffect(() => {
+    if (!data.loaded || !hasCommunitySegment || !activeSlug || foundCommunity) return;
+    if (autoTried.current.has(activeSlug)) return;
+    autoTried.current.add(activeSlug);
+    data.autoRequestCommunityAccess(activeSlug).then(result => {
+      if (result === "missing") setMissingSlug(activeSlug);
+    });
+  }, [data.loaded, hasCommunitySegment, activeSlug, foundCommunity?.id]);
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [facultyOpen, setFacultyOpen] = useState(false);
@@ -267,19 +278,22 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         </div>
       ) : (
         <div className="guided-page">
-          <span className="eyebrow">PRIVATE COMMUNITY</span>
-          <h1>Ask to join this school community.</h1>
+          <span className="eyebrow">
+            {missingSlug === activeSlug ? "COMMUNITY NOT FOUND" : "SENDING YOUR REQUEST"}
+          </span>
+          <h1>
+            {missingSlug === activeSlug
+              ? "We couldn’t find that school community."
+              : "Asking to join this school community…"}
+          </h1>
           <p>
-            Each school community is private. If this link was shared with you,
-            send a request and the owner will approve you. If you are starting a
-            new school instead, set one up.
+            {missingSlug === activeSlug
+              ? "Check the link, or search the directory for your school. You can also set up a new community."
+              : "One moment. The owner will review your request."}
           </p>
           <div className="dash-hero-actions">
-            <button
-              className="button-primary"
-              onClick={() => data.requestCommunityAccess(activeSlug)}
-            >
-              Request to join <ArrowRight size={15} />
+            <button className="button-primary" onClick={() => navigate("/communities")}>
+              Find your school <ArrowRight size={15} />
             </button>
             <button className="button-secondary" onClick={() => navigate("/setup")}>
               Set up an alumni community

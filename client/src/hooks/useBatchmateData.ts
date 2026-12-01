@@ -537,6 +537,14 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.rpc("request_community_access", { p_slug: slug });
         if (error) throw error;
       }, "Request sent. The community owner will review it."),
+    /** Opening a community link asks to join automatically. Quiet on failure. */
+    autoRequestCommunityAccess: async (slug: string): Promise<"sent" | "missing" | "error"> => {
+      const { data: name, error } = await supabase.rpc("request_community_access", { p_slug: slug });
+      if (error) return /not found/i.test(error.message) ? "missing" : "error";
+      toast.success(`Request sent to join ${name}. The owner will review it.`);
+      await refresh();
+      return "sent";
+    },
     reviewCommunityRequest: (req: CommunityRequest, approve: boolean) =>
       run(async () => {
         const q = approve
