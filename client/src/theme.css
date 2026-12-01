@@ -1531,3 +1531,7 @@ textarea[aria-invalid="true"] {
 .install-now { margin-bottom: 1rem; }
 .install-note { display: block; opacity: .7; }
 .sidebar-install { display: flex; align-items: center; gap: .5rem; width: 100%; padding: .55rem .75rem; margin-top: .5rem; border: 1px dashed rgba(255,255,255,.35); border-radius: 10px; background: transparent; color: inherit; cursor: pointer; font-size: .85rem; }
+
+.pending-batch { margin-top: 1.5rem; max-width: 520px; display: grid; gap: .75rem; text-align: left; background: #fff; border: 1px solid #e3e6ee; border-radius: 16px; padding: 1.1rem 1.25rem; }
+.pending-batch h3, .pending-batch p { margin: 0; }
+.space-offer-pending { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; }

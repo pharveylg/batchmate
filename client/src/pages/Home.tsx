@@ -37,6 +37,7 @@ import { buildMapPeople } from "@/lib/mapPeople";
 import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { sameName as isSameName } from "@/lib/names";
+import { PendingBatchPrompt } from "@/components/PendingBatchPrompt";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -452,6 +453,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             you’ll be asked to create your profile and pick your batch, so you
             land in your batch space and not just the community.
           </p>
+          <PendingBatchPrompt
+            slug={foundCommunity.slug}
+            year={auth.signup?.year}
+            section={auth.signup?.section}
+          />
         </div>
       ) : (
         <div className="guided-page">
