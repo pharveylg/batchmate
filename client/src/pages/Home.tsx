@@ -555,6 +555,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     ) : routePath === "/homecoming" ? (
       <HomecomingPage
         header={<PageHeader path="/homecoming" />}
+        communityId={community?.id}
+        canEdit={canAdmin}
         homecoming={community ? data.homecomingBy[community.id] ?? null : null}
         setHomecoming={next => (community ? data.saveHomecoming(community.id, next) : needCommunity())}
       />

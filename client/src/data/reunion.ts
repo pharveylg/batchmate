@@ -63,6 +63,8 @@ export type Post = {
 export type Reunion = {
   /** Public posts (school homecoming only). */
   posts?: Post[];
+  /** Event poster, a path in the private batchmate-posters bucket (school homecoming only). */
+  poster?: string;
   title: string;
   date: string; // yyyy-mm-dd
   time: string; // hh:mm

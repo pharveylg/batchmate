@@ -1,7 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import {
   CalendarDays,
   Check,
+  ImagePlus,
   MapPin,
   Megaphone,
   Pin,
@@ -11,6 +13,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { ReunionForm } from "@/components/ReunionForm";
+import { resizeImage } from "@/lib/image";
+import { removePoster, uploadPoster, useSignedUrls } from "@/lib/receipts";
 import {
   POST_KINDS,
   type Post,
@@ -29,12 +33,44 @@ export default function Homecoming({
   header,
   homecoming,
   setHomecoming,
+  communityId,
+  canEdit = false,
 }: {
   header: ReactNode;
   homecoming: Reunion | null;
   setHomecoming: (next: Reunion | null) => void | Promise<unknown>;
+  communityId?: string;
+  /** Owners and admins can upload or replace the poster. */
+  canEdit?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const [posterBusy, setPosterBusy] = useState(false);
+  const [posterOpen, setPosterOpen] = useState(false);
+  const posterInput = useRef<HTMLInputElement>(null);
+  const posterUrls = useSignedUrls(homecoming?.poster ? [homecoming.poster] : [], "batchmate-posters");
+  const posterUrl = homecoming?.poster ? posterUrls[homecoming.poster] : undefined;
+
+  const uploadPosterFile = async (list: FileList | null) => {
+    const file = list?.[0];
+    if (posterInput.current) posterInput.current.value = "";
+    if (!file || !homecoming || !communityId) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image (JPG, PNG or a screenshot).");
+      return;
+    }
+    setPosterBusy(true);
+    try {
+      const path = await uploadPoster(communityId, await resizeImage(file, 1800, 0.9));
+      const old = homecoming.poster;
+      await setHomecoming({ ...homecoming, poster: path });
+      if (old) void removePoster(old);
+      toast.success("Poster uploaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed. Please try again.");
+    } finally {
+      setPosterBusy(false);
+    }
+  };
 
   if (!homecoming || editing) {
     return (
@@ -91,6 +127,54 @@ export default function Homecoming({
           <b>{days !== null && days > 0 ? days : days === 0 ? "🎉" : "—"}</b>
         </div>
       </section>
+
+      {(homecoming.poster || canEdit) && (
+        <section className="home-panel homecoming-poster">
+          <span className="eyebrow">EVENT POSTER</span>
+          {homecoming.poster ? (
+            <button className="poster-frame" onClick={() => setPosterOpen(true)} aria-label="View the poster full size">
+              {posterUrl ? <img src={posterUrl} alt={`Poster for ${homecoming.title}`} /> : <span className="skeleton" />}
+            </button>
+          ) : (
+            <p className="planner-empty">
+              No poster yet. Upload the flyer so everyone can see it here.
+            </p>
+          )}
+          {canEdit && (
+            <div className="planner-actions">
+              <input
+                ref={posterInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={e => void uploadPosterFile(e.target.files)}
+              />
+              <button className="button-secondary" disabled={posterBusy} onClick={() => posterInput.current?.click()}>
+                <ImagePlus size={15} /> {posterBusy ? "Uploading…" : homecoming.poster ? "Replace poster" : "Upload poster"}
+              </button>
+              {homecoming.poster && (
+                <button
+                  className="planner-danger"
+                  disabled={posterBusy}
+                  onClick={async () => {
+                    if (!window.confirm("Remove the poster?")) return;
+                    const old = homecoming.poster!;
+                    await setHomecoming({ ...homecoming, poster: undefined });
+                    void removePoster(old);
+                  }}
+                >
+                  Remove poster
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {posterOpen && posterUrl && (
+        <div className="finance-lightbox" role="dialog" aria-label="Poster" onClick={() => setPosterOpen(false)}>
+          <img src={posterUrl} alt={`Poster for ${homecoming.title}`} onClick={e => e.stopPropagation()} />
+        </div>
+      )}
 
       <section className="home-panel event-info homecoming-facts">
         <span className="eyebrow">THE EVENT, AT A GLANCE</span>
