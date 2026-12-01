@@ -7,8 +7,8 @@ import { supabase } from "@/lib/supabase";
 
 export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
 export type JoinRequest = { spaceId: string; userId: string; name: string };
-export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean };
-export type PublicCommunity = { id: string; name: string; slug: string; members: number };
+export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean; category: string };
+export type PublicCommunity = { id: string; name: string; slug: string; members: number; category: string };
 export type ClaimRequest = { id: string; personId: string; userId: string; name: string };
 export type RenameRequest = { id: string; communityId: string; currentName: string; newName: string };
 export type FeedbackItem = {
@@ -277,6 +277,7 @@ export function useBatchmateData(userId: string) {
           status: (adminQ.data || myRows[c.id]?.status === "approved") ? "approved" : "pending",
           role: (adminQ.data || myRows[c.id]?.role === "owner") ? "owner" : "member",
           published: Boolean(c.published),
+          category: c.category ?? "other",
         } as CommunityInfo)),
         communityRequests,
         myClaims,
@@ -415,11 +416,11 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.rpc("review_community_rename", { p_request: requestId, p_approve: approve });
         if (error) throw error;
       }, approve ? "Rename approved" : "Rename declined"),
-    addCommunity: (name: string, slug: string) =>
+    addCommunity: (name: string, slug: string, category: string) =>
       run(async () => {
         const { error } = await supabase
           .from("communities")
-          .insert({ name: name.trim(), slug, created_by: userId });
+          .insert({ name: name.trim(), slug, category, created_by: userId });
         if (error)
           throw error.code === "23505" ? new Error("That community link is already in use.") : error;
       }),
@@ -503,11 +504,16 @@ export function useBatchmateData(userId: string) {
           .upsert({ person_id: personId, messenger_url: url }, { onConflict: "person_id" });
         if (error) throw error;
       }, url ? "Messenger link saved" : "Messenger link removed"),
-    searchCommunities: async (q: string): Promise<PublicCommunity[]> => {
-      const { data: rows, error } = await supabase.rpc("public_communities", { p_q: q });
+    searchCommunities: async (q: string, category?: string): Promise<PublicCommunity[]> => {
+      const { data: rows, error } = await supabase.rpc("public_communities", { p_q: q, p_category: category || null });
       if (error) return [];
-      return (rows ?? []).map((r: Row) => ({ id: r.id, name: r.name, slug: r.slug, members: Number(r.members) }));
+      return (rows ?? []).map((r: Row) => ({ id: r.id, name: r.name, slug: r.slug, members: Number(r.members), category: r.category }));
     },
+    setCommunityCategory: (communityId: string, category: string) =>
+      run(async () => {
+        const { error } = await supabase.from("communities").update({ category }).eq("id", communityId);
+        if (error) throw error;
+      }, "Category updated"),
     setCommunityPublished: (communityId: string, published: boolean) =>
       run(async () => {
         const { error } = await supabase.from("communities").update({ published }).eq("id", communityId);

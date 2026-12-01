@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Search, UsersRound } from "lucide-react";
 import type { CommunityInfo, PublicCommunity } from "@/hooks/useBatchmateData";
+import { CATEGORIES, categoryLabel } from "@/data/communities";
 
 /** Debounced search over published communities. */
 export function useCommunitySearch(
   query: string,
-  search: (q: string) => Promise<PublicCommunity[]>,
-  minLength = 0
+  search: (q: string, category?: string) => Promise<PublicCommunity[]>,
+  minLength = 0,
+  category = ""
 ) {
   const [results, setResults] = useState<PublicCommunity[]>([]);
   const [loading, setLoading] = useState(false);
@@ -18,7 +20,7 @@ export function useCommunitySearch(
     let live = true;
     setLoading(true);
     const t = setTimeout(async () => {
-      const rows = await search(query.trim());
+      const rows = await search(query.trim(), category || undefined);
       if (live) {
         setResults(rows);
         setLoading(false);
@@ -28,7 +30,7 @@ export function useCommunitySearch(
       live = false;
       clearTimeout(t);
     };
-  }, [query]);
+  }, [query, category]);
   return { results, loading };
 }
 
@@ -71,13 +73,14 @@ export function CommunityDirectory({
   onSetup,
 }: {
   mine: CommunityInfo[];
-  search: (q: string) => Promise<PublicCommunity[]>;
+  search: (q: string, category?: string) => Promise<PublicCommunity[]>;
   onOpen: (slug: string) => void;
   onRequest: (slug: string) => void | Promise<unknown>;
   onSetup: () => void;
 }) {
   const [q, setQ] = useState("");
-  const { results, loading } = useCommunitySearch(q, search);
+  const [category, setCategory] = useState("");
+  const { results, loading } = useCommunitySearch(q, search, 0, category);
   return (
     <div className="guided-page community-directory">
       <span className="eyebrow">COMMUNITY DIRECTORY</span>
@@ -95,7 +98,10 @@ export function CommunityDirectory({
                 <span className="community-seal">{c.schoolName.slice(0, 1).toUpperCase()}</span>
                 <div>
                   <b>{c.schoolName}</b>
-                  <small>{c.status === "pending" ? "Waiting for approval" : c.role === "owner" ? "You are the owner" : "Member"}</small>
+                  <small>
+                    {categoryLabel(c.category)} ·{" "}
+                    {c.status === "pending" ? "Waiting for approval" : c.role === "owner" ? "You are the owner" : "Member"}
+                  </small>
                 </div>
                 <button
                   className={c.status === "approved" ? "button-primary" : "button-secondary"}
@@ -117,6 +123,19 @@ export function CommunityDirectory({
           autoFocus
         />
       </label>
+      <div className="category-chips" role="radiogroup" aria-label="Category">
+        {[{ id: "", label: "All" }, ...CATEGORIES].map(c => (
+          <button
+            key={c.id || "all"}
+            role="radio"
+            aria-checked={category === c.id}
+            className={category === c.id ? "selected" : ""}
+            onClick={() => setCategory(c.id)}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
       {loading && !results.length && <p className="planner-empty">Searching…</p>}
       {!loading && !results.length && (
         <div className="empty-state">
@@ -134,7 +153,7 @@ export function CommunityDirectory({
             <div>
               <b>{c.name}</b>
               <small>
-                <UsersRound size={12} /> {c.members} {c.members === 1 ? "member" : "members"}
+                {categoryLabel(c.category)} · <UsersRound size={12} /> {c.members} {c.members === 1 ? "member" : "members"}
               </small>
             </div>
             <CommunityAction

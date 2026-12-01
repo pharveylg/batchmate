@@ -813,3 +813,38 @@ button.stat-item:focus-visible .stat-arrow {
   display: grid;
   gap: 8px;
 }
+
+/* ---------- Community category ---------- */
+.category-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.category-chips button {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5873;
+  cursor: pointer;
+}
+.category-chips button.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.community-category-select,
+.guided-form select {
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+}
+.community-publish {
+  flex-wrap: wrap;
+}

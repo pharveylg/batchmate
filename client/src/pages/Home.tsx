@@ -31,6 +31,7 @@ import { normalizeMessenger, MESSENGER_HELP } from "@/lib/messenger";
 import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
+import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { FeedbackPage } from "@/components/FeedbackPage";
 import { EditProfileModal } from "@/components/EditProfileModal";
 import { CoverChange, CoverField } from "@/components/CoverField";
@@ -212,12 +213,12 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         search={data.searchCommunities}
         onOpen={slug => navigate(`/${slug}`)}
         onRequest={data.requestCommunityAccess}
-        onSave={async (name, slug) => {
+        onSave={async (name, slug, category) => {
           if (communities.some(item => item.slug === slug)) {
             toast.error("That community link is already in use.");
             return;
           }
-          const ok = await data.addCommunity(name, slug);
+          const ok = await data.addCommunity(name, slug, category);
           if (!ok) return;
           toast.success("Alumni community created", {
             description: `Your community is at /${slug}.`,
@@ -311,6 +312,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           isOwner && community
             ? {
                 published: community.published,
+                category: community.category,
+                setCategory: (c: string) => data.setCommunityCategory(community.id, c),
                 toggle: () =>
                   data.setCommunityPublished(community.id, !community.published),
               }
@@ -587,14 +590,15 @@ function SetupCommunity({
   onOpen,
   onRequest,
 }: {
-  onSave: (name: string, slug: string) => void;
+  onSave: (name: string, slug: string, category: string) => void;
   mine: CommunityInfo[];
-  search: (q: string) => Promise<PublicCommunity[]>;
+  search: (q: string, category?: string) => Promise<PublicCommunity[]>;
   onOpen: (slug: string) => void;
   onRequest: (slug: string) => void | Promise<unknown>;
 }) {
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
+  const [category, setCategory] = useState("");
   const { results } = useCommunitySearch(name, search, 2);
   const exact = results.find(
     c => c.name.trim().toLowerCase() === name.trim().toLowerCase()
@@ -624,7 +628,7 @@ function SetupCommunity({
             .toLowerCase();
           if (exact) return;
           if (submittedName && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(submittedSlug))
-            onSave(submittedName, submittedSlug);
+            onSave(submittedName, submittedSlug, category);
         }}
       >
         <label htmlFor="community-school-name">
@@ -662,7 +666,7 @@ function SetupCommunity({
               {results.slice(0, 5).map(c => (
                 <li key={c.id}>
                   <span>
-                    <b>{c.name}</b> · {c.members} {c.members === 1 ? "member" : "members"}
+                    <b>{c.name}</b> · {categoryLabel(c.category)} · {c.members} {c.members === 1 ? "member" : "members"}
                   </span>
                   <CommunityAction
                     community={c}
@@ -675,6 +679,23 @@ function SetupCommunity({
             </ul>
           </div>
         )}
+        <label htmlFor="community-category">CATEGORY</label>
+        <select
+          id="community-category"
+          name="category"
+          required
+          value={category}
+          onChange={e => setCategory(e.target.value)}
+        >
+          <option value="" disabled>
+            Choose a level…
+          </option>
+          {CATEGORIES.map(c => (
+            <option key={c.id} value={c.id}>
+              {c.label}
+            </option>
+          ))}
+        </select>
         <label htmlFor="community-slug">YOUR COMMUNITY URL SLUG</label>
         <div className="slug-input-wrap">
           <span>/</span>
@@ -822,7 +843,12 @@ function Dashboard({
   spacesData: Space[];
   requests: CommunityRequest[];
   onReview: (r: CommunityRequest, approve: boolean) => void | Promise<unknown>;
-  ownerTools?: { published: boolean; toggle: () => void | Promise<unknown> };
+  ownerTools?: {
+    published: boolean;
+    category: string;
+    setCategory: (c: string) => void | Promise<unknown>;
+    toggle: () => void | Promise<unknown>;
+  };
   needsClaim: boolean;
   claims: Array<{ id: string; name: string; personName: string }>;
   onReviewClaim: (id: string, approve: boolean) => void | Promise<unknown>;
@@ -947,6 +973,18 @@ function Dashboard({
                 : "Only people with your link can ask to join. List it so batchmates can find it by searching."}
             </small>
           </div>
+          <select
+            className="community-category-select"
+            aria-label="Community category"
+            value={ownerTools.category}
+            onChange={e => ownerTools.setCategory(e.target.value)}
+          >
+            {CATEGORIES.map(c => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
           <button
             className={ownerTools.published ? "button-secondary" : "button-primary"}
             onClick={ownerTools.toggle}
