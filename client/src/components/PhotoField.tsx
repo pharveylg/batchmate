@@ -70,7 +70,7 @@ export function PhotoField({
             </button>
           )}
         </div>
-        <small>Optional · JPG or PNG. Saved in this browser only.</small>
+        <small>Optional · JPG or PNG.</small>
       </div>
       <input
         ref={input}

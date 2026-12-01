@@ -71,6 +71,7 @@ type Data = {
   loaded: boolean;
   isAdmin: boolean;
   people: Person[];
+  communities: Array<{ id: string; slug: string; schoolName: string }>;
   spaces: Space[];
   memories: Memory[];
   reunionsById: Record<string, Reunion>;
@@ -83,6 +84,7 @@ const EMPTY: Data = {
   loaded: false,
   isAdmin: false,
   people: [],
+  communities: [],
   spaces: [],
   memories: [],
   reunionsById: {},
@@ -98,7 +100,7 @@ export function useBatchmateData(userId: string) {
 
   const refresh = useCallback(async () => {
     try {
-      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ] =
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ] =
         await Promise.all([
           supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
           supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
@@ -107,8 +109,9 @@ export function useBatchmateData(userId: string) {
           supabase.from("reunions").select("*"),
           supabase.from("homecoming").select("*").eq("id", 1).maybeSingle(),
           supabase.rpc("am_i_admin"),
+          supabase.from("communities").select("*").order("created_at", { ascending: true }),
         ]);
-      for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ]) {
+      for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ]) {
         if (q.error) throw q.error;
       }
 
@@ -137,6 +140,7 @@ export function useBatchmateData(userId: string) {
         members: counts[s.id] ?? 0,
         year: s.grad_year ? String(s.grad_year) : "All years",
         published: s.published,
+        communityId: s.community_id,
         tint: "blue",
         image: "",
         tag: "",
@@ -168,6 +172,7 @@ export function useBatchmateData(userId: string) {
         loaded: true,
         isAdmin: Boolean(adminQ.data),
         people: (peopleQ.data ?? []).map(r => toPerson(r, r.photo_path ? avatarUrls[r.photo_path] : undefined)),
+        communities: (communitiesQ.data ?? []).map(c => ({ id: c.id, slug: c.slug, schoolName: c.name })),
         spaces,
         memories: (memoriesQ.data ?? []).map(m => ({
           id: m.id,
@@ -261,13 +266,21 @@ export function useBatchmateData(userId: string) {
           if (ce) throw ce;
         }
       }),
-    addSpace: (name: string, year: number) =>
+    addSpace: (name: string, year: number, communityId: string) =>
       run(async () => {
         const { error } = await supabase
           .from("spaces")
-          .insert({ name: name.trim(), slug: slugify(name), grad_year: year });
+          .insert({ name: name.trim(), slug: slugify(name), grad_year: year, community_id: communityId });
         if (error)
           throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
+      }),
+    addCommunity: (name: string, slug: string) =>
+      run(async () => {
+        const { error } = await supabase
+          .from("communities")
+          .insert({ name: name.trim(), slug, created_by: userId });
+        if (error)
+          throw error.code === "23505" ? new Error("That community link is already in use.") : error;
       }),
     setPublished: (spaceId: string, published: boolean) =>
       run(async () => {

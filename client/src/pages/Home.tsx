@@ -92,18 +92,8 @@ type DataApi = ReturnType<typeof useBatchmateData>;
 
 export default function Home({ auth }: { auth: AuthInfo }) {
   const [path, navigate] = useLocation();
-  const [communities, setCommunities] = useState<
-    Array<{ slug: string; schoolName: string }>
-  >(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      return JSON.parse(
-        window.localStorage.getItem("batchmate-communities") || "[]"
-      );
-    } catch {
-      return [];
-    }
-  });
+  const data = useBatchmateData(auth.userId);
+  const communities = data.communities;
   const globalPaths = [
     "/",
     "/setup",
@@ -138,13 +128,22 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [facultyOpen, setFacultyOpen] = useState(false);
-  const data = useBatchmateData(auth.userId);
   const peopleData = data.people;
   const facultyData = useMemo(
     () => peopleData.filter(person => person.batch === "Faculty"),
     [peopleData]
   );
-  const spacesData = data.spaces;
+  const spacesData = useMemo(
+    () =>
+      community
+        ? data.spaces.filter(s => s.communityId === community.id)
+        : data.spaces,
+    [data.spaces, community]
+  );
+  const scopedData = useMemo(
+    () => ({ ...data, spaces: spacesData }),
+    [data, spacesData]
+  );
   useEffect(() => {
     const copied = () =>
       toast.success("Community link copied", {
@@ -159,21 +158,15 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       <WorkflowHome navigate={navigate} />
     ) : path === "/setup" ? (
       <SetupCommunity
-        onSave={(name, slug) => {
+        onSave={async (name, slug) => {
           if (communities.some(item => item.slug === slug)) {
-            toast.error(
-              "That community slug is already in use in this browser."
-            );
+            toast.error("That community link is already in use.");
             return;
           }
-          const next = [...communities, { slug, schoolName: name }];
-          setCommunities(next);
-          window.localStorage.setItem(
-            "batchmate-communities",
-            JSON.stringify(next)
-          );
+          const ok = await data.addCommunity(name, slug);
+          if (!ok) return;
           toast.success("Alumni community created", {
-            description: `Your community is at /${slug}. Communities are saved in this browser only.`,
+            description: `Your community is at /${slug}.`,
           });
           navigate(`/${slug}`);
         }}
@@ -191,8 +184,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         <span className="eyebrow">COMMUNITY NOT FOUND</span>
         <h1>That school link isn’t registered here.</h1>
         <p>
-          Set up a new community or check the slug in the link. Communities are
-          saved in the current browser only.
+          Set up a new community or check the slug in the link.
         </p>
         <button className="button-primary" onClick={() => navigate("/setup")}>
           Set up an alumni community <ArrowRight size={15} />
@@ -249,7 +241,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
         slug={routePath.slice(3)}
-        data={data}
+        data={scopedData}
         me={auth.userId}
         setProfile={setProfile}
       />
@@ -281,7 +273,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         <CreateSpaceModal
           onClose={() => setCreateOpen(false)}
           onCreate={async (name, year) => {
-            const ok = await data.addSpace(name, year);
+            if (!community) {
+              toast.error("Open your school community first, then create the space there.");
+              return false;
+            }
+            const ok = await data.addSpace(name, year, community?.id ?? "");
             if (ok) toast.success("Space created. You are its organizer.");
             return ok;
           }}
@@ -481,9 +477,7 @@ function SetupCommunity({
           {slug || "your-school-name"}
         </small>
         <small>
-          Slugs are unique among communities registered in this browser. A
-          production service would check uniqueness for all users and publish a
-          shared permanent link.
+          The link must be unique. Anyone who signs in can open it.
         </small>
         <button className="button-primary" type="submit">
           Create community <ArrowRight size={15} />
@@ -1242,9 +1236,7 @@ function Faculty({
             <button
               className="button-secondary"
               onClick={() =>
-                toast(
-                  "Faculty entries are saved in this browser only."
-                )
+                toast("Faculty entries are shared with your community.")
               }
             >
               About this space <CircleHelp size={15} />
@@ -1983,8 +1975,8 @@ function AddFacultyModal({
           <div className="modal-privacy">
             <ShieldCheck size={14} />
             <span>
-              Self-serve entry. It is visible in this browser only and is
-              not submitted for verification.
+              Self-serve entry. It is shared with your community and is not
+              verified.
             </span>
           </div>
           <button type="submit" className="button-primary create-submit">
@@ -2233,8 +2225,7 @@ function AddClassmateModal({
           <div className="modal-privacy">
             <LockKeyhole size={14} />
             <span>
-              Contact details stay private to the batch space. New entries are
-              saved in this browser only.
+              Contact details stay private to the batch space.
             </span>
           </div>
         </form>

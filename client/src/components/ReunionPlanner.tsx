@@ -541,7 +541,7 @@ function Financials({
         </div>
       )}
       <p className="planner-note">
-        Figures are records you enter here, saved in this browser only. This is
+        Figures are records you enter here, saved with your reunion plan. This is
         not a payment system.
       </p>
     </div>
