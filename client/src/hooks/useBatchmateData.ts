@@ -414,6 +414,34 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.rpc("release_claim", { p_person: personId });
         if (error) throw error;
       }, "Profile released"),
+    updatePerson: (
+      personId: string,
+      e: {
+        name: string; nickname: string; section: string; city: string; industry: string;
+        role: string; company: string; bio: string; mentor: string; department: string;
+        service: string; photo?: string;
+      }
+    ) =>
+      run(async () => {
+        const patch: Record<string, unknown> = {
+          full_name: e.name,
+          nickname: e.nickname || null,
+          section: e.section || null,
+          city: e.city || null,
+          industry: e.industry || null,
+          role_title: e.role || null,
+          company: e.company || null,
+          bio: e.bio || null,
+          adviser: e.mentor || null,
+          department: e.department || null,
+          service: e.service || null,
+        };
+        if (e.photo !== undefined) {
+          patch.photo_path = e.photo ? await uploadDataUrl("batchmate-avatars", userId, e.photo) : null;
+        }
+        const { error } = await supabase.from("people").update(patch).eq("id", personId);
+        if (error) throw error;
+      }, "Profile saved"),
     setMessenger: (personId: string, url: string | null) =>
       run(async () => {
         const { error } = await supabase

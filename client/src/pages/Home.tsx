@@ -31,6 +31,7 @@ import { normalizeMessenger, MESSENGER_HELP } from "@/lib/messenger";
 import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
+import { EditProfileModal } from "@/components/EditProfileModal";
 import { CoverChange, CoverField } from "@/components/CoverField";
 import {
   CommunityAction,
@@ -158,6 +159,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     navigate(`/${target.slug}${path === "/" ? "" : path}`, { replace: true });
   }, [data.loaded, community?.slug, path, approvedCommunities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
+  const [editingProfile, setEditingProfile] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [facultyOpen, setFacultyOpen] = useState(false);
@@ -423,8 +425,16 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             onClaim: () => data.claimPerson(profile.id),
             onRelease: () => data.releaseClaim(profile.id),
           }}
+          onEdit={() => setEditingProfile(true)}
           onSaveMessenger={url => data.setMessenger(profile.id, url)}
           onClose={() => setProfile(null)}
+        />
+      )}
+      {profile && editingProfile && (
+        <EditProfileModal
+          person={data.people.find(p => p.id === profile.id) ?? profile}
+          onSave={edits => data.updatePerson(profile.id, edits)}
+          onClose={() => setEditingProfile(false)}
         />
       )}
       {createOpen && (
@@ -1754,6 +1764,7 @@ function ProfileModal({
   person,
   canEdit,
   claim,
+  onEdit,
   onSaveMessenger,
   onClose,
 }: {
@@ -1764,6 +1775,7 @@ function ProfileModal({
     onClaim: () => void | Promise<unknown>;
     onRelease: () => void | Promise<unknown>;
   };
+  onEdit: () => void;
   onSaveMessenger: (url: string | null) => void | Promise<unknown>;
   onClose: () => void;
 }) {
@@ -1831,6 +1843,11 @@ function ProfileModal({
               </span>
             )}
           </div>
+          {canEdit && (
+            <button className="button-secondary messenger-edit" onClick={onEdit}>
+              Edit profile
+            </button>
+          )}
           {!person.memorial && claim.state === "none" && (
             <button className="button-light claim-btn" onClick={claim.onClaim}>
               <BadgeCheck size={16} /> This is me — claim profile

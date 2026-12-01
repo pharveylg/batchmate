@@ -1,0 +1,166 @@
+import { useState } from "react";
+import { ArrowRight, X } from "lucide-react";
+import { PhotoField } from "@/components/PhotoField";
+import { avatarFor, type Person } from "@/data/types";
+
+export type ProfileEdits = {
+  name: string;
+  nickname: string;
+  section: string;
+  city: string;
+  industry: string;
+  role: string;
+  company: string;
+  bio: string;
+  mentor: string;
+  department: string;
+  service: string;
+  /** undefined = keep, "" = remove, data URL = new photo */
+  photo?: string;
+};
+
+const DEFAULT_ROLES = new Set(["Alumni member", "Faculty & Staff"]);
+
+export function EditProfileModal({
+  person,
+  onSave,
+  onClose,
+}: {
+  person: Person;
+  onSave: (edits: ProfileEdits) => Promise<boolean>;
+  onClose: () => void;
+}) {
+  const faculty = person.batch === "Faculty";
+  const hasPhoto = !person.image.startsWith("data:image/svg+xml");
+  const [photo, setPhoto] = useState<string | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const shown = photo === undefined ? (hasPhoto ? person.image : "") : photo;
+  const val = (v: unknown) => String(v ?? "").trim();
+  return (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onMouseDown={e => e.target === e.currentTarget && onClose()}
+    >
+      <section
+        className="create-modal create-modal--profile"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-profile-heading"
+      >
+        <button className="modal-close" onClick={onClose} aria-label="Close">
+          <X size={18} />
+        </button>
+        <span className="eyebrow">KEEP IT CURRENT</span>
+        <h2 id="edit-profile-heading">Edit profile.</h2>
+        <form
+          onSubmit={async e => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const name = val(f.get("name"));
+            if (name.length < 2) return;
+            setBusy(true);
+            const ok = await onSave({
+              name,
+              nickname: val(f.get("nickname")),
+              section: val(f.get("section")),
+              city: val(f.get("city")),
+              industry: val(f.get("industry")),
+              role: val(f.get("role")),
+              company: val(f.get("company")),
+              bio: val(f.get("bio")),
+              mentor: val(f.get("mentor")),
+              department: val(f.get("department")),
+              service: val(f.get("service")),
+              photo,
+            });
+            setBusy(false);
+            if (ok) onClose();
+          }}
+        >
+          <PhotoField
+            value={shown}
+            fallback={avatarFor(person.name)}
+            onChange={v => setPhoto(v)}
+          />
+          <label>
+            FULL NAME
+            <input name="name" required maxLength={120} defaultValue={person.name} />
+          </label>
+          <div className="create-form-row">
+            <label>
+              NICKNAME
+              <input name="nickname" maxLength={60} defaultValue={person.nickname} />
+            </label>
+            {!faculty && (
+              <label>
+                SECTION
+                <input
+                  name="section"
+                  maxLength={80}
+                  defaultValue={person.section === "Unlisted" ? "" : person.section}
+                />
+              </label>
+            )}
+          </div>
+          <div className="create-form-row">
+            <label>
+              CITY
+              <input name="city" maxLength={120} defaultValue={person.city} />
+            </label>
+            <label>
+              INDUSTRY
+              <input
+                name="industry"
+                maxLength={120}
+                defaultValue={person.industry === "Other" ? "" : person.industry}
+              />
+            </label>
+          </div>
+          <div className="create-form-row">
+            <label>
+              ROLE OR JOB TITLE
+              <input
+                name="role"
+                maxLength={120}
+                defaultValue={DEFAULT_ROLES.has(person.role) ? "" : person.role}
+              />
+            </label>
+            <label>
+              COMPANY
+              <input
+                name="company"
+                maxLength={120}
+                defaultValue={person.company === "Community member" ? "" : person.company}
+              />
+            </label>
+          </div>
+          {faculty ? (
+            <div className="create-form-row">
+              <label>
+                DEPARTMENT
+                <input name="department" maxLength={120} defaultValue={person.department ?? ""} />
+              </label>
+              <label>
+                YEARS OF SERVICE
+                <input name="service" maxLength={60} defaultValue={person.service ?? ""} />
+              </label>
+            </div>
+          ) : (
+            <label>
+              ADVISER OR MENTOR
+              <input name="mentor" maxLength={120} defaultValue={person.mentor ?? ""} />
+            </label>
+          )}
+          <label>
+            BIO
+            <textarea name="bio" rows={3} maxLength={1000} defaultValue={person.bio} />
+          </label>
+          <button type="submit" className="button-primary create-submit" disabled={busy}>
+            {busy ? "Saving…" : "Save profile"} <ArrowRight size={15} />
+          </button>
+        </form>
+      </section>
+    </div>
+  );
+}
