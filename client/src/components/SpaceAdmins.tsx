@@ -65,6 +65,13 @@ export function SpaceAdmins({
           </span>
         </label>
       )}
+      <details className="space-members-fold">
+      <summary>
+        <span>
+          Members <b>{members.length}</b>
+        </span>
+        <small>{admins.length} {admins.length === 1 ? "admin" : "admins"}</small>
+      </summary>
       {members.length > 6 && (
         <ListSearch value={q} onChange={setQ} placeholder="Search members of this space…" />
       )}
@@ -114,6 +121,7 @@ export function SpaceAdmins({
           ))}
         </ul>
       )}
+      </details>
     </section>
   );
 }

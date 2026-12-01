@@ -1707,3 +1707,56 @@ textarea[aria-invalid="true"] {
 .memorial-card-text > p { color: #c4cfe8; }
 .memorial-actions button { color: #9fb4e3; font-size: 11px; }
 .memorial-actions button:last-child { color: #f0c85a; }
+
+/* Batch space members: small and folded away until you want them */
+.space-members-fold, .batch-section-chart { }
+.space-members-fold > summary,
+.batch-section-chart > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  user-select: none;
+}
+.space-members-fold > summary::-webkit-details-marker,
+.batch-section-chart > summary::-webkit-details-marker { display: none; }
+.space-members-fold > summary {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #f7f9fd;
+  font-size: 13px;
+  color: var(--navy);
+  font-weight: 600;
+}
+.space-members-fold > summary b { margin-left: 4px; padding: 1px 8px; border-radius: 999px; background: var(--navy); color: var(--gold); font-size: 11px; }
+.space-members-fold > summary small { color: #6b7790; font-weight: 500; }
+.space-members-fold > summary::after,
+.batch-section-chart > summary::after {
+  content: "▾";
+  color: #6b7790;
+  transition: transform 0.15s;
+}
+.space-members-fold[open] > summary::after,
+.batch-section-chart[open] > summary::after { transform: rotate(180deg); }
+.space-members-fold > summary > span:first-child { flex: 1; }
+.space-members-fold[open] > summary { margin-bottom: 8px; }
+.batch-section-chart > summary { padding-bottom: 0; }
+.batch-section-chart[open] > summary { padding-bottom: 10px; }
+.batch-section-chart > summary > div { flex: 1; }
+.batch-section-chart > summary h3 { font-size: 15px; }
+
+.space-admin-list { gap: 5px; }
+.space-admin-list li { padding: 5px 10px; border-radius: 9px; gap: 8px; }
+.space-admin-name b { font-size: 13px; font-weight: 600; }
+.space-admin-name small { font-size: 11px; }
+.space-admin-list li .button-secondary { padding: 3px 10px; font-size: 11px; min-height: 0; line-height: 1.4; border-radius: 8px; }
+.space-admin-badge { font-size: 10px; padding: 2px 8px; }
+
+.batch-section-row { min-height: 40px; padding: 5px 2px; gap: 8px; }
+.batch-section-name b { font-size: 12.5px; }
+.batch-section-name small { display: none; }
+.batch-section-people { gap: 8px; }
+.batch-section-people img { width: 22px; height: 22px; }

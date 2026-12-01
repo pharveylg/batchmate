@@ -2703,14 +2703,14 @@ function BatchSpacePage({
                 : "Only members in this batch can see its people and contact details."}
             </span>
           </div>
-          <section className="batch-section-chart">
-            <div className="batch-chart-head">
+          <details className="batch-section-chart">
+            <summary className="batch-chart-head">
               <div>
                 <span className="eyebrow">SECTION & ROOM CHART</span>
                 <h3>We were all part of something.</h3>
               </div>
-              <span>{sections.length} sections</span>
-            </div>
+              <span>{sections.length} {sections.length === 1 ? "section" : "sections"} · {members.length} {members.length === 1 ? "member" : "members"}</span>
+            </summary>
             {sections.map(section => (
               <div className="batch-section-row" key={section}>
                 <div className="batch-section-name">
@@ -2750,7 +2750,7 @@ function BatchSpacePage({
                 </span>
               </div>
             )}
-          </section>
+          </details>
           </>
           )}
         </>
