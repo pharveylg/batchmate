@@ -3,6 +3,7 @@ import {
   ChevronDown,
   Command,
   Compass,
+  Plus,
   Heart,
   Home,
   Landmark,
@@ -51,6 +52,7 @@ export function BatchmateShell({
   navigate,
   schoolName,
   communitySlug,
+  communities = [],
   onSchoolClick,
   schoolHint,
   userName,
@@ -61,6 +63,11 @@ export function BatchmateShell({
   navigate: (path: string) => void;
   schoolName: string;
   communitySlug?: string;
+  communities?: Array<{
+    slug: string;
+    schoolName: string;
+    status: "pending" | "approved";
+  }>;
   onSchoolClick?: () => void;
   schoolHint?: string;
   userName?: string;
@@ -110,6 +117,47 @@ export function BatchmateShell({
           </span>
           <ChevronDown size={15} />
         </button>
+        <div className="nav-group">
+          <div className="nav-heading">COMMUNITIES</div>
+          {communities.map(c => (
+            <button
+              key={c.slug}
+              className={`nav-item community-item ${c.slug === communitySlug ? "active" : ""}`}
+              onClick={() => {
+                navigate(`/${c.slug}`);
+                setOpen(false);
+              }}
+            >
+              <span className="community-dot">
+                {c.schoolName.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="community-item-name">{c.schoolName}</span>
+              {c.status === "pending" && (
+                <small className="community-pending">pending</small>
+              )}
+            </button>
+          ))}
+          <button
+            className={`nav-item ${path === "/communities" ? "active" : ""}`}
+            onClick={() => {
+              navigate("/communities");
+              setOpen(false);
+            }}
+          >
+            <Search size={17} strokeWidth={1.8} />
+            <span>Find communities</span>
+          </button>
+          <button
+            className={`nav-item ${path === "/setup" ? "active" : ""}`}
+            onClick={() => {
+              navigate("/setup");
+              setOpen(false);
+            }}
+          >
+            <Plus size={17} strokeWidth={1.8} />
+            <span>New community</span>
+          </button>
+        </div>
         {navGroups.map(group => (
           <div className="nav-group" key={group.title}>
             <div className="nav-heading">{group.title}</div>
@@ -141,7 +189,10 @@ export function BatchmateShell({
           <button
             onClick={() =>
               navigator.clipboard
-                ?.writeText(window.location.origin)
+                ?.writeText(
+                  window.location.origin +
+                    (communitySlug ? `/${communitySlug}` : "")
+                )
                 .then(() =>
                   window.dispatchEvent(new CustomEvent("batchmate:copied"))
                 )

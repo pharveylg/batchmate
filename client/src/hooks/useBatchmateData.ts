@@ -9,6 +9,8 @@ export type Membership = { role: "organizer" | "member"; status: "pending" | "ap
 export type JoinRequest = { spaceId: string; userId: string; name: string };
 export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean };
 export type PublicCommunity = { id: string; name: string; slug: string; members: number };
+export type ClaimRequest = { id: string; personId: string; userId: string; name: string };
+export type RenameRequest = { id: string; communityId: string; currentName: string; newName: string };
 export type CommunityRequest = { communityId: string; userId: string; name: string };
 
 type Row = Record<string, any>;
@@ -80,6 +82,9 @@ type Data = {
   people: Person[];
   communities: CommunityInfo[];
   communityRequests: CommunityRequest[];
+  myClaims: Record<string, string>;
+  claimRequests: ClaimRequest[];
+  renameRequests: RenameRequest[];
   spaces: Space[];
   memories: Memory[];
   reunionsById: Record<string, Reunion>;
@@ -94,6 +99,9 @@ const EMPTY: Data = {
   people: [],
   communities: [],
   communityRequests: [],
+  myClaims: {},
+  claimRequests: [],
+  renameRequests: [],
   spaces: [],
   memories: [],
   reunionsById: {},
@@ -109,7 +117,7 @@ export function useBatchmateData(userId: string) {
 
   const refresh = useCallback(async () => {
     try {
-      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ, contactsQ] =
+      const [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, adminQ, communitiesQ, cmQ, contactsQ, claimsQ, renameQ] =
         await Promise.all([
           supabase.from("people").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(2000),
           supabase.from("spaces").select("*").is("deleted_at", null).order("created_at", { ascending: true }),
@@ -121,6 +129,8 @@ export function useBatchmateData(userId: string) {
           supabase.from("communities").select("*").order("created_at", { ascending: true }),
           supabase.from("community_members").select("*"),
           supabase.from("person_contacts").select("person_id, messenger_url"),
+          supabase.from("person_claims").select("*"),
+          supabase.from("community_rename_requests").select("*").eq("status", "pending"),
         ]);
       for (const q of [peopleQ, spacesQ, membersQ, memoriesQ, reunionsQ, homeQ, communitiesQ, cmQ]) {
         if (q.error) throw q.error;
@@ -200,6 +210,25 @@ export function useBatchmateData(userId: string) {
       const messengerBy: Record<string, string> = Object.fromEntries(
         ((contactsQ.data ?? []) as Row[]).filter(c => c.messenger_url).map(c => [c.person_id, c.messenger_url])
       );
+      const claimRows = (claimsQ.data ?? []) as Row[];
+      const myClaims: Record<string, string> = Object.fromEntries(
+        claimRows.filter(c => c.user_id === userId).map(c => [c.person_id, c.status])
+      );
+      const pendingClaims = claimRows.filter(c => c.status === "pending" && c.user_id !== userId);
+      let claimRequests: ClaimRequest[] = [];
+      if (pendingClaims.length) {
+        const { data: cprofs } = await supabase
+          .from("profiles")
+          .select("user_id, display_name")
+          .in("user_id", pendingClaims.map(c => c.user_id));
+        const cn = Object.fromEntries((cprofs ?? []).map(p => [p.user_id, p.display_name]));
+        claimRequests = pendingClaims.map(c => ({
+          id: c.id,
+          personId: c.person_id,
+          userId: c.user_id,
+          name: cn[c.user_id] || "Unnamed member",
+        }));
+      }
       const reunionsById: Record<string, Reunion> = {};
       (reunionsQ.data ?? []).forEach(r => (reunionsById[r.space_id] = r.data as Reunion));
 
@@ -216,6 +245,14 @@ export function useBatchmateData(userId: string) {
           published: Boolean(c.published),
         } as CommunityInfo)),
         communityRequests,
+        myClaims,
+        claimRequests,
+        renameRequests: ((renameQ.data ?? []) as Row[]).map(r => ({
+          id: r.id,
+          communityId: r.community_id,
+          currentName: (communitiesQ.data ?? []).find((c: Row) => c.id === r.community_id)?.name ?? "",
+          newName: r.new_name,
+        })),
         spaces,
         memories: (memoriesQ.data ?? []).map(m => ({
           id: m.id,
@@ -328,11 +365,21 @@ export function useBatchmateData(userId: string) {
         if (error)
           throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
       }),
-    renameCommunity: (communityId: string, name: string) =>
+    requestCommunityRename: (communityId: string, name: string) =>
       run(async () => {
-        const { error } = await supabase.from("communities").update({ name: name.trim() }).eq("id", communityId);
+        const { data: status, error } = await supabase.rpc("request_community_rename", { p_community: communityId, p_name: name });
         if (error) throw error;
-      }, "Community renamed"),
+        toast.success(
+          status === "approved"
+            ? "Community renamed"
+            : "Rename request sent. An admin will review it."
+        );
+      }),
+    reviewRename: (requestId: string, approve: boolean) =>
+      run(async () => {
+        const { error } = await supabase.rpc("review_community_rename", { p_request: requestId, p_approve: approve });
+        if (error) throw error;
+      }, approve ? "Rename approved" : "Rename declined"),
     addCommunity: (name: string, slug: string) =>
       run(async () => {
         const { error } = await supabase
@@ -347,6 +394,26 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("spaces").update({ cover_path }).eq("id", spaceId);
         if (error) throw error;
       }, "Space photo updated"),
+    claimPerson: (personId: string) =>
+      run(async () => {
+        const { data: status, error } = await supabase.rpc("claim_person", { p_person: personId });
+        if (error) throw error;
+        toast.success(
+          status === "approved"
+            ? "Profile claimed. It's yours now."
+            : "Claim sent. A reviewer will confirm it's you."
+        );
+      }),
+    reviewClaim: (claimId: string, approve: boolean) =>
+      run(async () => {
+        const { error } = await supabase.rpc("review_person_claim", { p_claim: claimId, p_approve: approve });
+        if (error) throw error;
+      }, approve ? "Claim approved" : "Claim declined"),
+    releaseClaim: (personId: string) =>
+      run(async () => {
+        const { error } = await supabase.rpc("release_claim", { p_person: personId });
+        if (error) throw error;
+      }, "Profile released"),
     setMessenger: (personId: string, url: string | null) =>
       run(async () => {
         const { error } = await supabase

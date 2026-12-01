@@ -17,6 +17,7 @@ import {
   LockKeyhole,
   Landmark,
   MapPin,
+  BadgeCheck,
   MessageCircle,
   Network,
   Plus,
@@ -281,6 +282,20 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             : []
         }
         onReview={data.reviewCommunityRequest}
+        needsClaim={
+          peopleData.some(p => p.batch !== "Faculty") &&
+          !peopleData.some(p => p.claimedBy === auth.userId)
+        }
+        claims={data.claimRequests
+          .filter(c => peopleData.some(p => p.id === c.personId))
+          .map(c => ({
+            id: c.id,
+            name: c.name,
+            personName: peopleData.find(p => p.id === c.personId)?.name ?? "a profile",
+          }))}
+        onReviewClaim={data.reviewClaim}
+        renames={data.isAdmin ? data.renameRequests : []}
+        onReviewRename={data.reviewRename}
         ownerTools={
           isOwner && community
             ? {
@@ -357,14 +372,28 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       navigate={navigate}
       schoolName={schoolName || "Batchmate"}
       communitySlug={community?.slug}
-      schoolHint={isOwner ? "Rename community" : community ? "Your community" : undefined}
+      communities={communities}
+      schoolHint={
+        isOwner
+          ? data.renameRequests.some(r => r.communityId === community?.id)
+            ? "Rename pending approval"
+            : "Request a rename"
+          : community
+            ? "Your community"
+            : undefined
+      }
       onSchoolClick={
         community
           ? () => {
               if (!isOwner) return;
-              const next = window.prompt("Community name", community.schoolName);
+              const next = window.prompt(
+                data.isAdmin
+                  ? "New community name"
+                  : "New community name (an admin must approve the change)",
+                community.schoolName
+              );
               if (next && next.trim().length >= 2 && next.trim() !== community.schoolName)
-                data.renameCommunity(community.id, next);
+                data.requestCommunityRename(community.id, next);
             }
           : undefined
       }
@@ -381,6 +410,19 @@ export default function Home({ auth }: { auth: AuthInfo }) {
               ? profile.claimedBy === auth.userId
               : profile.createdBy === auth.userId)
           }
+          claim={{
+            state: (() => {
+              const live = data.people.find(p => p.id === profile.id) ?? profile;
+              if (live.claimedBy === auth.userId) return "mine" as const;
+              if (live.claimedBy) return "taken" as const;
+              if (data.myClaims[live.id] === "pending") return "pending" as const;
+              if (data.people.some(p => p.claimedBy === auth.userId && p.communityId === live.communityId))
+                return "other" as const;
+              return "none" as const;
+            })(),
+            onClaim: () => data.claimPerson(profile.id),
+            onRelease: () => data.releaseClaim(profile.id),
+          }}
           onSaveMessenger={url => data.setMessenger(profile.id, url)}
           onClose={() => setProfile(null)}
         />
@@ -748,6 +790,11 @@ function Dashboard({
   requests,
   onReview,
   ownerTools,
+  needsClaim,
+  claims,
+  onReviewClaim,
+  renames,
+  onReviewRename,
 }: {
   navigate: (p: string) => void;
   setProfile: (p: Person) => void;
@@ -756,6 +803,11 @@ function Dashboard({
   requests: CommunityRequest[];
   onReview: (r: CommunityRequest, approve: boolean) => void | Promise<unknown>;
   ownerTools?: { published: boolean; toggle: () => void | Promise<unknown> };
+  needsClaim: boolean;
+  claims: Array<{ id: string; name: string; personName: string }>;
+  onReviewClaim: (id: string, approve: boolean) => void | Promise<unknown>;
+  renames: Array<{ id: string; currentName: string; newName: string }>;
+  onReviewRename: (id: string, approve: boolean) => void | Promise<unknown>;
 }) {
   const alumni = peopleData.filter(p => p.batch !== "Faculty");
   const faculty = peopleData.length - alumni.length;
@@ -807,6 +859,63 @@ function Dashboard({
           alt=""
         />
       </section>
+      {needsClaim && (
+        <div className="claim-banner">
+          <BadgeCheck size={20} />
+          <div>
+            <b>Are you in the directory?</b>
+            <br />
+            <small>Find your profile and claim it so you can manage your own details and Messenger link.</small>
+          </div>
+          <button className="button-primary" onClick={() => navigate("/directory")}>
+            Find my profile <ArrowRight size={14} />
+          </button>
+        </div>
+      )}
+      {renames.length > 0 && (
+        <section className="home-panel community-requests">
+          <span className="eyebrow">COMMUNITY RENAME REQUESTS</span>
+          <ul className="join-request-list">
+            {renames.map(r => (
+              <li key={r.id}>
+                <span>
+                  <b>{r.currentName}</b> → <b>{r.newName}</b>
+                </span>
+                <span className="planner-actions">
+                  <button className="button-primary" onClick={() => onReviewRename(r.id, true)}>
+                    Approve
+                  </button>
+                  <button className="button-secondary" onClick={() => onReviewRename(r.id, false)}>
+                    Decline
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {claims.length > 0 && (
+        <section className="home-panel community-requests">
+          <span className="eyebrow">PROFILE CLAIMS TO REVIEW</span>
+          <ul className="join-request-list">
+            {claims.map(c => (
+              <li key={c.id}>
+                <span>
+                  <b>{c.name}</b> says they are <b>{c.personName}</b>
+                </span>
+                <span className="planner-actions">
+                  <button className="button-primary" onClick={() => onReviewClaim(c.id, true)}>
+                    Approve
+                  </button>
+                  <button className="button-secondary" onClick={() => onReviewClaim(c.id, false)}>
+                    Decline
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {ownerTools && (
         <div className="community-publish">
           <div>
@@ -1644,11 +1753,17 @@ function Memorials({
 function ProfileModal({
   person,
   canEdit,
+  claim,
   onSaveMessenger,
   onClose,
 }: {
   person: Person;
   canEdit: boolean;
+  claim: {
+    state: "none" | "pending" | "mine" | "taken" | "other";
+    onClaim: () => void | Promise<unknown>;
+    onRelease: () => void | Promise<unknown>;
+  };
   onSaveMessenger: (url: string | null) => void | Promise<unknown>;
   onClose: () => void;
 }) {
@@ -1716,6 +1831,31 @@ function ProfileModal({
               </span>
             )}
           </div>
+          {!person.memorial && claim.state === "none" && (
+            <button className="button-light claim-btn" onClick={claim.onClaim}>
+              <BadgeCheck size={16} /> This is me — claim profile
+            </button>
+          )}
+          {claim.state === "pending" && (
+            <span className="claim-note">Claim sent · waiting for review</span>
+          )}
+          {claim.state === "taken" && (
+            <span className="claim-note">Claimed by a member</span>
+          )}
+          {claim.state === "mine" && (
+            <span className="claim-note claim-mine">
+              <BadgeCheck size={14} /> This is your profile
+              <button
+                className="claim-release"
+                onClick={() =>
+                  window.confirm("Release this profile? Someone else could claim it.") &&
+                  claim.onRelease()
+                }
+              >
+                Release
+              </button>
+            </span>
+          )}
           {person.messenger && (
             <a
               className="button-primary messenger-btn"

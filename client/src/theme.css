@@ -631,3 +631,80 @@ button.stat-item:focus-visible .stat-arrow {
 .messenger-form small {
   color: #6b7790;
 }
+
+/* ---------- Sidebar communities ---------- */
+.community-item .community-dot {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: 800 11px var(--serif);
+}
+.community-item.active .community-dot {
+  background: var(--navy);
+  color: var(--gold);
+}
+.community-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.community-pending {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(249, 194, 46, 0.2);
+  color: var(--gold);
+}
+
+/* ---------- Claim my profile ---------- */
+.claim-btn {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.claim-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #f1f4fa;
+  color: #4b5873;
+  font-size: 12px;
+  font-weight: 600;
+}
+.claim-note.claim-mine {
+  background: #fff4cc;
+  color: #6a4f00;
+}
+.claim-release {
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  font: inherit;
+}
+.claim-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #fff8e1;
+  border: 1px solid #f0d27a;
+  color: #4b3a00;
+}
+.claim-banner > div {
+  flex: 1;
+}
