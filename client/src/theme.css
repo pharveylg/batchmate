@@ -1564,3 +1564,13 @@ textarea[aria-invalid="true"] {
 .graph-lines path.line-bridge { fill: none; stroke: #c9a63f; stroke-opacity: 0.45; stroke-width: 0.4; stroke-dasharray: 1.6 1.1; transition: 0.2s; }
 .graph-lines path.line-bridge.line-highlight { stroke-opacity: 0.95; stroke-width: 0.7; stroke-dasharray: 1.6 1.1; }
 .legend-bridge-line { border-top: 2px dashed #c9a63f; opacity: 0.7; }
+
+/* Obsidian-style map: draggable, animated nodes; legend sits under the map */
+.graph-lines { transform: none !important; }
+.graph-node, .graph-hub { touch-action: none; user-select: none; -webkit-user-select: none; }
+.network-canvas.pannable .graph-node, .network-canvas.pannable .graph-hub { cursor: grab; }
+.network-canvas.pannable .graph-node:active, .network-canvas.pannable .graph-hub:active { cursor: grabbing; }
+.graph-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; padding: 8px 3px 0; }
+.graph-footer .graph-legend { position: static; padding: 0; background: none; border: 0; border-radius: 0; flex-wrap: wrap; row-gap: 4px; font-size: 11px; color: #6b7790; }
+.graph-footer .graph-hint { position: static; padding: 0; background: none; border: 0; font-size: 11px; color: #8792a4; }
+.network-compact .graph-footer .graph-legend { font-size: 10px; gap: 8px; }

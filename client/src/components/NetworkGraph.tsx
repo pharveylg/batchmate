@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, Maximize2, Minus, Plus, Search, X } from "lucide-react";
 import type { Person } from "@/data/types";
 import { abbreviateAll, sameName } from "@/lib/names";
+import { ForceSim, type SimLink, type SimNode } from "@/lib/forceLayout";
 
 type Point = { id: string; x: number; y: number };
 type Hub = { id: string; label: string; abbr: string; count: number; x: number; y: number; members: string[] };
@@ -210,7 +211,9 @@ export default function NetworkGraph({
     setSelected(prev => (prev === id ? null : id));
   };
 
-  const { pos, hubs, segments } = useMemo(() => layoutRooted(people, root), [people, root]);
+  // Only rebuild when the people or their groups really change, not on every refresh
+  const sig = people.map(p => `${p.id}|${p.name}|${p.batch}|${p.section}|${p.mentor ?? ""}`).join("¦");
+  const { pos, hubs, segments } = useMemo(() => layoutRooted(people, root), [sig, root]);
   // Bridge lines to the same faculty member fan out as separate curves instead of stacking up
   const bends = useMemo(() => {
     const byFaculty = new Map<string, number[]>();
@@ -219,13 +222,62 @@ export default function NetworkGraph({
       byFaculty.set(sg.b, [...(byFaculty.get(sg.b) ?? []), i]);
     });
     const out = new Map<number, number>();
-    byFaculty.forEach(idxs => {
-      idxs
-        .sort((i, j) => (pos.get(segments[i].a)?.x ?? 0) - (pos.get(segments[j].a)?.x ?? 0))
-        .forEach((i, rank) => out.set(i, (rank - (idxs.length - 1) / 2) * 7 + (idxs.length === 1 ? 6 : 0)));
-    });
+    byFaculty.forEach(idxs =>
+      idxs.forEach((i, rank) => out.set(i, (rank - (idxs.length - 1) / 2) * 7 + (idxs.length === 1 ? 6 : 0)))
+    );
     return out;
-  }, [segments, pos]);
+  }, [segments]);
+
+  // The living part: a force simulation that starts bunched up and eases outward
+  const simRef = useRef<ForceSim | null>(null);
+  const sim = useMemo(() => {
+    const prev = simRef.current;
+    const nodes: SimNode[] = [];
+    const jitter = () => (Math.random() - 0.5) * 6;
+    const add = (id: string, kind: SimNode["kind"], lx: number, ly: number) => {
+      const old = prev?.byId.get(id);
+      nodes.push({
+        id,
+        kind,
+        x: old ? old.x : 50 + (lx - 50) * 0.3 + jitter(),
+        y: old ? old.y : 46 + (ly - 46) * 0.3 + jitter(),
+        vx: 0,
+        vy: 0,
+        pinned: false,
+        homeX: kind === "faculty" ? lx : undefined,
+        homeY: kind === "faculty" ? ly : undefined,
+      });
+    };
+    hubs.forEach(h => add(h.id, "hub", h.x, h.y));
+    people.forEach(p => {
+      const lp = pos.get(p.id);
+      if (lp) add(p.id, p.batch === "Faculty" ? "faculty" : "person", lp.x, lp.y);
+    });
+    const hubCount = new Map(hubs.map(h => [h.id, h.count]));
+    const links: SimLink[] = segments.map(sg =>
+      sg.bridge
+        ? { a: sg.a, b: sg.b, len: 220, k: 0.012 }
+        : { a: sg.a, b: sg.b, len: Math.min(240, 70 + (hubCount.get(sg.a) ?? 6) * 9), k: 0.1 }
+    );
+    const next = new ForceSim(nodes, links, compact ? 0.45 : 1);
+    if (prev) {
+      prev.w && (next.w = prev.w);
+      prev.h && (next.h = prev.h);
+      next.alpha = 0.35;
+    }
+    return next;
+  }, [sig, root, compact]);
+  simRef.current = sim;
+  const nodeEls = useRef(new Map<string, HTMLElement>());
+  const lineEls = useRef(new Map<number, SVGElement>());
+  const wake = useRef<() => void>(() => {});
+  const nodeDrag = useRef<{ id: string; pid: number; sx: number; sy: number; moved: boolean } | null>(null);
+
+  const place = (id: string) => {
+    const n = sim.byId.get(id);
+    if (!n) return null;
+    return { x: 50 + (n.x - 50) * zoom + pan.x, y: 50 + (n.y - 50) * zoom + pan.y };
+  };
   const personById = useMemo(
     () => Object.fromEntries(people.map(p => [p.id, p])),
     [people]
@@ -266,16 +318,154 @@ export default function NetworkGraph({
     return set;
   }, [selected, adj]);
 
-  const place = (id: string) => {
-    const p = pos.get(id) ?? hubById[id];
-    if (!p) return null;
-    return { x: 50 + (p.x - 50) * zoom + pan.x, y: 50 + (p.y - 50) * zoom + pan.y };
-  };
   const reset = () => {
     setQuery("");
     setSelected(null);
   };
   const rootLabel = root === "batch" ? "Batch" : "Section";
+
+  /** Writes simulation positions straight into the DOM, so animation never waits on React. */
+  const paint = () => {
+    const { zoom: z, pan: pn } = view.current;
+    const at = (id: string) => {
+      const n = sim.byId.get(id);
+      return n ? { x: 50 + (n.x - 50) * z + pn.x, y: 50 + (n.y - 50) * z + pn.y } : null;
+    };
+    nodeEls.current.forEach((el, id) => {
+      const p = at(id);
+      if (!p) return;
+      el.style.left = `${p.x}%`;
+      el.style.top = `${p.y}%`;
+    });
+    lineEls.current.forEach((el, i) => {
+      const sg = segments[i];
+      const a = sg && at(sg.a);
+      const b = sg && at(sg.b);
+      if (!a || !b) return;
+      if (sg.bridge) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const bend = bends.get(i) ?? 6;
+        const cx = (a.x + b.x) / 2 + (-dy / len) * bend;
+        const cy = (a.y + b.y) / 2 + (dx / len) * bend;
+        el.setAttribute("d", `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`);
+      } else {
+        el.setAttribute("x1", String(a.x));
+        el.setAttribute("y1", String(a.y));
+        el.setAttribute("x2", String(b.x));
+        el.setAttribute("y2", String(b.y));
+      }
+    });
+  };
+
+  // size the simulation to the canvas, run it until it eases to rest
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) {
+        sim.w = r.width;
+        sim.h = r.height;
+      }
+    };
+    measure();
+    const ro = new ResizeObserver(() => {
+      measure();
+      sim.reheat(0.25);
+      wake.current();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [sim]);
+
+  useEffect(() => {
+    let raf = 0;
+    let active = false;
+    const frame = () => {
+      sim.tick();
+      paint();
+      if (sim.settled) {
+        active = false;
+        return;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    wake.current = () => {
+      if (!active) {
+        active = true;
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 320; i++) sim.tick();
+      paint();
+    } else {
+      wake.current();
+    }
+    return () => cancelAnimationFrame(raf);
+  }, [sim]);
+
+  /** Drag a person or a group around, Obsidian-style: its neighbours follow on their springs. */
+  const dragProps = (id: string) => ({
+    ref: (el: HTMLElement | null) => {
+      if (el) nodeEls.current.set(id, el);
+      else nodeEls.current.delete(id);
+    },
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
+      if (compact || e.button > 0) return;
+      e.stopPropagation();
+      try {
+        e.currentTarget.setPointerCapture?.(e.pointerId);
+      } catch {
+        /* a pointer that already ended: nothing to capture */
+      }
+      nodeDrag.current = { id, pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false };
+    },
+    onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
+      const d = nodeDrag.current;
+      const el = canvasRef.current;
+      const n = sim.byId.get(id);
+      if (!d || d.pid !== e.pointerId || d.id !== id || !el || !n) return;
+      if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 4) {
+        d.moved = true;
+        n.pinned = true;
+        sim.alphaTarget = 0.3;
+        sim.reheat(0.3);
+        wake.current();
+      }
+      if (!d.moved) return;
+      const r = el.getBoundingClientRect();
+      const { zoom: z, pan: pn } = view.current;
+      const xp = ((e.clientX - r.left) / r.width) * 100;
+      const yp = ((e.clientY - r.top) / r.height) * 100;
+      n.x = Math.max(3, Math.min(97, 50 + (xp - 50 - pn.x) / z));
+      n.y = Math.max(5, Math.min(90, 50 + (yp - 50 - pn.y) / z));
+      paint();
+    },
+    onPointerUp: (e: React.PointerEvent<HTMLElement>) => endNodeDrag(e, id),
+    onPointerCancel: (e: React.PointerEvent<HTMLElement>) => endNodeDrag(e, id),
+  });
+  const endNodeDrag = (e: React.PointerEvent<HTMLElement>, id: string) => {
+    const d = nodeDrag.current;
+    if (!d || d.pid !== e.pointerId || d.id !== id) return;
+    nodeDrag.current = null;
+    try {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    } catch {
+      /* already released */
+    }
+    const n = sim.byId.get(id);
+    if (n) n.pinned = false;
+    sim.alphaTarget = 0;
+    if (d.moved) {
+      justDragged.current = true;
+      window.setTimeout(() => (justDragged.current = false), 0);
+      sim.reheat(0.3);
+      wake.current();
+    }
+  };
   const selectedHub = selected ? hubById[selected] : undefined;
 
   return (
@@ -342,6 +532,10 @@ export default function NetworkGraph({
               return (
                 <path
                   key={i}
+                  ref={el => {
+                    if (el) lineEls.current.set(i, el);
+                    else lineEls.current.delete(i);
+                  }}
                   d={`M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`}
                   className={`line-bridge ${hot ? "line-highlight" : ""}`}
                 />
@@ -350,6 +544,10 @@ export default function NetworkGraph({
             return (
               <line
                 key={i}
+                ref={el => {
+                  if (el) lineEls.current.set(i, el);
+                  else lineEls.current.delete(i);
+                }}
                 x1={a.x}
                 y1={a.y}
                 x2={b.x}
@@ -368,6 +566,7 @@ export default function NetworkGraph({
               key={h.id}
               className={`graph-hub ${isSelected ? "hub-selected" : ""} ${selected && !connected.has(h.id) ? "node-dim" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              {...dragProps(h.id)}
               onClick={() => pick(h.id)}
               title={`${h.label} · ${h.count} ${h.count === 1 ? "person" : "people"}`}
               aria-label={`${rootLabel} ${h.label}, ${h.count} ${h.count === 1 ? "person" : "people"}`}
@@ -386,6 +585,7 @@ export default function NetworkGraph({
               key={person.id}
               className={`graph-node ${person.batch === "Faculty" ? "faculty-node" : ""} ${isSelected ? "node-selected" : ""} ${selected && !connected.has(person.id) ? "node-dim" : ""} ${person.memorial ? "memorial-node" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
+              {...dragProps(person.id)}
               onClick={() => pick(person.id)}
               aria-label={`Select ${person.name}`}
             >
@@ -416,9 +616,8 @@ export default function NetworkGraph({
             <button onClick={reset}>Clear search</button>
           </div>
         )}
-        {!compact && (
-          <div className="graph-hint">Drag to move · pinch or Ctrl/⌘ + scroll to zoom</div>
-        )}
+      </div>
+      <div className="graph-footer">
         <div className="graph-legend">
           <span>
             <i className="legend-hub" />
@@ -441,6 +640,9 @@ export default function NetworkGraph({
             In memoriam
           </span>
         </div>
+        {!compact && (
+          <div className="graph-hint">Drag a dot to pull it · drag the background to move · Ctrl/⌘ + scroll to zoom</div>
+        )}
       </div>
       {selected && (personById[selected] || selectedHub) && (
         <div className="graph-selection">
