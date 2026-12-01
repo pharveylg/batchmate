@@ -491,6 +491,21 @@ export function useBatchmateData(userId: string) {
         const { error } = await supabase.from("people").update(patch).eq("id", personId);
         if (error) throw error;
       }, "Profile saved"),
+    /** Removes my files, then my data and sign-in. Returns an error message or null. */
+    deleteMyAccount: async (): Promise<string | null> => {
+      const { data: paths, error: prepErr } = await supabase.rpc("prepare_account_deletion");
+      if (prepErr) return prepErr.message;
+      const files = (paths ?? []) as string[];
+      if (files.length) {
+        // each file lives in one of the two buckets; removing a missing one is harmless
+        await supabase.storage.from("batchmate-memories").remove(files);
+        await supabase.storage.from("batchmate-avatars").remove(files);
+      }
+      const { error } = await supabase.rpc("delete_my_account");
+      if (error) return error.message;
+      await supabase.auth.signOut({ scope: "local" });
+      return null;
+    },
     sendFeedback: (kind: FeedbackItem["kind"], message: string, communityId?: string) =>
       run(async () => {
         const { data: row, error } = await supabase

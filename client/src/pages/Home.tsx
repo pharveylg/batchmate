@@ -32,6 +32,8 @@ import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
+import { DeleteAccountModal } from "@/components/DeleteAccountModal";
+import { ListSearch } from "@/components/ListSearch";
 import { FeedbackPage } from "@/components/FeedbackPage";
 import { EditProfileModal } from "@/components/EditProfileModal";
 import { CoverChange, CoverField } from "@/components/CoverField";
@@ -168,6 +170,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   }, [data.loaded, community?.slug, path, approvedCommunities.length, communities.length]);
   const [profile, setProfile] = useState<Person | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const autoTried = useRef(new Set<string>());
   const [missingSlug, setMissingSlug] = useState("");
   // Opening a school link while signed in sends the join request automatically
@@ -433,6 +436,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       }
       userName={auth.name}
       onSignOut={auth.signOut}
+      onDeleteAccount={() => setDeleteOpen(true)}
     >
       {content}
       {profile && (
@@ -462,6 +466,12 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           onClose={() => setProfile(null)}
         />
       )}
+      {deleteOpen && (
+        <DeleteAccountModal
+          onDelete={data.deleteMyAccount}
+          onClose={() => setDeleteOpen(false)}
+        />
+      )}
       {profile && editingProfile && (
         <EditProfileModal
           person={data.people.find(p => p.id === profile.id) ?? profile}
@@ -471,6 +481,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       )}
       {createOpen && (
         <CreateSpaceModal
+          existing={spacesData}
+          onOpenExisting={slug => {
+            setCreateOpen(false);
+            communityNavigate(`/b/${slug}`);
+          }}
           onClose={() => setCreateOpen(false)}
           onCreate={async (name, year, photo) => {
             if (!community) {
@@ -1518,10 +1533,14 @@ function Spaces({
   onCreate: () => void;
 }) {
   const [view, setView] = useState("All spaces");
-  const available =
+  const [spaceQuery, setSpaceQuery] = useState("");
+  const available = (
     view === "All spaces"
       ? spacesData
-      : spacesData.filter(s => s.name.startsWith("Batch"));
+      : spacesData.filter(s => s.name.startsWith("Batch"))
+  ).filter(s =>
+    `${s.name} ${s.year}`.toLowerCase().includes(spaceQuery.trim().toLowerCase())
+  );
   return (
     <div>
       <PageHeader
@@ -1563,12 +1582,17 @@ function Spaces({
           {available.length} spaces
         </span>
       </div>
+      <ListSearch
+        value={spaceQuery}
+        onChange={setSpaceQuery}
+        placeholder="Search batch spaces by name or year…"
+      />
       {!available.length && (
         <div className="empty-state">
           <div className="empty-icon">
             <UsersRound size={22} />
           </div>
-          <h3>No spaces yet.</h3>
+          <h3>{spaceQuery.trim() ? "No space matches that search." : "No spaces yet."}</h3>
           <p>Start the first batch or section space for your community.</p>
           <button className="button-primary" onClick={onCreate}>
             <Plus size={16} /> Start a new circle
@@ -1639,6 +1663,12 @@ function Faculty({
   setProfile: (p: Person) => void;
   onAdd: () => void;
 }) {
+  const [facultyQuery, setFacultyQuery] = useState("");
+  const shownFaculty = faculty.filter(p =>
+    `${p.name} ${p.nickname} ${p.department ?? ""} ${p.role}`
+      .toLowerCase()
+      .includes(facultyQuery.trim().toLowerCase())
+  );
   return (
     <div>
       <PageHeader
@@ -1703,8 +1733,15 @@ function Faculty({
           </button>
         </div>
       )}
+      {faculty.length > 0 && (
+        <ListSearch
+          value={facultyQuery}
+          onChange={setFacultyQuery}
+          placeholder="Search faculty and staff by name or department…"
+        />
+      )}
       <div className="faculty-grid">
-        {faculty.map(person => (
+        {shownFaculty.map(person => (
           <button
             key={person.id}
             className="faculty-card"
@@ -1754,20 +1791,31 @@ function Memorials({
   setProfile: (p: Person) => void;
   peopleData: Person[];
 }) {
-  const departed = peopleData.filter(p => p.memorial);
+  const [memorialQuery, setMemorialQuery] = useState("");
+  const allDeparted = peopleData.filter(p => p.memorial);
+  const departed = allDeparted.filter(p =>
+    `${p.name} ${p.nickname} ${p.batch}`.toLowerCase().includes(memorialQuery.trim().toLowerCase())
+  );
   return (
     <div className="memorial-page">
       <PageHeader
         path="/memorials"
         action={
           <span className="memorial-count">
-            <Heart size={15} /> {departed.length} lives remembered
+            <Heart size={15} /> {allDeparted.length} lives remembered
           </span>
         }
       />
+      {allDeparted.length > 0 && (
+        <ListSearch
+          value={memorialQuery}
+          onChange={setMemorialQuery}
+          placeholder="Search by name or batch…"
+        />
+      )}
       {!departed.length && (
         <div className="empty-state">
-          <h3>No memorial entries yet.</h3>
+          <h3>{allDeparted.length ? "No one matches that search." : "No memorial entries yet."}</h3>
           <p>
             Adding a death year to a profile places them here automatically.
           </p>
@@ -2004,13 +2052,27 @@ function ProfileModal({
 }
 
 function CreateSpaceModal({
+  existing,
+  onOpenExisting,
   onClose,
   onCreate,
 }: {
+  existing: Space[];
+  onOpenExisting: (slug: string) => void;
   onClose: () => void;
   onCreate: (name: string, year: number, photo: string) => Promise<boolean>;
 }) {
   const [cover, setCover] = useState("");
+  const [spaceName, setSpaceName] = useState("");
+  const similar = spaceName.trim()
+    ? existing
+        .filter(s => s.name.toLowerCase().includes(spaceName.trim().toLowerCase()) ||
+          spaceName.trim().toLowerCase().includes(s.name.toLowerCase()))
+        .slice(0, 4)
+    : [];
+  const sameName = existing.some(
+    s => s.name.trim().toLowerCase() === spaceName.trim().toLowerCase()
+  );
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -2069,9 +2131,37 @@ function CreateSpaceModal({
                 <input
                   required
                   name="spaceName"
+                  value={spaceName}
+                  autoComplete="off"
+                  onChange={e => setSpaceName(e.target.value)}
                   placeholder="e.g. Batch 2026 or Debate Society"
                 />
               </label>
+              {similar.length > 0 && (
+                <div className="community-suggestions" role="status">
+                  <small>
+                    {sameName
+                      ? "A space with this name already exists. Open it instead of creating a duplicate."
+                      : "Similar spaces already exist. Is it one of these?"}
+                  </small>
+                  <ul>
+                    {similar.map(s => (
+                      <li key={s.id}>
+                        <span>
+                          <b>{s.name}</b> · Class of {s.year}
+                        </span>
+                        <button
+                          type="button"
+                          className="button-secondary"
+                          onClick={() => onOpenExisting(s.slug)}
+                        >
+                          Open
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div className="create-form-row">
                 <label>
                   GRADUATION YEAR
@@ -2092,7 +2182,7 @@ function CreateSpaceModal({
                   Private by default. You approve who joins.
                 </span>
               </div>
-              <button type="submit" className="button-primary create-submit">
+              <button type="submit" className="button-primary create-submit" disabled={sameName}>
                 {busy ? "Creating…" : "Create private space"} <ArrowRight size={15} />
               </button>
             </form>

@@ -931,3 +931,46 @@ button.stat-item:focus-visible .stat-arrow {
   color: var(--blue);
   text-decoration: underline;
 }
+
+/* ---------- List search + delete account ---------- */
+.list-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0 14px;
+  height: 44px;
+  max-width: 460px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: #6b7790;
+}
+.list-search input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink);
+}
+.sidebar-delete {
+  margin: 4px 12px 0;
+  padding: 6px 8px;
+  border: 0;
+  background: none;
+  color: #8fa0c6;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.sidebar-delete:hover {
+  color: #ffb4a8;
+}
+.delete-list {
+  margin: 0 0 10px;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}

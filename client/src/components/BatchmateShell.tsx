@@ -62,6 +62,7 @@ export function BatchmateShell({
   schoolHint,
   userName,
   onSignOut,
+  onDeleteAccount,
   children,
 }: {
   path: string;
@@ -78,6 +79,7 @@ export function BatchmateShell({
   schoolHint?: string;
   userName?: string;
   onSignOut?: () => void;
+  onDeleteAccount?: () => void;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -198,6 +200,11 @@ export function BatchmateShell({
               <b>{userName}</b>
               <small>Sign out</small>
             </span>
+          </button>
+        )}
+        {onDeleteAccount && (
+          <button className="sidebar-delete" onClick={onDeleteAccount}>
+            Delete my account
           </button>
         )}
       </aside>
