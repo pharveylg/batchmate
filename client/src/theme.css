@@ -1338,3 +1338,58 @@ textarea[aria-invalid="true"] {
   color: #8a2a20 !important;
   font-weight: 600;
 }
+
+/* ---------- Rooted network maps (batch or section is the root) ---------- */
+.graph-hub {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(0, 23, 75, 0.28);
+  cursor: pointer;
+  font: 700 12px var(--sans);
+  white-space: nowrap;
+}
+.graph-hub small {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 800;
+  text-align: center;
+}
+.graph-hub.hub-selected {
+  box-shadow: 0 0 0 4px rgba(249, 194, 46, 0.4), 0 8px 20px rgba(0, 23, 75, 0.28);
+}
+.graph-hub.node-dim {
+  opacity: 0.35;
+}
+.network-compact .graph-hub {
+  padding: 3px 8px;
+  font-size: 10px;
+  gap: 5px;
+}
+.legend-hub {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--navy);
+  border: 1.5px solid var(--gold);
+  margin-right: 6px;
+}
+.space-map-head p {
+  margin: 4px 0 12px;
+  color: #5a6683;
+}
+.space-map-head h3 {
+  margin: 2px 0 0;
+}

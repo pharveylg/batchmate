@@ -33,7 +33,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
-import { sameName } from "@/lib/names";
+import { buildMapPeople } from "@/lib/mapPeople";
 import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
@@ -336,37 +336,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   };
 
   // The map shows everyone in a space, including members who haven't made a directory profile yet
-  const mapPeople: Person[] = [...peopleData];
-  {
-    const claimed = new Set(peopleData.filter(p => p.claimedBy).map(p => p.claimedBy as string));
-    const seen = new Set<string>();
-    spacesData.forEach(sp => {
-      const year = Number(sp.year);
-      if (!Number.isInteger(year)) return;
-      (data.spaceMembers[sp.id] ?? []).forEach(m => {
-        if (claimed.has(m.userId) || seen.has(m.userId)) return;
-        const batch = `Batch ${year}`;
-        if (peopleData.some(p => p.batch === batch && sameName(p.name, m.name))) return;
-        seen.add(m.userId);
-        mapPeople.push({
-          id: `member:${m.userId}`,
-          name: m.name,
-          nickname: m.name.split(" ")[0],
-          role: "Member · profile not created yet",
-          company: "",
-          batch,
-          year,
-          section: "",
-          city: "",
-          industry: "",
-          image: avatarFor(m.name),
-          initials: m.name.slice(0, 2).toUpperCase(),
-          color: "blue",
-          bio: "",
-        });
-      });
-    });
-  }
+  const mapPeople = buildMapPeople(spacesData, data.spaceMembers, peopleData);
 
   if (!data.loaded) return <LoadingScreen onRetry={data.refresh} />;
   const content =
@@ -2424,7 +2394,7 @@ function BatchSpacePage({
 }) {
   const { people: peopleData, spaces: spacesData, memories } = data;
   const space = spacesData.find(item => item.slug === slug);
-  const [spaceTab, setSpaceTab] = useState<"Members" | "Gallery" | "Reunion planning">(
+  const [spaceTab, setSpaceTab] = useState<"Members" | "Map" | "Gallery" | "Reunion planning">(
     "Members"
   );
   const mship = space ? data.memberships[space.id] : undefined;
@@ -2529,7 +2499,7 @@ function BatchSpacePage({
             )}
           </div>
           <div className="batch-tabs" role="tablist">
-            {(["Members", "Gallery", "Reunion planning"] as const).map(tab => (
+            {(["Members", "Map", "Gallery", "Reunion planning"] as const).map(tab => (
               <button
                 key={tab}
                 role="tab"
@@ -2541,6 +2511,26 @@ function BatchSpacePage({
               </button>
             ))}
           </div>
+          {spaceTab === "Map" && (
+            <section className="home-panel space-map-panel">
+              <div className="space-map-head">
+                <div>
+                  <span className="eyebrow">SECTION MAP</span>
+                  <h3>{space.name}, by section</h3>
+                  <p>
+                    Each section is the root, with its people around it. Members
+                    who haven’t made a profile yet appear without a photo.
+                  </p>
+                </div>
+              </div>
+              <NetworkGraph
+                root="section"
+                people={buildMapPeople([space], data.spaceMembers, peopleData).filter(
+                  p => p.spaceId === space.id && p.batch !== "Faculty"
+                )}
+              />
+            </section>
+          )}
           {spaceTab === "Gallery" && (
             <SpaceGallery
               spaceName={space.name}
