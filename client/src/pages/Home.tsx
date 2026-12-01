@@ -34,6 +34,7 @@ import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
+import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
 import { ListSearch } from "@/components/ListSearch";
 import { FeedbackPage } from "@/components/FeedbackPage";
@@ -225,6 +226,112 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     window.addEventListener("batchmate:copied", copied);
     return () => window.removeEventListener("batchmate:copied", copied);
   }, []);
+  const notifications: AppNotification[] = [];
+  if (community) {
+    if (isOwner) {
+      data.communityRequests
+        .filter(r => r.communityId === community.id)
+        .forEach(r =>
+          notifications.push({
+            id: `join:${r.communityId}:${r.userId}`,
+            kind: "join",
+            title: `${r.name} wants to join`,
+            detail: community.schoolName,
+            to: "/",
+          })
+        );
+    }
+    data.claimRequests
+      .filter(c => peopleData.some(p => p.id === c.personId))
+      .forEach(c =>
+        notifications.push({
+          id: `claim:${c.id}`,
+          kind: "claim",
+          title: `${c.name} claims a profile`,
+          detail: peopleData.find(p => p.id === c.personId)?.name,
+          to: "/",
+        })
+      );
+    data.requests
+      .filter(r => spacesData.some(sp => sp.id === r.spaceId))
+      .forEach(r => {
+        const sp = spacesData.find(x => x.id === r.spaceId)!;
+        notifications.push({
+          id: `space:${r.spaceId}:${r.userId}`,
+          kind: "space",
+          title: `${r.name} asked to join ${sp.name}`,
+          to: `/b/${sp.slug}`,
+        });
+      });
+    if (canAdmin) {
+      const toReview = memoriesData.filter(
+        m => (!m.spaceName || m.isPublic) && m.status === "pending"
+      ).length;
+      if (toReview)
+        notifications.push({
+          id: "photos",
+          kind: "photo",
+          title: `${toReview} photo${toReview === 1 ? "" : "s"} to review`,
+          detail: "Gallery → Memories",
+          to: "/gallery",
+        });
+    }
+  }
+  if (data.isAdmin) {
+    data.renameRequests.forEach(r =>
+      notifications.push({
+        id: `rename:${r.id}`,
+        kind: "rename",
+        title: `Rename request: ${r.currentName}`,
+        detail: `to “${r.newName}”`,
+        to: "/",
+      })
+    );
+    data.feedback
+      .filter(i => !i.mine && i.status === "new")
+      .forEach(i =>
+        notifications.push({
+          id: `fb:${i.id}`,
+          kind: "feedback",
+          title: `New ${i.kind === "feature" ? "feature request" : i.kind === "bug" ? "bug report" : "note"} from ${i.authorName}`,
+          detail: i.message.length > 70 ? `${i.message.slice(0, 70)}…` : i.message,
+          to: "/feedback",
+        })
+      );
+  }
+  // replies to my own notes that I haven't opened yet
+  let seenReplies: string[] = [];
+  try {
+    seenReplies = JSON.parse(window.localStorage.getItem("batchmate-seen-replies") || "[]");
+  } catch {
+    seenReplies = [];
+  }
+  data.feedback
+    .filter(i => i.mine && i.adminReply && !seenReplies.includes(`${i.id}:${i.adminReply}`))
+    .forEach(i =>
+      notifications.push({
+        id: `reply:${i.id}`,
+        kind: "reply",
+        title: "The admin replied to your note",
+        detail: i.adminReply,
+        to: "/feedback",
+      })
+    );
+  const openNotification = (n: AppNotification) => {
+    if (n.kind !== "reply") return;
+    const fb = data.feedback.find(i => `reply:${i.id}` === n.id);
+    if (!fb?.adminReply) return;
+    try {
+      window.localStorage.setItem(
+        "batchmate-seen-replies",
+        JSON.stringify([...seenReplies, `${fb.id}:${fb.adminReply}`].slice(-200))
+      );
+    } catch {
+      /* ignore */
+    }
+    data.refresh();
+  };
+
   if (!data.loaded) return <LoadingScreen onRetry={data.refresh} />;
   const content =
     path === "/" ? (
@@ -443,6 +550,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       userName={auth.name}
       onSignOut={auth.signOut}
       onDeleteAccount={() => setDeleteOpen(true)}
+      notifications={notifications}
+      onOpenNotification={openNotification}
     >
       <OfflineBanner />
       <ErrorBanner message={data.error} onRetry={data.refresh} />

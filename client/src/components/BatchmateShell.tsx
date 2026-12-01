@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 import type { ReactNode } from "react";
 
 const navGroups = [
@@ -63,6 +64,8 @@ export function BatchmateShell({
   userName,
   onSignOut,
   onDeleteAccount,
+  notifications = [],
+  onOpenNotification,
   children,
 }: {
   path: string;
@@ -80,6 +83,8 @@ export function BatchmateShell({
   userName?: string;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
+  notifications?: AppNotification[];
+  onOpenNotification?: (n: AppNotification) => void;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -235,13 +240,13 @@ export function BatchmateShell({
                 <Command size={11} /> K
               </kbd>
             </label>
-            <button
-              className="icon-button notification"
-              aria-label="Notifications"
-            >
-              <Bell size={18} />
-              <i />
-            </button>
+            <NotificationBell
+              items={notifications}
+              onOpenItem={n => {
+                onOpenNotification?.(n);
+                navigate(hrefFor(n.to));
+              }}
+            />
           </div>
         </header>
         <div className="page-content">{children}</div>

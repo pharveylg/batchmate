@@ -1136,3 +1136,106 @@ textarea[aria-invalid="true"] {
 .space-offer-empty p {
   margin: 0 0 10px;
 }
+
+/* ---------- Notification bell ---------- */
+.bell-wrap {
+  position: relative;
+}
+.bell-count {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #d92d20;
+  color: #fff;
+  font: 700 10px/17px var(--sans);
+  text-align: center;
+  border: 2px solid #fff;
+  box-sizing: content-box;
+  transform: scale(0.9);
+}
+.bell-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(360px, 92vw);
+  max-height: 70vh;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px rgba(0, 23, 75, 0.2);
+  z-index: 40;
+}
+.bell-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.bell-head small {
+  color: #6b7790;
+}
+.bell-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+}
+.bell-panel li button {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ink);
+}
+.bell-panel li button:hover,
+.bell-panel li button:focus-visible {
+  background: #f4f6fb;
+}
+.bell-panel li button > span:last-child {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.bell-panel li small {
+  color: #6b7790;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bell-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--gold);
+}
+.bell-feedback .bell-icon,
+.bell-icon.bell-feedback,
+.bell-icon.bell-reply {
+  background: #fff4cc;
+  color: #6a4f00;
+}
+.bell-empty,
+.bell-more {
+  margin: 0;
+  padding: 16px;
+  color: #6b7790;
+}
+.bell-more {
+  padding-top: 0;
+  text-align: center;
+}
