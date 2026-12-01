@@ -1645,3 +1645,14 @@ textarea[aria-invalid="true"] {
 .graph-hub.hub-selected {
   box-shadow: 0 0 0 3px rgba(255, 201, 40, 0.5), 0 0 26px rgba(255, 201, 40, 0.5);
 }
+
+/* In memoriam mark beside names on the maps */
+.node-label small {
+  font-size: 15px;
+  line-height: 1;
+  padding-left: 4px;
+  vertical-align: -1px;
+  color: #f0c85a;
+  text-shadow: 0 0 6px rgba(240, 200, 90, 0.6);
+}
+.network-compact .node-label small { font-size: 11px; }
