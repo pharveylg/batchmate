@@ -1,6 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Check, Flag, Globe2, ImageIcon, Plus, Trash2, X } from "lucide-react";
 import { MemoryUpload } from "@/components/MemoryUpload";
+import { ListSearch } from "@/components/ListSearch";
+import { NoResults } from "@/components/UiStates";
 import { hasUploadedPhoto, publicMemories, type Memory } from "@/data/gallery";
 import type { Person } from "@/data/types";
 import "./gallery.css";
@@ -60,9 +62,15 @@ export default function GalleryPage({
 }) {
   const [tab, setTab] = useState<"Yearbook" | "Memories">("Yearbook");
   const [adding, setAdding] = useState(false);
+  const [yq, setYq] = useState("");
 
   const groups = useMemo(() => {
-    const withPhotos = peopleData.filter(p => hasUploadedPhoto(p.image));
+    const q = yq.trim().toLowerCase();
+    const withPhotos = peopleData.filter(
+      p =>
+        hasUploadedPhoto(p.image) &&
+        (!q || `${p.name} ${p.nickname} ${p.batch} ${p.section}`.toLowerCase().includes(q))
+    );
     const byBatch = new Map<string, Person[]>();
     withPhotos.forEach(p =>
       byBatch.set(p.batch, [...(byBatch.get(p.batch) ?? []), p])
@@ -72,7 +80,11 @@ export default function GalleryPage({
       if (b === "Faculty") return -1;
       return pb[0].year - pa[0].year;
     });
-  }, [peopleData]);
+  }, [peopleData, yq]);
+  const anyPhotos = useMemo(
+    () => peopleData.some(p => hasUploadedPhoto(p.image)),
+    [peopleData]
+  );
 
   const shown = publicMemories(memories, me);
   const queue = isAdmin
@@ -103,7 +115,16 @@ export default function GalleryPage({
             Profile photos of alumni and faculty, grouped by batch. Add a photo
             to a profile from the directory and it appears here.
           </p>
-          {!groups.length ? (
+          {anyPhotos && (
+            <ListSearch
+              value={yq}
+              onChange={setYq}
+              placeholder="Search the yearbook by name, batch or section…"
+            />
+          )}
+          {!groups.length && anyPhotos ? (
+            <NoResults query={yq} noun="yearbook photos" onClear={() => setYq("")} />
+          ) : !groups.length ? (
             <div className="empty-state">
               <div className="empty-icon">
                 <ImageIcon size={24} />

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { CheckCheck, Eye, Send } from "lucide-react";
 import type { FeedbackItem } from "@/hooks/useBatchmateData";
+import { useDraft } from "@/hooks/useDraft";
+import { FieldError } from "@/components/UiStates";
 
 const KIND_LABEL: Record<FeedbackItem["kind"], string> = {
   feature: "Feature request",
@@ -25,7 +27,9 @@ export function FeedbackPage({
   isAdmin,
   onSend,
   onUpdate,
+  onBack,
 }: {
+  onBack?: () => void;
   items: FeedbackItem[];
   isAdmin: boolean;
   onSend: (kind: FeedbackItem["kind"], message: string) => Promise<boolean>;
@@ -36,8 +40,10 @@ export function FeedbackPage({
   ) => void | Promise<unknown>;
 }) {
   const [kind, setKind] = useState<FeedbackItem["kind"]>("feature");
-  const [message, setMessage] = useState("");
+  const [message, setMessage, clearDraft] = useDraft("feedback");
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState("");
   const mine = items.filter(i => i.mine);
   const inbox = items.filter(i => !i.mine || isAdmin);
 
@@ -50,15 +56,40 @@ export function FeedbackPage({
         something? Send it here. Only the admin can read it.
       </p>
 
+      {sent && (
+        <div className="state-success" role="status">
+          <b>Sent. Thank you!</b>
+          <p>The admin has your note. Any reply will show under “Your notes” below.</p>
+          <div className="planner-actions">
+            <button className="button-secondary" onClick={() => setSent(false)}>
+              Send another
+            </button>
+            {onBack && (
+              <button className="button-primary" onClick={onBack}>
+                Back to overview
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       <form
         className="feedback-form"
+        hidden={sent}
+        noValidate
         onSubmit={async e => {
           e.preventDefault();
-          if (message.trim().length < 3) return;
+          if (message.trim().length < 3) {
+            setError("Please write at least a few words so the admin can understand.");
+            return;
+          }
+          setError("");
           setBusy(true);
           const ok = await onSend(kind, message.trim());
           setBusy(false);
-          if (ok) setMessage("");
+          if (ok) {
+            clearDraft();
+            setSent(true);
+          }
         }}
       >
         <div className="feedback-kinds" role="radiogroup" aria-label="Type">
@@ -77,10 +108,14 @@ export function FeedbackPage({
         </div>
         <textarea
           value={message}
-          onChange={e => setMessage(e.target.value)}
+          onChange={e => {
+            setMessage(e.target.value);
+            setError("");
+          }}
           rows={5}
           maxLength={2000}
-          required
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? "feedback-error" : undefined}
           placeholder={
             kind === "feature"
               ? "What would make myBatchMate better for you?"
@@ -89,8 +124,12 @@ export function FeedbackPage({
                 : "Write your note…"
           }
         />
+        <FieldError id="feedback-error" message={error} />
         <div className="feedback-form-foot">
-          <small>{message.length}/2000</small>
+          <small>
+            {message.length}/2000
+            {message ? " · draft saved on this device" : ""}
+          </small>
           <button className="button-primary" type="submit" disabled={busy}>
             <Send size={15} /> {busy ? "Sending…" : "Send"}
           </button>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import type { Memory } from "@/data/gallery";
 import type { Reunion } from "@/data/reunion";
+import { friendlyError } from "@/lib/errors";
 import { avatarFor, slugify, type Person, type Space } from "@/data/types";
 import { supabase } from "@/lib/supabase";
 
@@ -315,7 +316,7 @@ export function useBatchmateData(userId: string) {
       });
       setError("");
     } catch (e: any) {
-      setError(e?.message ?? "Could not load data");
+      setError(friendlyError(e?.message ? e : "We couldn’t load your data. Please try again."));
       setData(d => ({ ...d, loaded: true }));
     }
   }, [userId]);
@@ -346,7 +347,7 @@ export function useBatchmateData(userId: string) {
         await refresh();
         return true;
       } catch (e: any) {
-        toast.error(e?.message ?? "Something went wrong");
+        toast.error(friendlyError(e));
         return false;
       }
     },
@@ -503,6 +504,7 @@ export function useBatchmateData(userId: string) {
       }
       const { error } = await supabase.rpc("delete_my_account");
       if (error) return error.message;
+      try { window.sessionStorage.setItem("batchmate:signing-out", "1"); } catch { /* ignore */ }
       await supabase.auth.signOut({ scope: "local" });
       return null;
     },

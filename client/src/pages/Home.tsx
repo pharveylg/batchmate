@@ -32,6 +32,7 @@ import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
+import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
 import { ListSearch } from "@/components/ListSearch";
 import { FeedbackPage } from "@/components/FeedbackPage";
@@ -222,7 +223,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     window.addEventListener("batchmate:copied", copied);
     return () => window.removeEventListener("batchmate:copied", copied);
   }, []);
-  if (!data.loaded) return <div className="auth-page" />;
+  if (!data.loaded) return <LoadingScreen onRetry={data.refresh} />;
   const content =
     path === "/" ? (
       <WorkflowHome navigate={navigate} />
@@ -240,7 +241,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           const ok = await data.addCommunity(name, slug, category);
           if (!ok) return;
           toast.success("Alumni community created", {
-            description: `Your community is at /${slug}.`,
+            description: `Your community is at /${slug}. Next: create your first batch space.`,
+            action: { label: "Create a batch space", onClick: () => navigate(`/${slug}/spaces`) },
           });
           navigate(`/${slug}`);
         }}
@@ -251,6 +253,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         isAdmin={data.isAdmin}
         onSend={(kind, message) => data.sendFeedback(kind, message, community?.id)}
         onUpdate={data.updateFeedback}
+        onBack={() => communityNavigate("/")}
       />
     ) : path === "/communities" ? (
       <CommunityDirectory
@@ -438,6 +441,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       onSignOut={auth.signOut}
       onDeleteAccount={() => setDeleteOpen(true)}
     >
+      <OfflineBanner />
+      <ErrorBanner message={data.error} onRetry={data.refresh} />
       {content}
       {profile && (
         <ProfileModal
@@ -633,6 +638,7 @@ function SetupCommunity({
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState("");
+  const [slugError, setSlugError] = useState("");
   const { results } = useCommunitySearch(name, search, 2);
   const exact = results.find(
     c => c.name.trim().toLowerCase() === name.trim().toLowerCase()
@@ -661,8 +667,16 @@ function SetupCommunity({
             .trim()
             .toLowerCase();
           if (exact) return;
-          if (submittedName && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(submittedSlug))
-            onSave(submittedName, submittedSlug, category);
+          if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(submittedSlug)) {
+            setSlugError("Use lowercase letters, numbers and single dashes, like st-annes-academy.");
+            return;
+          }
+          if (submittedSlug.length < 2) {
+            setSlugError("The link needs at least 2 characters.");
+            return;
+          }
+          setSlugError("");
+          if (submittedName) onSave(submittedName, submittedSlug, category);
         }}
       >
         <label htmlFor="community-school-name">
@@ -736,6 +750,8 @@ function SetupCommunity({
           <input
             id="community-slug"
             name="communitySlug"
+            aria-invalid={Boolean(slugError)}
+            aria-describedby={slugError ? "slug-error" : undefined}
             required
             maxLength={50}
             pattern="[a-z0-9]+(-[a-z0-9]+)*"
@@ -752,6 +768,7 @@ function SetupCommunity({
             placeholder="school-name"
           />
         </div>
+        <FieldError id="slug-error" message={slugError} />
         <small>
           Your community will have its own address: /
           {slug || "your-school-name"}
@@ -1587,12 +1604,19 @@ function Spaces({
         onChange={setSpaceQuery}
         placeholder="Search batch spaces by name or year…"
       />
-      {!available.length && (
+      {!available.length && spaceQuery.trim() && (
+        <NoResults query={spaceQuery} noun="batch spaces" onClear={() => setSpaceQuery("")}>
+          <button className="button-primary" onClick={onCreate}>
+            <Plus size={16} /> Create “{spaceQuery.trim()}”
+          </button>
+        </NoResults>
+      )}
+      {!available.length && !spaceQuery.trim() && (
         <div className="empty-state">
           <div className="empty-icon">
             <UsersRound size={22} />
           </div>
-          <h3>{spaceQuery.trim() ? "No space matches that search." : "No spaces yet."}</h3>
+          <h3>No spaces yet.</h3>
           <p>Start the first batch or section space for your community.</p>
           <button className="button-primary" onClick={onCreate}>
             <Plus size={16} /> Start a new circle
@@ -1740,6 +1764,13 @@ function Faculty({
           placeholder="Search faculty and staff by name or department…"
         />
       )}
+      {faculty.length > 0 && !shownFaculty.length && (
+        <NoResults query={facultyQuery} noun="faculty or staff" onClear={() => setFacultyQuery("")}>
+          <button className="button-primary" onClick={onAdd}>
+            <Plus size={16} /> Add a faculty
+          </button>
+        </NoResults>
+      )}
       <div className="faculty-grid">
         {shownFaculty.map(person => (
           <button
@@ -1813,9 +1844,12 @@ function Memorials({
           placeholder="Search by name or batch…"
         />
       )}
-      {!departed.length && (
+      {!departed.length && allDeparted.length > 0 && (
+        <NoResults query={memorialQuery} noun="memorial entries" onClear={() => setMemorialQuery("")} />
+      )}
+      {!allDeparted.length && (
         <div className="empty-state">
-          <h3>{allDeparted.length ? "No one matches that search." : "No memorial entries yet."}</h3>
+          <h3>No memorial entries yet.</h3>
           <p>
             Adding a death year to a profile places them here automatically.
           </p>
@@ -1896,6 +1930,7 @@ function ProfileModal({
 }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
+  const [msgError, setMsgError] = useState("");
   return (
     <div
       className="modal-backdrop"
@@ -2016,9 +2051,10 @@ function ProfileModal({
                 e.preventDefault();
                 const url = normalizeMessenger(draft);
                 if (url === null) {
-                  toast.error("That doesn't look like a Facebook or Messenger link.");
+                  setMsgError("That doesn’t look like a Facebook or Messenger link. Try facebook.com/yourname or m.me/yourname.");
                   return;
                 }
+                setMsgError("");
                 await onSaveMessenger(url || null);
                 setEditing(false);
               }}
@@ -2027,11 +2063,17 @@ function ProfileModal({
                 MESSENGER OR FACEBOOK LINK (OPT-IN)
                 <input
                   value={draft}
-                  onChange={e => setDraft(e.target.value)}
+                  aria-invalid={Boolean(msgError)}
+                  aria-describedby={msgError ? "messenger-error" : undefined}
+                  onChange={e => {
+                    setDraft(e.target.value);
+                    setMsgError("");
+                  }}
                   placeholder="facebook.com/yourname or m.me/yourname"
                   autoFocus
                 />
               </label>
+              <FieldError id="messenger-error" message={msgError} />
               <small>{MESSENGER_HELP} Leave it empty to remove it.</small>
               <div className="planner-actions">
                 <button type="submit" className="button-primary">Save</button>
@@ -2615,6 +2657,7 @@ function AddClassmateModal({
 }) {
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState("");
+  const [messengerError, setMessengerError] = useState("");
   const [allowSeparate, setAllowSeparate] = useState(false);
   const [linked, setLinked] = useState(false);
   const duplicate = peopleData.find(
@@ -2651,9 +2694,10 @@ function AddClassmateModal({
             const form = new FormData(event.currentTarget);
             const messenger = normalizeMessenger(String(form.get("messenger") || ""));
             if (messenger === null) {
-              toast.error("That doesn't look like a Facebook or Messenger link.");
+              setMessengerError("That doesn’t look like a Facebook or Messenger link. Try facebook.com/yourname or m.me/yourname, or leave it empty.");
               return;
             }
+            setMessengerError("");
             const fullName = String(form.get("fullName")).trim();
             const year = Number(form.get("batchYear"));
             const deathYear = Number(form.get("deathYear")) || undefined;
@@ -2830,8 +2874,12 @@ function AddClassmateModal({
             MESSENGER OR FACEBOOK LINK (OPT-IN)
             <input
               name="messenger"
+              aria-invalid={Boolean(messengerError)}
+              aria-describedby={messengerError ? "add-messenger-error" : undefined}
+              onChange={() => setMessengerError("")}
               placeholder="Optional · facebook.com/name or m.me/name"
             />
+            <FieldError id="add-messenger-error" message={messengerError} />
           </label>
           {duplicate && !allowSeparate ? (
             <button

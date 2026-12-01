@@ -974,3 +974,112 @@ button.stat-item:focus-visible .stat-arrow {
   display: grid;
   gap: 4px;
 }
+
+/* ---------- UI states ---------- */
+.loading-screen {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  background: var(--paper);
+  color: #4b5873;
+  padding: 24px;
+}
+.loading-screen img {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  box-shadow: 0 10px 26px rgba(0, 23, 75, 0.25);
+  animation: loading-bob 1.6s ease-in-out infinite;
+}
+.loading-bar {
+  width: 180px;
+  height: 5px;
+  border-radius: 999px;
+  background: #dfe5f3;
+  overflow: hidden;
+}
+.loading-bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--gold);
+  animation: loading-slide 1.2s ease-in-out infinite;
+}
+.loading-slow {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  max-width: 320px;
+}
+@keyframes loading-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes loading-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen img,
+  .loading-bar span {
+    animation: none;
+  }
+}
+.state-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.state-banner > div {
+  flex: 1;
+}
+.state-offline {
+  background: #eef2fb;
+  border: 1px solid #c7d2ec;
+  color: #2d3d63;
+}
+.state-error {
+  background: #fdeceb;
+  border: 1px solid #f3b9b4;
+  color: #7a1c14;
+}
+.state-success {
+  margin-top: 18px;
+  padding: 18px 20px;
+  border-radius: var(--radius-card);
+  background: #e9f7ef;
+  border: 1px solid #bfe6cf;
+  color: #14562f;
+}
+.state-success p {
+  margin: 4px 0 12px;
+}
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: #b3261e;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-size: 12.5px;
+}
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: #b3261e !important;
+  box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.12);
+}
+.no-results-tips {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  text-align: left;
+  color: #5a6683;
+  display: grid;
+  gap: 4px;
+}

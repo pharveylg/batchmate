@@ -1,6 +1,8 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
+import { FieldError } from "@/components/UiStates";
+import { friendlyError } from "@/lib/errors";
 import "@/pages/reunion.css";
 
 export type AuthInfo = { userId: string; email: string; name: string; signOut: () => void };
@@ -10,13 +12,28 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const hadSession = useRef(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setReady(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      // a sign-out nobody asked for means the session expired
+      if (event === "SIGNED_OUT" && hadSession.current) {
+        let manual = false;
+        try {
+          manual = Boolean(window.sessionStorage.getItem("batchmate:signing-out"));
+          window.sessionStorage.removeItem("batchmate:signing-out");
+        } catch { /* ignore */ }
+        if (!manual) setExpired(true);
+      }
+      hadSession.current = Boolean(next);
+      if (next) setExpired(false);
+      setSession(next);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -56,7 +73,16 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
     );
   }
   if (!ready) return <div className="auth-page" />;
-  if (!session) return <SignIn />;
+  if (!session)
+    return (
+      <SignIn
+        notice={
+          expired
+            ? "Your session expired. Please sign in again. Anything you were typing is saved as a draft on this device."
+            : ""
+        }
+      />
+    );
   if (!profileReady) return <div className="auth-page" />;
 
   return (
@@ -68,13 +94,18 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
           (session.user.user_metadata?.display_name as string | undefined) ||
           session.user.email?.split("@")[0] ||
           "Member",
-        signOut: () => supabase.auth.signOut(),
+        signOut: () => {
+          try { window.sessionStorage.setItem("batchmate:signing-out", "1"); } catch { /* ignore */ }
+          return supabase.auth.signOut();
+        },
       })}
     </>
   );
 }
 
-function SignIn() {
+function SignIn({ notice = "" }: { notice?: string }) {
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -89,6 +120,8 @@ function SignIn() {
           setBusy(true);
           setError("");
           setMessage("");
+          setEmailError("");
+          setPasswordError("");
           const f = new FormData(event.currentTarget);
           const email = String(f.get("email") ?? "").trim();
           const password = String(f.get("password") ?? "");
@@ -116,11 +149,21 @@ function SignIn() {
             }
           } catch (e: any) {
             const msg: string = e?.message ?? "Something went wrong";
-            setError(
-              /rate limit/i.test(msg)
-                ? "Too many confirmation emails were sent in the last hour. Please try again in a little while, or ask the admin for help."
-                : msg
-            );
+            if (/invalid login credentials/i.test(msg)) {
+              setPasswordError("That email and password don’t match. Check them, or use “Forgot password” below.");
+            } else if (/already (registered|been registered)|user already/i.test(msg)) {
+              setEmailError("This email already has an account. Sign in instead, or reset your password.");
+            } else if (/password/i.test(msg) && /(weak|short|least|characters)/i.test(msg)) {
+              setPasswordError(msg);
+            } else if (/valid email|invalid email|email address.*invalid/i.test(msg)) {
+              setEmailError("Please enter a valid email address.");
+            } else if (/not confirmed/i.test(msg)) {
+              setEmailError("This email isn’t confirmed yet. Open the confirmation message we sent, or sign in with Google.");
+            } else if (/rate limit/i.test(msg)) {
+              setError("Too many confirmation emails were sent in the last hour. Please try again in a little while, or sign in with Google.");
+            } else {
+              setError(friendlyError(msg));
+            }
           } finally {
             setBusy(false);
           }
@@ -165,6 +208,7 @@ function SignIn() {
             </div>
           </>
         )}
+        {notice && <p className="auth-error" role="alert">{notice}</p>}
         {mode === "up" && (
           <label>
             YOUR NAME
@@ -173,7 +217,16 @@ function SignIn() {
         )}
         <label>
           EMAIL
-          <input name="email" type="email" required autoComplete="email" />
+          <input
+            name="email"
+            type="email"
+            required
+            autoComplete="email"
+            aria-invalid={Boolean(emailError)}
+            aria-describedby={emailError ? "auth-email-error" : undefined}
+            onChange={() => setEmailError("")}
+          />
+          <FieldError id="auth-email-error" message={emailError} />
         </label>
         {mode !== "reset" && (
           <label>
@@ -184,7 +237,11 @@ function SignIn() {
               required
               minLength={8}
               autoComplete={mode === "up" ? "new-password" : "current-password"}
+              aria-invalid={Boolean(passwordError)}
+              aria-describedby={passwordError ? "auth-password-error" : undefined}
+              onChange={() => setPasswordError("")}
             />
+            <FieldError id="auth-password-error" message={passwordError} />
           </label>
         )}
         {error && <p className="auth-error">{error}</p>}
