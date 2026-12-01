@@ -9,11 +9,14 @@ export function SpaceAdmins({
   members,
   meId,
   canManage,
+  withProfile,
   onSetRole,
 }: {
   members: SpaceMember[];
   meId: string;
   canManage: boolean;
+  /** user ids that have claimed a directory profile */
+  withProfile: Set<string>;
   onSetRole: (userId: string, role: "organizer" | "member") => void | Promise<unknown>;
 }) {
   const [q, setQ] = useState("");
@@ -54,6 +57,11 @@ export function SpaceAdmins({
               <span className="space-admin-name">
                 <b>{m.name}</b>
                 {m.userId === meId && <small>You</small>}
+                {!withProfile.has(m.userId) && (
+                  <small className="no-profile-tag" title="Not in the directory, Yearbook or map until they create a profile">
+                    No profile yet
+                  </small>
+                )}
               </span>
               {m.role === "organizer" && <span className="space-admin-badge">Admin</span>}
               {canManage && (

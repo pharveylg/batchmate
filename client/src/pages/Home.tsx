@@ -2531,6 +2531,7 @@ function BatchSpacePage({
             members={data.spaceMembers[space.id] ?? []}
             meId={me}
             canManage={canModerate}
+            withProfile={new Set(peopleData.filter(p => p.claimedBy).map(p => p.claimedBy as string))}
             onSetRole={(userId, role) => data.setSpaceRole(space.id, userId, role)}
           />
           {isOrganizer && requests.length > 0 && (

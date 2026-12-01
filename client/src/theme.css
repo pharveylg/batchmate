@@ -1330,3 +1330,11 @@ textarea[aria-invalid="true"] {
   background: #fff4cc;
   color: #6a4f00;
 }
+
+.no-profile-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fdeceb;
+  color: #8a2a20 !important;
+  font-weight: 600;
+}
