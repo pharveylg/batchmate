@@ -24,6 +24,7 @@ import {
   Search,
   ShieldCheck,
   Sparkles,
+  Trash2,
   UsersRound,
   X,
 } from "lucide-react";
@@ -536,6 +537,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         faculty={facultyData}
         setProfile={setProfile}
         onAdd={() => setFacultyOpen(true)}
+        canRemove={p => canAdmin || p.createdBy === auth.userId}
+        onRemove={p => data.removePerson(p.id, p.name)}
       />
     ) : routePath === "/memorials" ? (
       <Memorials setProfile={setProfile} peopleData={peopleData} />
@@ -1906,10 +1909,14 @@ function Faculty({
   faculty,
   setProfile,
   onAdd,
+  canRemove,
+  onRemove,
 }: {
   faculty: Person[];
   setProfile: (p: Person) => void;
   onAdd: () => void;
+  canRemove: (p: Person) => boolean;
+  onRemove: (p: Person) => void | Promise<unknown>;
 }) {
   const [facultyQuery, setFacultyQuery] = useState("");
   const shownFaculty = faculty.filter(p =>
@@ -1997,21 +2004,36 @@ function Faculty({
       )}
       <div className="faculty-grid">
         {shownFaculty.map(person => (
-          <button
-            key={person.id}
-            className="faculty-card"
-            onClick={() => setProfile(person)}
-          >
-            <img src={person.image} alt="" />
-            <div className="faculty-card-info">
-              <span className="faculty-service">
-                {person.service} <i>·</i> {person.department}
-              </span>
-              <h3>{person.name}</h3>
-              <p>{person.role}</p>
-            </div>
-            <ArrowUpRight className="faculty-arrow" size={18} />
-          </button>
+          <div key={person.id} className="faculty-card-wrap">
+            <button className="faculty-card" onClick={() => setProfile(person)}>
+              <img src={person.image} alt="" />
+              <div className="faculty-card-info">
+                <span className="faculty-service">
+                  {person.service} <i>·</i> {person.department}
+                </span>
+                <h3>{person.name}</h3>
+                <p>{person.role}</p>
+              </div>
+              <ArrowUpRight className="faculty-arrow" size={18} />
+            </button>
+            {canRemove(person) && (
+              <button
+                className="faculty-remove"
+                aria-label={`Remove ${person.name}`}
+                title="Remove from faculty & staff"
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      `Remove ${person.name} from faculty & staff? Batchmates who named them as an adviser will keep the name, but they will no longer appear on the list or the map.`
+                    )
+                  )
+                    onRemove(person);
+                }}
+              >
+                <Trash2 size={14} />
+              </button>
+            )}
+          </div>
         ))}
       </div>
       <div className="tribute-strip">

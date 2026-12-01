@@ -1574,3 +1574,9 @@ textarea[aria-invalid="true"] {
 .graph-footer .graph-legend { position: static; padding: 0; background: none; border: 0; border-radius: 0; flex-wrap: wrap; row-gap: 4px; font-size: 11px; color: #6b7790; }
 .graph-footer .graph-hint { position: static; padding: 0; background: none; border: 0; font-size: 11px; color: #8792a4; }
 .network-compact .graph-footer .graph-legend { font-size: 10px; gap: 8px; }
+
+/* Remove a faculty or staff entry */
+.faculty-card-wrap { position: relative; }
+.faculty-card-wrap > .faculty-card { width: 100%; }
+.faculty-remove { position: absolute; top: 8px; right: 8px; z-index: 2; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid #e3e6ee; border-radius: 999px; background: #fff; color: #9b4b4b; cursor: pointer; opacity: 0.75; }
+.faculty-remove:hover, .faculty-remove:focus-visible { opacity: 1; background: #fdeeee; }

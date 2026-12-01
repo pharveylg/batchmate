@@ -624,6 +624,17 @@ export function useBatchmateData(userId: string) {
                 : "Your profile is ready. Your batch space will review your request."
         );
       }),
+    /** Takes a faculty or staff entry off the school's lists (kept in history, not shown). */
+    removePerson: (personId: string, name: string) =>
+      run(async () => {
+        const { data: rows, error } = await supabase
+          .from("people")
+          .update({ deleted_at: new Date().toISOString() })
+          .eq("id", personId)
+          .select("id");
+        if (error) throw error;
+        if (!rows?.length) throw new Error("You don’t have permission to remove this entry.");
+      }, `${name} was removed`),
     setSpaceRole: (spaceId: string, userId: string, role: "organizer" | "member") =>
       run(async () => {
         const { error } = await supabase.rpc("set_space_role", { p_space: spaceId, p_user: userId, p_role: role });
