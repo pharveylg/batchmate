@@ -282,6 +282,13 @@ function SignIn({ notice = "" }: { notice?: string }) {
             <FieldError id="auth-password-error" message={passwordError} />
           </label>
         )}
+        {mode === "up" && (
+          <p className="auth-note">
+            Heads up: whoever first sets up a school community becomes its owner, and
+            whoever first creates a batch space becomes that space’s admin. You’ll be
+            told when that’s you.
+          </p>
+        )}
         {error && <p className="auth-error">{error}</p>}
         {message && <p className="auth-message">{message}</p>}
         <button className="button-primary" disabled={busy} type="submit">

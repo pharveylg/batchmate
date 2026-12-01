@@ -459,6 +459,7 @@ export function useBatchmateData(userId: string) {
           .insert({ name: name.trim(), slug: slugify(name), grad_year: year, community_id: communityId, cover_path });
         if (error)
           throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
+        toast.success(`You’re now the admin of ${name.trim()}. You approve who joins and can nominate other admins from its Members tab.`, { duration: 9000 });
       }),
     requestCommunityRename: (communityId: string, name: string) =>
       run(async () => {
@@ -482,6 +483,7 @@ export function useBatchmateData(userId: string) {
           .insert({ name: name.trim(), slug, category, created_by: userId });
         if (error)
           throw error.code === "23505" ? new Error("That community link is already in use.") : error;
+        toast.success(`You’re now the owner of ${name.trim()}. You approve members and can publish it in the directory.`, { duration: 9000 });
       }),
     setSpacePhoto: (spaceId: string, photo: string) =>
       run(async () => {
