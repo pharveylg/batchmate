@@ -1239,3 +1239,11 @@ textarea[aria-invalid="true"] {
   padding-top: 0;
   text-align: center;
 }
+
+.faculty-picker-hint {
+  display: block;
+  margin-top: 4px;
+  color: #6b7790;
+  font-weight: 400;
+  letter-spacing: 0;
+}

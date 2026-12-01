@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { PhotoField } from "@/components/PhotoField";
+import { FacultyPicker } from "@/components/FacultyPicker";
 import { avatarFor, type Person } from "@/data/types";
 
 export type ProfileEdits = {
@@ -23,10 +24,12 @@ const DEFAULT_ROLES = new Set(["Alumni member", "Faculty & Staff"]);
 
 export function EditProfileModal({
   person,
+  facultyList,
   onSave,
   onClose,
 }: {
   person: Person;
+  facultyList: Person[];
   onSave: (edits: ProfileEdits) => Promise<boolean>;
   onClose: () => void;
 }) {
@@ -34,6 +37,7 @@ export function EditProfileModal({
   const hasPhoto = !person.image.startsWith("data:image/svg+xml");
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
+  const [mentor, setMentor] = useState(person.mentor ?? "");
   const shown = photo === undefined ? (hasPhoto ? person.image : "") : photo;
   const val = (v: unknown) => String(v ?? "").trim();
   return (
@@ -69,7 +73,7 @@ export function EditProfileModal({
               role: val(f.get("role")),
               company: val(f.get("company")),
               bio: val(f.get("bio")),
-              mentor: val(f.get("mentor")),
+              mentor: val(mentor),
               department: val(f.get("department")),
               service: val(f.get("service")),
               photo,
@@ -149,7 +153,7 @@ export function EditProfileModal({
           ) : (
             <label>
               ADVISER OR MENTOR
-              <input name="mentor" maxLength={120} defaultValue={person.mentor ?? ""} />
+              <FacultyPicker value={mentor} onChange={setMentor} faculty={facultyList} />
             </label>
           )}
           <label>

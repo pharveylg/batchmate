@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import type { Memory } from "@/data/gallery";
 import type { Reunion } from "@/data/reunion";
 import { friendlyError } from "@/lib/errors";
+import { sameName } from "@/lib/names";
 import { avatarFor, slugify, type Person, type Space } from "@/data/types";
 import { supabase } from "@/lib/supabase";
 
@@ -363,6 +364,24 @@ export function useBatchmateData(userId: string) {
     return byName;
   }, [data.reunionsById, spaceById]);
 
+  /**
+   * Finds the faculty member in this community, or adds them quietly when they
+   * aren't there yet. Returns the name to store.
+   */
+  const ensureFaculty = async (communityId: string, rawName: string): Promise<string | null> => {
+    const name = rawName.trim().replace(/\s+/g, " ");
+    if (!name) return null;
+    const existing = data.people.find(
+      p => p.batch === "Faculty" && p.communityId === communityId && sameName(p.name, name)
+    );
+    if (existing) return existing.name;
+    const { error } = await supabase
+      .from("people")
+      .insert({ kind: "faculty", full_name: name, community_id: communityId });
+    if (error) throw error;
+    return name;
+  };
+
   const actions = {
     refresh,
     addPerson: (person: Person, opts: { photo?: string; contact?: string; messenger?: string; communityId: string }) =>
@@ -374,6 +393,7 @@ export function useBatchmateData(userId: string) {
         if (!faculty && !space)
           throw new Error(`Create the Batch ${person.year} space first, then add the classmate to it.`);
         const photo_path = opts.photo ? await uploadDataUrl("batchmate-avatars", userId, opts.photo) : null;
+        const mentorName = faculty ? person.mentor || null : await ensureFaculty(opts.communityId, person.mentor ?? "");
         const { data: row, error } = await supabase
           .from("people")
           .insert({
@@ -384,7 +404,7 @@ export function useBatchmateData(userId: string) {
             community_id: opts.communityId,
             batch_year: person.year,
             section: person.section || null,
-            adviser: person.mentor || null,
+            adviser: mentorName,
             city: person.city || null,
             industry: person.industry || null,
             department: person.department || null,
@@ -482,7 +502,11 @@ export function useBatchmateData(userId: string) {
           role_title: e.role || null,
           company: e.company || null,
           bio: e.bio || null,
-          adviser: e.mentor || null,
+          adviser: await (async () => {
+            const cur = data.people.find(p => p.id === personId);
+            if (!e.mentor.trim() || !cur?.communityId || cur.batch === "Faculty") return e.mentor || null;
+            return ensureFaculty(cur.communityId, e.mentor);
+          })(),
           department: e.department || null,
           service: e.service || null,
         };
@@ -529,17 +553,19 @@ export function useBatchmateData(userId: string) {
       }),
     /** Makes my own profile in this community, claims it, and asks to join my batch's spaces. */
     createMyProfile: (
-      input: { name: string; year: number; section: string; city: string; photo?: string; joinSpaceIds: string[] },
+      input: { name: string; year: number; section: string; city: string; mentor?: string; photo?: string; joinSpaceIds: string[] },
       communityId: string
     ) =>
       run(async () => {
         const space = data.spaces.find(s => s.communityId === communityId && s.year === String(input.year));
         if (!space) throw new Error(`Create the Batch ${input.year} space first.`);
         const photo_path = input.photo ? await uploadDataUrl("batchmate-avatars", userId, input.photo) : null;
+        const mentorName = await ensureFaculty(communityId, input.mentor ?? "");
         const { data: row, error } = await supabase
           .from("people")
           .insert({
             kind: "alumni",
+            adviser: mentorName,
             full_name: input.name,
             nickname: input.name.split(" ")[0] || null,
             space_id: space.id,

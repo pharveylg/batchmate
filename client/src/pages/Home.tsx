@@ -33,6 +33,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
+import { FacultyPicker } from "@/components/FacultyPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -586,6 +587,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       {createMineOpen && community && (
         <CreateMyProfileModal
           defaultName={auth.name}
+          faculty={facultyData}
           peopleData={peopleData}
           spaces={spacesData}
           memberships={data.memberships}
@@ -607,6 +609,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       {profile && editingProfile && (
         <EditProfileModal
           person={data.people.find(p => p.id === profile.id) ?? profile}
+          facultyList={facultyData}
           onSave={edits => data.updatePerson(profile.id, edits)}
           onClose={() => setEditingProfile(false)}
         />
@@ -632,6 +635,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       )}
       {addOpen && (
         <AddClassmateModal
+          faculty={facultyData}
           peopleData={peopleData}
           onOpenExisting={person => {
             setAddOpen(false);
@@ -2774,11 +2778,13 @@ function AddFacultyModal({
 }
 
 function AddClassmateModal({
+  faculty,
   peopleData,
   onOpenExisting,
   onClose,
   onCreate,
 }: {
+  faculty: Person[];
   peopleData: Person[];
   onOpenExisting: (person: Person) => void;
   onClose: () => void;
@@ -2789,6 +2795,7 @@ function AddClassmateModal({
 }) {
   const [name, setName] = useState("");
   const [photo, setPhoto] = useState("");
+  const [mentorName, setMentorName] = useState("");
   const [messengerError, setMessengerError] = useState("");
   const [allowSeparate, setAllowSeparate] = useState(false);
   const [linked, setLinked] = useState(false);
@@ -2952,7 +2959,7 @@ function AddClassmateModal({
             </label>
             <label>
               ADVISER / MENTOR
-              <input name="mentor" placeholder="Optional" />
+              <FacultyPicker value={mentorName} onChange={setMentorName} faculty={faculty} />
             </label>
           </div>
           <div className="create-form-row">

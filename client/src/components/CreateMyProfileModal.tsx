@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { ArrowRight, UsersRound, X } from "lucide-react";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
+import { FacultyPicker } from "@/components/FacultyPicker";
 import { FieldError } from "@/components/UiStates";
 import { avatarFor, type Person, type Space } from "@/data/types";
 
@@ -10,6 +11,7 @@ export type MyProfileInput = {
   year: number;
   section: string;
   city: string;
+  mentor: string;
   photo?: string;
   joinSpaceIds: string[];
 };
@@ -19,6 +21,7 @@ type Membership = { role: string; status: string } | undefined;
 /** One step: make my own profile, and join the spaces for my batch. */
 export function CreateMyProfileModal({
   defaultName,
+  faculty,
   peopleData,
   spaces,
   memberships,
@@ -28,6 +31,7 @@ export function CreateMyProfileModal({
   onClose,
 }: {
   defaultName: string;
+  faculty: Person[];
   peopleData: Person[];
   spaces: Space[];
   memberships: Record<string, Membership>;
@@ -39,6 +43,7 @@ export function CreateMyProfileModal({
   const [name, setName] = useState(defaultName);
   const [yearText, setYearText] = useState("");
   const [photo, setPhoto] = useState("");
+  const [mentor, setMentor] = useState("");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
   const [skipped, setSkipped] = useState<Record<string, boolean>>({});
@@ -91,6 +96,7 @@ export function CreateMyProfileModal({
               year,
               section: String(f.get("section") ?? "").trim(),
               city: String(f.get("city") ?? "").trim(),
+              mentor: mentor.trim(),
               photo: photo || undefined,
               joinSpaceIds: matching
                 .filter(s => wants(s.id) && !memberships[s.id])
@@ -140,6 +146,10 @@ export function CreateMyProfileModal({
           <label>
             CITY
             <input name="city" maxLength={120} placeholder="Optional" />
+          </label>
+          <label>
+            ADVISER OR FAVORITE TEACHER
+            <FacultyPicker value={mentor} onChange={setMentor} faculty={faculty} />
           </label>
 
           {validYear && (
