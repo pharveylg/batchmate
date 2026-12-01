@@ -21,6 +21,7 @@ export type Person = {
   service?: string;
   department?: string;
   spaceId?: string;
+  communityId?: string;
 };
 
 export type Space = {

@@ -64,6 +64,7 @@ function toPerson(r: Row, url?: string): Person {
     service: r.service ?? undefined,
     department: r.department ?? undefined,
     spaceId: r.space_id ?? undefined,
+    communityId: r.community_id ?? undefined,
   };
 }
 
@@ -75,7 +76,7 @@ type Data = {
   spaces: Space[];
   memories: Memory[];
   reunionsById: Record<string, Reunion>;
-  homecoming: Reunion | null;
+  homecomingBy: Record<string, Reunion>;
   memberships: Record<string, Membership>;
   requests: JoinRequest[];
 };
@@ -88,7 +89,7 @@ const EMPTY: Data = {
   spaces: [],
   memories: [],
   reunionsById: {},
-  homecoming: null,
+  homecomingBy: {},
   memberships: {},
   requests: [],
 };
@@ -107,7 +108,7 @@ export function useBatchmateData(userId: string) {
           supabase.from("space_members").select("*"),
           supabase.from("memories").select("*").is("deleted_at", null).order("created_at", { ascending: false }).limit(500),
           supabase.from("reunions").select("*"),
-          supabase.from("homecoming").select("*").eq("id", 1).maybeSingle(),
+          supabase.from("homecoming").select("*"),
           supabase.rpc("am_i_admin"),
           supabase.from("communities").select("*").order("created_at", { ascending: true }),
         ]);
@@ -122,6 +123,10 @@ export function useBatchmateData(userId: string) {
       const memoryUrls = await signUrls(
         "batchmate-memories",
         (memoriesQ.data ?? []).map(r => r.photo_path)
+      );
+      const coverUrls = await signUrls(
+        "batchmate-avatars",
+        (spacesQ.data ?? []).map(r => r.cover_path).filter(Boolean)
       );
 
       const members = (membersQ.data ?? []) as Row[];
@@ -142,7 +147,7 @@ export function useBatchmateData(userId: string) {
         published: s.published,
         communityId: s.community_id,
         tint: "blue",
-        image: "",
+        image: s.cover_path ? coverUrls[s.cover_path] ?? "" : "",
         tag: "",
       }));
       const spaceName = Object.fromEntries(spaces.map(s => [s.id, s.name]));
@@ -182,13 +187,18 @@ export function useBatchmateData(userId: string) {
           year: m.year ?? undefined,
           spaceName: m.space_id ? spaceName[m.space_id] : undefined,
           spaceId: m.space_id ?? undefined,
+          communityId: m.community_id ?? undefined,
           isPublic: m.is_public,
           createdAt: new Date(m.created_at).getTime(),
           status: m.status,
           createdBy: m.created_by,
         })),
         reunionsById,
-        homecoming: (homeQ.data?.data as Reunion | undefined) && Object.keys(homeQ.data!.data).length ? (homeQ.data!.data as Reunion) : null,
+        homecomingBy: Object.fromEntries(
+          (homeQ.data ?? [])
+            .filter(h => h.data && Object.keys(h.data).length)
+            .map(h => [h.community_id, h.data as Reunion])
+        ),
         memberships,
         requests,
       });
@@ -230,10 +240,14 @@ export function useBatchmateData(userId: string) {
 
   const actions = {
     refresh,
-    addPerson: (person: Person, opts: { photo?: string; contact?: string }) =>
+    addPerson: (person: Person, opts: { photo?: string; contact?: string; communityId: string }) =>
       run(async () => {
         const faculty = person.batch === "Faculty";
-        const space = faculty ? undefined : data.spaces.find(s => s.year === String(person.year));
+        const space = faculty
+          ? undefined
+          : data.spaces.find(s => s.communityId === opts.communityId && s.year === String(person.year));
+        if (!faculty && !space)
+          throw new Error(`Create the Batch ${person.year} space first, then add the classmate to it.`);
         const photo_path = opts.photo ? await uploadDataUrl("batchmate-avatars", userId, opts.photo) : null;
         const { data: row, error } = await supabase
           .from("people")
@@ -242,6 +256,7 @@ export function useBatchmateData(userId: string) {
             full_name: person.name,
             nickname: person.nickname || null,
             space_id: space?.id ?? null,
+            community_id: opts.communityId,
             batch_year: person.year,
             section: person.section || null,
             adviser: person.mentor || null,
@@ -266,11 +281,12 @@ export function useBatchmateData(userId: string) {
           if (ce) throw ce;
         }
       }),
-    addSpace: (name: string, year: number, communityId: string) =>
+    addSpace: (name: string, year: number, communityId: string, photo?: string) =>
       run(async () => {
+        const cover_path = photo ? await uploadDataUrl("batchmate-avatars", userId, photo) : null;
         const { error } = await supabase
           .from("spaces")
-          .insert({ name: name.trim(), slug: slugify(name), grad_year: year, community_id: communityId });
+          .insert({ name: name.trim(), slug: slugify(name), grad_year: year, community_id: communityId, cover_path });
         if (error)
           throw error.code === "23505" ? new Error("A space with that name already exists.") : error;
       }),
@@ -282,6 +298,12 @@ export function useBatchmateData(userId: string) {
         if (error)
           throw error.code === "23505" ? new Error("That community link is already in use.") : error;
       }),
+    setSpacePhoto: (spaceId: string, photo: string) =>
+      run(async () => {
+        const cover_path = photo ? await uploadDataUrl("batchmate-avatars", userId, photo) : null;
+        const { error } = await supabase.from("spaces").update({ cover_path }).eq("id", spaceId);
+        if (error) throw error;
+      }, "Space photo updated"),
     setPublished: (spaceId: string, published: boolean) =>
       run(async () => {
         const { error } = await supabase.from("spaces").update({ published }).eq("id", spaceId);
@@ -300,28 +322,29 @@ export function useBatchmateData(userId: string) {
         const { error } = await q.eq("space_id", req.spaceId).eq("user_id", req.userId);
         if (error) throw error;
       }),
-    saveReunion: (spaceName: string, next: Reunion | null) =>
+    saveReunion: (spaceId: string, next: Reunion | null) =>
       run(async () => {
-        const space = data.spaces.find(s => s.name === spaceName);
+        const space = data.spaces.find(s => s.id === spaceId);
         if (!space) throw new Error("Space not found");
         const { error } = next
           ? await supabase.from("reunions").upsert({ space_id: space.id, data: next, updated_at: new Date().toISOString() })
           : await supabase.from("reunions").delete().eq("space_id", space.id);
         if (error) throw error;
       }),
-    saveHomecoming: (next: Reunion | null) =>
+    saveHomecoming: (communityId: string, next: Reunion | null) =>
       run(async () => {
         const { error } = next
-          ? await supabase.from("homecoming").upsert({ id: 1, data: next, updated_at: new Date().toISOString() })
-          : await supabase.from("homecoming").delete().eq("id", 1);
+          ? await supabase.from("homecoming").upsert({ community_id: communityId, data: next, updated_at: new Date().toISOString() })
+          : await supabase.from("homecoming").delete().eq("community_id", communityId);
         if (error) throw error;
       }),
-    addMemory: (m: Memory) =>
+    addMemory: (m: Memory, communityId: string) =>
       run(async () => {
-        const space = m.spaceName ? data.spaces.find(s => s.name === m.spaceName) : undefined;
+        const space = m.spaceName ? data.spaces.find(s => s.communityId === communityId && s.name === m.spaceName) : undefined;
         const photo_path = await uploadDataUrl("batchmate-memories", userId, m.image);
         const { error } = await supabase.from("memories").insert({
           space_id: space?.id ?? null,
+          community_id: communityId,
           photo_path,
           note: m.note,
           title: m.title ?? null,

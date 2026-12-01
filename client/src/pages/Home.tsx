@@ -28,6 +28,7 @@ import {
 import { BatchmateShell } from "@/components/BatchmateShell";
 import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
+import { CoverChange, CoverField } from "@/components/CoverField";
 import { ReunionPlanner } from "@/components/ReunionPlanner";
 import { useBatchmateData } from "@/hooks/useBatchmateData";
 import type { AuthInfo } from "@/components/AuthGate";
@@ -128,7 +129,20 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   const [createOpen, setCreateOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [facultyOpen, setFacultyOpen] = useState(false);
-  const peopleData = data.people;
+  const inCommunity = <T extends { communityId?: string }>(list: T[]) =>
+    community ? list.filter(x => x.communityId === community.id) : list;
+  const peopleData = useMemo(
+    () => inCommunity(data.people),
+    [data.people, community]
+  );
+  const memoriesData = useMemo(
+    () => inCommunity(data.memories),
+    [data.memories, community]
+  );
+  const needCommunity = async () => {
+    toast.error("Open your school community first.");
+    return false;
+  };
   const facultyData = useMemo(
     () => peopleData.filter(person => person.batch === "Faculty"),
     [peopleData]
@@ -141,8 +155,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     [data.spaces, community]
   );
   const scopedData = useMemo(
-    () => ({ ...data, spaces: spacesData }),
-    [data, spacesData]
+    () => ({ ...data, spaces: spacesData, people: peopleData, memories: memoriesData }),
+    [data, spacesData, peopleData, memoriesData]
   );
   useEffect(() => {
     const copied = () =>
@@ -225,8 +239,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         me={auth.userId}
         isAdmin={data.isAdmin}
         peopleData={peopleData}
-        memories={data.memories}
-        onAdd={data.addMemory}
+        memories={memoriesData}
+        onAdd={m => (community ? data.addMemory(m, community.id) : needCommunity())}
         onDelete={data.deleteMemory}
         onModerate={data.moderateMemory}
         onReport={data.reportMemory}
@@ -235,8 +249,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     ) : routePath === "/homecoming" ? (
       <HomecomingPage
         header={<PageHeader path="/homecoming" />}
-        homecoming={data.homecoming}
-        setHomecoming={data.saveHomecoming}
+        homecoming={community ? data.homecomingBy[community.id] ?? null : null}
+        setHomecoming={next => (community ? data.saveHomecoming(community.id, next) : needCommunity())}
       />
     ) : routePath.startsWith("/b/") ? (
       <BatchSpacePage
@@ -272,12 +286,12 @@ export default function Home({ auth }: { auth: AuthInfo }) {
       {createOpen && (
         <CreateSpaceModal
           onClose={() => setCreateOpen(false)}
-          onCreate={async (name, year) => {
+          onCreate={async (name, year, photo) => {
             if (!community) {
               toast.error("Open your school community first, then create the space there.");
               return false;
             }
-            const ok = await data.addSpace(name, year, community?.id ?? "");
+            const ok = await data.addSpace(name, year, community.id, photo);
             if (ok) toast.success("Space created. You are its organizer.");
             return ok;
           }}
@@ -292,7 +306,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           }}
           onClose={() => setAddOpen(false)}
           onCreate={async (person, opts) => {
-            const ok = await data.addPerson(person, opts);
+            if (!community) return needCommunity();
+            const ok = await data.addPerson(person, { ...opts, communityId: community.id });
             if (ok) toast.success("Classmate added");
             return ok;
           }}
@@ -307,7 +322,8 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           }}
           onClose={() => setFacultyOpen(false)}
           onCreate={async (person, opts) => {
-            const ok = await data.addPerson(person, opts);
+            if (!community) return needCommunity();
+            const ok = await data.addPerson(person, { ...opts, communityId: community.id });
             if (ok) toast.success("Faculty profile added");
             return ok;
           }}
@@ -642,18 +658,21 @@ function Dashboard({
           value={String(alumni.length)}
           label="alumni in the directory"
           change=""
+          onClick={() => navigate("/directory")}
         />
         <Stat
           icon={<Globe2 size={17} />}
           value={String(spacesData.length)}
           label="batch & section spaces"
           change={`${spacesData.filter(s => s.published).length} published`}
+          onClick={() => navigate("/spaces")}
         />
         <Stat
           icon={<Heart size={17} />}
           value={String(faculty)}
           label="faculty & staff"
           change=""
+          onClick={() => navigate("/b/faculty")}
         />
       </section>
       <div className="home-lower-grid">
@@ -725,21 +744,28 @@ function Stat({
   value,
   label,
   change,
+  onClick,
 }: {
   icon: React.ReactNode;
   value: string;
   label: string;
   change: string;
+  onClick?: () => void;
 }) {
+  const Tag = onClick ? "button" : "div";
   return (
-    <div className="stat-item">
+    <Tag
+      className={`stat-item `}
+      onClick={onClick}
+    >
       <span className="stat-icon">{icon}</span>
       <div>
         <b>{value}</b>
         <small>{label}</small>
         {change && <span>{change}</span>}
       </div>
-    </div>
+      {onClick && <ArrowRight size={16} className="stat-arrow" />}
+    </Tag>
   );
 }
 
@@ -1165,7 +1191,11 @@ function Spaces({
       )}
       <div className="spaces-grid">
         {available.map(space => (
-          <article className="space-card" key={space.name}>
+          <article
+            className="space-card space-card-link"
+            key={space.id}
+            onClick={() => navigate(`/b/${space.slug}`)}
+          >
             <div className="space-image">
               {space.image && <img src={space.image} alt="Alumni gathering" />}
               <span className="space-private">
@@ -1185,11 +1215,10 @@ function Spaces({
                   {space.members} members
                 </span>
                 <button
-                  onClick={() =>
-                    navigate(
-                      `/b/${space.slug}`
-                    )
-                  }
+                  onClick={e => {
+                    e.stopPropagation();
+                    navigate(`/b/${space.slug}`);
+                  }}
                 >
                   Enter space <ArrowRight size={14} />
                 </button>
@@ -1496,8 +1525,9 @@ function CreateSpaceModal({
   onCreate,
 }: {
   onClose: () => void;
-  onCreate: (name: string, year: number) => Promise<boolean>;
+  onCreate: (name: string, year: number, photo: string) => Promise<boolean>;
 }) {
+  const [cover, setCover] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
@@ -1544,7 +1574,8 @@ function CreateSpaceModal({
                 setBusy(true);
                 const ok = await onCreate(
                   String(form.get("spaceName")).trim(),
-                  Number(form.get("graduationYear"))
+                  Number(form.get("graduationYear")),
+                  cover
                 );
                 setBusy(false);
                 if (ok) setDone(true);
@@ -1571,6 +1602,7 @@ function CreateSpaceModal({
                   />
                 </label>
               </div>
+              <CoverField value={cover} onChange={setCover} />
               <div className="modal-privacy">
                 <LockKeyhole size={15} />
                 <span>
@@ -1599,7 +1631,7 @@ function BatchSpacePage({
   me: string;
   setProfile: (person: Person) => void;
 }) {
-  const { people: peopleData, spaces: spacesData, reunions, memories } = data;
+  const { people: peopleData, spaces: spacesData, memories } = data;
   const space = spacesData.find(item => item.slug === slug);
   const [spaceTab, setSpaceTab] = useState<"Members" | "Gallery" | "Reunion planning">(
     "Members"
@@ -1632,7 +1664,11 @@ function BatchSpacePage({
   return (
     <div className="batch-page">
       <div className="batch-page-hero">
+        {space.image && <img className="batch-cover" src={space.image} alt="" />}
         <div className="batch-page-shade" />
+        {canModerate && (
+          <CoverChange onPick={photo => data.setSpacePhoto(space.id, photo)} hasPhoto={!!space.image} />
+        )}
         <div className="batch-page-hero-content">
           <span className="hero-chip">
             <LockKeyhole size={12} /> PRIVATE BATCH SPACE
@@ -1720,7 +1756,7 @@ function BatchSpacePage({
               me={me}
               canModerate={canModerate}
               memories={memories}
-              onAdd={data.addMemory}
+              onAdd={m => data.addMemory(m, space.communityId ?? "")}
               onTogglePublic={data.setMemoryPublic}
               onModerate={data.moderateMemory}
               onDelete={data.deleteMemory}
@@ -1730,9 +1766,9 @@ function BatchSpacePage({
             <ReunionPlanner
               alumni={peopleData.filter(p => p.batch !== "Faculty")}
               spaceName={space.name}
-              reunion={reunions[space.name]}
+              reunion={data.reunionsById[space.id]}
               readOnly={!canModerate}
-              onChange={next => data.saveReunion(space.name, next)}
+              onChange={next => data.saveReunion(space.id, next)}
             />
           )}
           {spaceTab === "Members" && (

@@ -12,6 +12,7 @@ export type Memory = {
   status?: "pending" | "approved" | "rejected";
   createdBy?: string;
   spaceId?: string;
+  communityId?: string;
 };
 
 /** Memories shown in the main Gallery: public ones that are approved (or your own). */
