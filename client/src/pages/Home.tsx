@@ -60,7 +60,7 @@ const pathToTitle: Record<
     eyebrow: "A HOME FOR EVERY CLASS",
     title: "Find your corner.",
     description:
-      "Private circles for the batches, chapters, and shared stories that bring us together.",
+      "Private circles for the batches, sections, and shared stories that bring us together.",
   },
   "/b/faculty": {
     eyebrow: "SUPPORT",
@@ -343,7 +343,7 @@ function WorkflowHome({ navigate }: { navigate: (path: string) => void }) {
       icon: Network,
       eyebrow: "CONNECTIONS",
       title: "Would you like to explore the network map?",
-      text: "See how alumni, batches, chapters, and mentors connect.",
+      text: "See how alumni, batches, sections, and mentors connect.",
       action: "Explore the map",
       path: "/network",
     },
@@ -534,7 +534,7 @@ function HowItWorks({ navigate }: { navigate: (path: string) => void }) {
       <span className="eyebrow">BATCHMATE · THE SHORT VERSION</span>
       <h1>A private-first way to find your people.</h1>
       <p>
-        Start with a school community, build batch and chapter spaces, then
+        Start with a school community, build batch and section spaces, then
         explore the connections across years.
       </p>
       <ol className="how-steps">
@@ -636,7 +636,7 @@ function Dashboard({
         <Stat
           icon={<Globe2 size={17} />}
           value={String(spacesData.length)}
-          label="batch & chapter spaces"
+          label="batch & section spaces"
           change={`${spacesData.filter(s => s.published).length} published`}
         />
         <Stat
@@ -764,7 +764,7 @@ function Directory({
 }) {
   const [query, setQuery] = useState("");
   const [batch, setBatch] = useState("All years");
-  const [section, setSection] = useState("All sections/orgs");
+  const [section, setSection] = useState("All sections/rooms");
   const [industry, setIndustry] = useState("All industries");
   const [location, setLocation] = useState("All locations");
   const [activeFilters, setActiveFilters] = useState(false);
@@ -777,7 +777,7 @@ function Directory({
             .toLowerCase()
             .includes(query.toLowerCase()) &&
           (batch === "All years" || p.year.toString() === batch) &&
-          (section === "All sections/orgs" || p.section === section) &&
+          (section === "All sections/rooms" || p.section === section) &&
           (industry === "All industries" || p.industry === industry) &&
           (location === "All locations" || p.city.includes(location))
       ),
@@ -786,7 +786,7 @@ function Directory({
   const reset = () => {
     setQuery("");
     setBatch("All years");
-    setSection("All sections/orgs");
+    setSection("All sections/rooms");
     setIndustry("All industries");
     setLocation("All locations");
   };
@@ -835,9 +835,9 @@ function Directory({
             </select>
           </label>
           <label>
-            SECTION / ORG
+            SECTION / ROOM
             <select value={section} onChange={e => setSection(e.target.value)}>
-              <option>All sections/orgs</option>
+              <option>All sections/rooms</option>
               {Array.from(new Set(alumni.map(p => p.section)))
                 .filter(Boolean)
                 .sort()
@@ -979,7 +979,7 @@ function NetworkPage({
         }
       />
       <div className="network-view-switch">
-        {["Members", "Batches & chapters"].map(label => (
+        {["Members", "Batches & sections"].map(label => (
           <button
             key={label}
             className={view === label ? "selected" : ""}
@@ -1012,7 +1012,7 @@ function NetworkPage({
             <div className="network-caption">
               <span>
                 <span className="caption-dot" /> Each line is a shared batch,
-                mentor, or chapter link.
+                mentor, or section link.
               </span>
               <button
                 className="text-link"
@@ -1147,7 +1147,7 @@ function Spaces({
             <UsersRound size={22} />
           </div>
           <h3>No spaces yet.</h3>
-          <p>Start the first batch or chapter space for your community.</p>
+          <p>Start the first batch or section space for your community.</p>
           <button className="button-primary" onClick={onCreate}>
             <Plus size={16} /> Start a new circle
           </button>
@@ -1191,7 +1191,7 @@ function Spaces({
       <div className="space-note">
         <span>✳</span>
         <div>
-          <b>Not seeing your chapter?</b>
+          <b>Not seeing your section?</b>
           <p>
             Any batch representative can start a space with a name, graduation
             and year.
@@ -1526,7 +1526,7 @@ function CreateSpaceModal({
             <span className="eyebrow">MAKE A LITTLE ROOM FOR EVERYONE</span>
             <h2 id="create-space-heading">Start a new circle.</h2>
             <p>
-              Give your batch or chapter a name and year. It
+              Give your batch or section a name and year. It
               starts private; people request to join and you approve them.
             </p>
             <form
@@ -1613,7 +1613,7 @@ function BatchSpacePage({
           <UsersRound size={22} />
         </div>
         <h3>We couldn't find that circle.</h3>
-        <p>Try the spaces directory to find a batch or chapter.</p>
+        <p>Try the spaces directory to find a batch or section.</p>
         <a className="button-secondary" href="/spaces">
           Browse batch spaces
         </a>
@@ -1766,7 +1766,7 @@ function BatchSpacePage({
           <section className="batch-section-chart">
             <div className="batch-chart-head">
               <div>
-                <span className="eyebrow">SECTION & ORG CHART</span>
+                <span className="eyebrow">SECTION & ROOM CHART</span>
                 <h3>We were all part of something.</h3>
               </div>
               <span>{sections.length} sections</span>
@@ -2146,7 +2146,7 @@ function AddClassmateModal({
           </div>
           <div className="create-form-row">
             <label>
-              SECTION / ORG
+              SECTION / ROOM
               <input name="section" placeholder="e.g. Orchid" />
             </label>
             <label>
