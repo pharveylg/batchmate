@@ -1247,3 +1247,22 @@ textarea[aria-invalid="true"] {
   font-weight: 400;
   letter-spacing: 0;
 }
+
+/* ---------- Create my profile polish ---------- */
+.create-modal .name-combobox {
+  width: 100%;
+}
+.create-modal .name-combobox input {
+  width: 100%;
+}
+.create-modal .space-offers .space-offer-check {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.create-modal .space-offers .space-offer-check input {
+  width: auto;
+  margin: 0;
+}
