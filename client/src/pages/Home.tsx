@@ -345,21 +345,11 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     const key = `batchmate-profile-prompt:${community.id}:${auth.userId}`;
     if (promptedFor.current === key) return;
     promptedFor.current = key;
-    let asked = false;
-    try {
-      asked = Boolean(window.localStorage.getItem(key));
-    } catch {
-      asked = false;
-    }
+    // Asked on every visit (once per page load) until they have a profile.
     const hasProfile = data.people.some(
       p => p.claimedBy === auth.userId && p.communityId === community.id
     );
-    if (asked || hasProfile) return;
-    try {
-      window.localStorage.setItem(key, "1");
-    } catch {
-      /* ignore */
-    }
+    if (hasProfile) return;
     // They already gave name, batch and section when signing up: build the profile
     // now, unless that would duplicate someone in the directory or the batch has no space yet.
     const su = auth.signup;
