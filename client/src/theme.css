@@ -1537,3 +1537,11 @@ textarea[aria-invalid="true"] {
 .space-offer-pending { display: flex; gap: .6rem; align-items: flex-start; font-size: .9rem; }
 
 .community-autoapprove { flex-basis: 100%; width: 100%; grid-column: 1 / -1; }
+
+/* Faculty on the maps: portrait rectangle, full name */
+.graph-node.faculty-node { width: 104px; }
+.faculty-node .node-avatar { width: 46px; height: 58px; border-radius: 8px; }
+.faculty-node .node-avatar img { border-radius: 5px; }
+.faculty-node .node-label { white-space: normal; text-align: center; line-height: 1.25; max-width: 104px; }
+.network-compact .graph-node.faculty-node { width: 29px; }
+.network-compact .faculty-node .node-avatar { width: 24px; height: 30px; }

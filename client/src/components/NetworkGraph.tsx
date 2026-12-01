@@ -354,7 +354,7 @@ export default function NetworkGraph({
           return (
             <button
               key={person.id}
-              className={`graph-node ${isSelected ? "node-selected" : ""} ${selected && !connected.has(person.id) ? "node-dim" : ""} ${person.memorial ? "memorial-node" : ""}`}
+              className={`graph-node ${person.batch === "Faculty" ? "faculty-node" : ""} ${isSelected ? "node-selected" : ""} ${selected && !connected.has(person.id) ? "node-dim" : ""} ${person.memorial ? "memorial-node" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               onClick={() => pick(person.id)}
               aria-label={`Select ${person.name}`}
@@ -363,7 +363,7 @@ export default function NetworkGraph({
                 <img src={person.image} alt="" />
               </span>
               <span className="node-label">
-                {person.name.split(" ")[0]}
+                {person.batch === "Faculty" ? person.name : person.name.split(" ")[0]}
                 {person.memorial && <small>✦</small>}
               </span>
               {person.department && <span className="node-bridge">Faculty bridge</span>}
