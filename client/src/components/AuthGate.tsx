@@ -40,7 +40,10 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
     return (
       <div className="auth-page">
         <div className="auth-card">
-          <h1>Batchmate</h1>
+          <img className="auth-logo" src="/assets/batchmate-logo.png" alt="myBatchMate" />
+          <h1>
+            <i style={{ color: "#e0a800" }}>my</i>BatchMate
+          </h1>
           <p>
             This deployment is missing its Supabase settings (
             <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code>).
@@ -115,7 +118,10 @@ function SignIn() {
           }
         }}
       >
-        <h1>Batchmate</h1>
+        <img className="auth-logo" src="/assets/batchmate-logo.png" alt="myBatchMate" />
+          <h1>
+            <i style={{ color: "#e0a800" }}>my</i>BatchMate
+          </h1>
         <p className="auth-sub">
           {mode === "up"
             ? "Create your account."

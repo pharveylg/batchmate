@@ -363,7 +363,7 @@ function WorkflowHome({ navigate }: { navigate: (path: string) => void }) {
           src="/assets/batchmate-logo.png"
           alt="BatchMate"
         />
-        <span>batchmate</span>
+        <span><i>my</i>BatchMate</span>
       </a>
       <span className="eyebrow">YOUR ALUMNI COMMUNITY STARTS HERE</span>
       <h1>What would you like to do?</h1>
@@ -569,9 +569,9 @@ function HowItWorks({ navigate }: { navigate: (path: string) => void }) {
       <div className="notice-boundary">
         <ShieldCheck size={17} />
         <span>
-          <b>Please note:</b> profiles, passcodes, and school settings are saved
-          in this browser only. There are no accounts or shared database yet,
-          and passcodes are not secure.
+          <b>Please note:</b> you sign in with an email account. Profiles,
+          batch spaces and photos are shared with your community; public
+          photos are reviewed by an organizer or admin before they appear.
         </span>
       </div>
       <button className="button-primary" onClick={() => navigate("/")}>
@@ -608,23 +608,39 @@ function Dashboard({
       <div className="welcome-line">
         <span className="eyebrow">{today}</span>
       </div>
-      <section className="dashboard-intro">
+      <section className="dash-hero">
         <div>
+          <span className="hero-chip">
+            <Sparkles size={13} /> YOUR ALUMNI COMMUNITY
+          </span>
           <h1>
-            Welcome<span className="period">.</span>
+            Find your <em>batchmates</em>, wherever they are.
           </h1>
           <p>
             {peopleData.length || spacesData.length
               ? "Here is where your community stands."
               : "Your community is empty so far. Start by creating a space or adding a classmate."}
           </p>
+          <div className="dash-hero-actions">
+            <button
+              className="button-light"
+              onClick={() => navigate("/spaces")}
+            >
+              <UsersRound size={16} /> Batch spaces
+            </button>
+            <button
+              className="button-secondary"
+              onClick={() => navigate("/directory")}
+            >
+              Browse the directory <ArrowRight size={15} />
+            </button>
+          </div>
         </div>
-        <button
-          className="button-secondary"
-          onClick={() => navigate("/spaces")}
-        >
-          <UsersRound size={16} /> Batch spaces
-        </button>
+        <img
+          className="dash-hero-logo"
+          src="/assets/batchmate-logo.png"
+          alt=""
+        />
       </section>
       <section className="stats-row">
         <Stat

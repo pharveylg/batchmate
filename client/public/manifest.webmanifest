@@ -1,14 +1,14 @@
 {
   "id": "/",
-  "name": "Batchmate — Alumni Network",
-  "short_name": "Batchmate",
+  "name": "myBatchMate — Alumni Network",
+  "short_name": "myBatchMate",
   "description": "A private-first community for alumni, faculty, and the people who connect us.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f7f8fb",
-  "theme_color": "#091d50",
+  "background_color": "#f4f6fb",
+  "theme_color": "#00174b",
   "icons": [
     {
       "src": "/icons/icon-192.png",

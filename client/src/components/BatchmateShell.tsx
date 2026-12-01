@@ -91,7 +91,7 @@ export function BatchmateShell({
             src="/assets/batchmate-logo.png"
             alt="BatchMate logo"
           />
-          <span className="brand-name">batchmate</span>
+          <span className="brand-name"><i>my</i>BatchMate</span>
         </div>
         <button className="school-switcher" onClick={() => navigate("/setup")}>
           <span className="school-seal">

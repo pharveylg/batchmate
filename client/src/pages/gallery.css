@@ -13,8 +13,8 @@
   color: #768197;
 }
 .gallery-tabs button.selected {
-  background: #091d50;
-  border-color: #091d50;
+  background: #00174b;
+  border-color: #00174b;
   color: #fff;
 }
 .gallery-intro {
@@ -33,12 +33,12 @@
   margin: 0 0 26px;
 }
 .yearbook-group h3 {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--serif);
   font-size: 22px;
   margin: 0 0 12px;
 }
 .yearbook-group h3 small {
-  font-family: "DM Sans", Arial, sans-serif;
+  font-family: var(--sans);
   font-size: 13px;
   color: #768197;
   margin-left: 6px;
@@ -100,7 +100,7 @@
 }
 .memory-card h4 {
   margin: 0;
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: var(--serif);
   font-size: 17px;
 }
 .memory-card p {
@@ -123,18 +123,18 @@
 }
 .memory-toggle {
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 13px;
   height: auto;
 }
 .memory-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 13px;
   border-radius: 999px;
   padding: 3px 10px;
   background: #dce8fb;
-  color: #091d50;
+  color: #00174b;
 }
 .memory-badge.muted {
   background: #f0f2f6;
@@ -177,7 +177,7 @@
   place-items: center;
   align-content: center;
   gap: 6px;
-  color: #3157a4;
+  color: #1f4fb8;
 }
 .memory-upload-clear {
   position: absolute;
@@ -201,7 +201,7 @@
 .memory-upload-fields label {
   display: grid;
   gap: 6px;
-  font-size: 11px;
+  font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
   color: #768197;
