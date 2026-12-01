@@ -24,6 +24,7 @@ export type FeedbackItem = {
   authorName: string;
   communityName?: string;
 };
+export type SpaceMember = { userId: string; name: string; role: "organizer" | "member" };
 export type CommunityRequest = { communityId: string; userId: string; name: string };
 
 type Row = Record<string, any>;
@@ -105,6 +106,7 @@ type Data = {
   homecomingBy: Record<string, Reunion>;
   memberships: Record<string, Membership>;
   requests: JoinRequest[];
+  spaceMembers: Record<string, SpaceMember[]>;
 };
 
 const EMPTY: Data = {
@@ -123,6 +125,7 @@ const EMPTY: Data = {
   homecomingBy: {},
   memberships: {},
   requests: [],
+  spaceMembers: {},
 };
 
 /** Loads Batchmate data from Supabase (filtered by row-level security) and exposes actions. */
@@ -171,6 +174,25 @@ export function useBatchmateData(userId: string) {
       members.forEach(m => {
         if (m.user_id === userId) memberships[m.space_id] = { role: m.role, status: m.status };
         if (m.status === "approved") counts[m.space_id] = (counts[m.space_id] ?? 0) + 1;
+      });
+
+      // who belongs to each space (names are visible to fellow members)
+      const approvedRows = members.filter(m => m.status === "approved");
+      let memberNames: Record<string, string> = {};
+      if (approvedRows.length) {
+        const { data: mprofs } = await supabase
+          .from("profiles")
+          .select("user_id, display_name")
+          .in("user_id", Array.from(new Set(approvedRows.map(m => m.user_id))));
+        memberNames = Object.fromEntries((mprofs ?? []).map(p => [p.user_id, p.display_name]));
+      }
+      const spaceMembers: Record<string, SpaceMember[]> = {};
+      approvedRows.forEach(m => {
+        (spaceMembers[m.space_id] ??= []).push({
+          userId: m.user_id,
+          name: memberNames[m.user_id] || "Member",
+          role: m.role,
+        });
       });
 
       const spaces: Space[] = (spacesQ.data ?? []).map(s => ({
@@ -284,6 +306,7 @@ export function useBatchmateData(userId: string) {
         communityRequests,
         myClaims,
         claimRequests,
+        spaceMembers,
         feedback,
         renameRequests: ((renameQ.data ?? []) as Row[]).map(r => ({
           id: r.id,
@@ -590,6 +613,11 @@ export function useBatchmateData(userId: string) {
             : "Your profile is ready."
         );
       }),
+    setSpaceRole: (spaceId: string, userId: string, role: "organizer" | "member") =>
+      run(async () => {
+        const { error } = await supabase.rpc("set_space_role", { p_space: spaceId, p_user: userId, p_role: role });
+        if (error) throw error;
+      }, role === "organizer" ? "New space admin added" : "Space admin removed"),
     setMessenger: (personId: string, url: string | null) =>
       run(async () => {
         const { error } = await supabase

@@ -33,6 +33,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
+import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
@@ -2526,6 +2527,12 @@ function BatchSpacePage({
           )}
           {spaceTab === "Members" && (
           <>
+          <SpaceAdmins
+            members={data.spaceMembers[space.id] ?? []}
+            meId={me}
+            canManage={canModerate}
+            onSetRole={(userId, role) => data.setSpaceRole(space.id, userId, role)}
+          />
           {isOrganizer && requests.length > 0 && (
             <section className="moderation-queue">
               <h4>Requests to join ({requests.length})</h4>
