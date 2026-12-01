@@ -178,6 +178,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   const [editingProfile, setEditingProfile] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [createMineOpen, setCreateMineOpen] = useState(false);
+  const promptedFor = useRef("");
   const autoTried = useRef(new Set<string>());
   const [missingSlug, setMissingSlug] = useState("");
   // Opening a school link while signed in sends the join request automatically
@@ -335,6 +336,31 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     data.refresh();
   };
 
+  // New members go straight to profile creation, so they land in their batch spaces
+  // and not just the community. Asked once; the Overview banner stays as a reminder.
+  useEffect(() => {
+    if (!data.loaded || !community?.isMember) return;
+    const key = `batchmate-profile-prompt:${community.id}:${auth.userId}`;
+    if (promptedFor.current === key) return;
+    promptedFor.current = key;
+    let asked = false;
+    try {
+      asked = Boolean(window.localStorage.getItem(key));
+    } catch {
+      asked = false;
+    }
+    const hasProfile = data.people.some(
+      p => p.claimedBy === auth.userId && p.communityId === community.id
+    );
+    if (asked || hasProfile) return;
+    try {
+      window.localStorage.setItem(key, "1");
+    } catch {
+      /* ignore */
+    }
+    setCreateMineOpen(true);
+  }, [data.loaded, community?.id, community?.isMember]);
+
   // The map shows everyone in a space, including members who haven't made a directory profile yet
   const mapPeople = buildMapPeople(spacesData, data.spaceMembers, peopleData);
 
@@ -393,8 +419,9 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           <span className="eyebrow">REQUEST SENT</span>
           <h1>Waiting for approval to join {foundCommunity.schoolName}.</h1>
           <p>
-            The community owner will review your request. You will see the
-            community here once it is approved.
+            The community owner will review your request. Once you’re approved,
+            you’ll be asked to create your profile and pick your batch, so you
+            land in your batch space and not just the community.
           </p>
         </div>
       ) : (
@@ -602,7 +629,14 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             setProfile(person);
           }}
           onCreateSpace={year => data.addSpace(`Batch ${year}`, year, community.id)}
-          onSubmit={input => data.createMyProfile(input, community.id)}
+          onSubmit={async input => {
+            const ok = await data.createMyProfile(input, community.id);
+            if (ok) {
+              const sp = spacesData.find(x => x.year === String(input.year));
+              if (sp) communityNavigate(`/b/${sp.slug}`);
+            }
+            return ok;
+          }}
           onClose={() => setCreateMineOpen(false)}
         />
       )}

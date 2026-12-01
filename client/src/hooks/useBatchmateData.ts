@@ -9,7 +9,7 @@ import { supabase } from "@/lib/supabase";
 
 export type Membership = { role: "organizer" | "member"; status: "pending" | "approved" };
 export type JoinRequest = { spaceId: string; userId: string; name: string };
-export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean; category: string };
+export type CommunityInfo = { id: string; slug: string; schoolName: string; status: "pending" | "approved"; role: "owner" | "member"; published: boolean; category: string; isMember: boolean };
 export type PublicCommunity = { id: string; name: string; slug: string; members: number; category: string };
 export type ClaimRequest = { id: string; personId: string; userId: string; name: string };
 export type RenameRequest = { id: string; communityId: string; currentName: string; newName: string };
@@ -302,6 +302,7 @@ export function useBatchmateData(userId: string) {
           role: (adminQ.data || myRows[c.id]?.role === "owner") ? "owner" : "member",
           published: Boolean(c.published),
           category: c.category ?? "other",
+          isMember: myRows[c.id]?.status === "approved",
         } as CommunityInfo)),
         communityRequests,
         myClaims,

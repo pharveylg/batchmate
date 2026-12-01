@@ -138,7 +138,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 password,
                 options: {
                   data: { display_name: String(f.get("name") ?? "").trim() },
-                  emailRedirectTo: window.location.origin,
+                  emailRedirectTo: window.location.href,
                 },
               });
               if (error) throw error;
