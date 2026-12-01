@@ -11,6 +11,8 @@ type Segment = { a: string; b: string; bridge?: boolean };
 /** How people are grouped: the "root" of the map. */
 export type MapRoot = "batch" | "section";
 
+/** The name shown for a group; people without a section are "Not specified". */
+const hubLabel = (label: string) => (label === "No section yet" ? "Not specified" : label);
 const yearOf = (label: string) => Number(label.replace(/\D/g, "")) || 0;
 const NO_SECTION = "No section yet";
 
@@ -39,7 +41,11 @@ function layoutRooted(people: Person[], root: MapRoot) {
   keys.forEach((key, gi) => {
     let cx = 50;
     let cy = 44;
-    if (n === 2) {
+    if (root === "section") {
+      // every section is a labelled rectangle in a row at the top (staggered when crowded)
+      cx = n === 1 ? 50 : 12 + gi * (76 / (n - 1));
+      cy = 9 + (n > 5 && gi % 2 ? 11 : 0);
+    } else if (n === 2) {
       cx = gi === 0 ? 29 : 71;
     } else if (n >= 3) {
       const ang = (gi / n) * Math.PI * 2 - Math.PI / 2;
@@ -51,7 +57,8 @@ function layoutRooted(people: Person[], root: MapRoot) {
     hubs.push({ id: hubId, label: key, abbr: abbr[key], count: members.length, x: cx, y: cy, members: members.map(m => m.id) });
 
     const perRing = 10;
-    const base = n === 1 ? 18 : n === 2 ? 15 : 11;
+    const base = root === "section" ? 12 : n === 1 ? 18 : n === 2 ? 15 : 11;
+    const ringY = root === "section" ? cy + 26 : cy;
     members.forEach((p, i) => {
       const ring = Math.floor(i / perRing);
       const inRing = Math.min(perRing, members.length - ring * perRing);
@@ -61,7 +68,7 @@ function layoutRooted(people: Person[], root: MapRoot) {
       pos.set(p.id, {
         id: p.id,
         x: Math.min(94, Math.max(6, cx + Math.cos(ang) * r)),
-        y: Math.min(86, Math.max(9, cy + Math.sin(ang) * r * 1.5)),
+        y: Math.min(86, Math.max(9, ringY + Math.sin(ang) * r * 1.5)),
       });
       segments.push({ a: hubId, b: p.id });
     });
@@ -248,7 +255,18 @@ export default function NetworkGraph({
         homeY: kind === "faculty" ? ly : undefined,
       });
     };
-    hubs.forEach(h => add(h.id, "hub", h.x, h.y));
+    hubs.forEach(h => {
+      add(h.id, "hub", h.x, h.y);
+      if (root === "section") {
+        const node = nodes[nodes.length - 1];
+        node.homeX = h.x;
+        node.homeY = h.y;
+        node.homeK = 0.4;
+        node.r = 62;
+        node.x = h.x;
+        node.y = h.y;
+      }
+    });
     people.forEach(p => {
       const lp = pos.get(p.id);
       if (lp) add(p.id, p.batch === "Faculty" ? "faculty" : "person", lp.x, lp.y);
@@ -257,7 +275,12 @@ export default function NetworkGraph({
     const links: SimLink[] = segments.map(sg =>
       sg.bridge
         ? { a: sg.a, b: sg.b, len: 220, k: 0.012 }
-        : { a: sg.a, b: sg.b, len: Math.min(240, 70 + (hubCount.get(sg.a) ?? 6) * 9), k: 0.1 }
+        : {
+            a: sg.a,
+            b: sg.b,
+            len: root === "section" ? Math.min(200, 60 + (hubCount.get(sg.a) ?? 6) * 7) : Math.min(240, 70 + (hubCount.get(sg.a) ?? 6) * 9),
+            k: 0.1,
+          }
     );
     const next = new ForceSim(nodes, links, compact ? 0.45 : 1);
     if (prev) {
@@ -564,14 +587,18 @@ export default function NetworkGraph({
           return (
             <button
               key={h.id}
-              className={`graph-hub ${isSelected ? "hub-selected" : ""} ${selected && !connected.has(h.id) ? "node-dim" : ""}`}
+              className={`graph-hub ${root === "section" ? "hub-rect" : ""} ${h.label === NO_SECTION ? "hub-unspecified" : ""} ${isSelected ? "hub-selected" : ""} ${selected && !connected.has(h.id) ? "node-dim" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               {...dragProps(h.id)}
               onClick={() => pick(h.id)}
-              title={`${h.label} · ${h.count} ${h.count === 1 ? "person" : "people"}`}
-              aria-label={`${rootLabel} ${h.label}, ${h.count} ${h.count === 1 ? "person" : "people"}`}
+              title={`${hubLabel(h.label)} · ${h.count} ${h.count === 1 ? "person" : "people"}`}
+              aria-label={`${rootLabel} ${hubLabel(h.label)}, ${h.count} ${h.count === 1 ? "person" : "people"}`}
             >
-              <span className="hub-abbr">{h.abbr}</span>
+              {root === "section" ? (
+                <span className="hub-name">{hubLabel(h.label)}</span>
+              ) : (
+                <span className="hub-abbr">{h.abbr}</span>
+              )}
               <small className="hub-count">{h.count}</small>
             </button>
           );
@@ -620,9 +647,15 @@ export default function NetworkGraph({
       <div className="graph-footer">
         <div className="graph-legend">
           <span>
-            <i className="legend-hub" />
+            <i className={root === "section" ? "legend-hub legend-hub-rect" : "legend-hub"} />
             {rootLabel} (root)
           </span>
+          {root === "section" && (
+            <span>
+              <i className="legend-unspecified" />
+              Not specified
+            </span>
+          )}
           <span>
             <i className="legend-alumni" />
             Alumni
@@ -648,7 +681,7 @@ export default function NetworkGraph({
         <div className="graph-selection">
           {selectedHub ? (
             <div>
-              <b>{selectedHub.label}</b>
+              <b>{hubLabel(selectedHub.label)}</b>
               <small>
                 {selectedHub.count} {selectedHub.count === 1 ? "person" : "people"} in this{" "}
                 {rootLabel.toLowerCase()}

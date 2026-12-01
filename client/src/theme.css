@@ -1776,3 +1776,30 @@ textarea[aria-invalid="true"] {
 .faculty-card.is-memorial h3 { color: #f4ecd2; }
 .faculty-card.is-memorial p, .faculty-card.is-memorial .faculty-service { color: #b9c6e2; }
 .faculty-card.is-memorial .faculty-arrow { color: #e0b94f; }
+
+/* Section map: rectangular section tiles along the top */
+.graph-hub.hub-rect {
+  width: auto;
+  min-width: 92px;
+  max-width: 132px;
+  height: auto;
+  min-height: 38px;
+  padding: 8px 17px 8px 11px;
+  border-radius: 10px;
+  flex-direction: row;
+  gap: 8px;
+  text-align: left;
+  justify-content: space-between;
+}
+.graph-hub.hub-rect .hub-name { font-size: 12px; font-weight: 700; line-height: 1.2; white-space: normal; overflow-wrap: anywhere; }
+.graph-hub.hub-rect .hub-count { flex: none; }
+.graph-hub.hub-unspecified {
+  background: #4a2540;
+  border-color: #e58bb0;
+  color: #ffdcec;
+  box-shadow: 0 0 20px rgba(229, 139, 176, 0.35), 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.graph-hub.hub-unspecified .hub-count { background: #e58bb0; color: #3a1530; }
+
+.legend-unspecified { display: inline-block; width: 14px; height: 8px; border-radius: 3px; background: #4a2540; border: 1.5px solid #e58bb0; margin-right: 6px; }
+.legend-hub-rect { border-radius: 3px; }

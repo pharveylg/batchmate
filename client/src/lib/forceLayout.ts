@@ -18,6 +18,10 @@ export type SimNode = {
   /** where faculty drift back to (percent) */
   homeX?: number;
   homeY?: number;
+  /** how firmly it is drawn back home (default 0.02) */
+  homeK?: number;
+  /** collision radius in px at full scale (defaults by kind) */
+  r?: number;
 };
 
 export type SimLink = { a: string; b: string; len: number; k: number };
@@ -49,7 +53,7 @@ export class ForceSim {
   }
 
   radius(n: SimNode) {
-    const r = n.kind === "hub" ? 34 : n.kind === "faculty" ? 36 : 30;
+    const r = n.r ?? (n.kind === "hub" ? 34 : n.kind === "faculty" ? 36 : 30);
     return r * this.scale;
   }
 
@@ -71,9 +75,10 @@ export class ForceSim {
     // gravity: hubs toward the middle, faculty back to their row
     for (let i = 0; i < N; i++) {
       const n = nodes[i];
-      if (n.kind === "faculty" && n.homeX !== undefined && n.homeY !== undefined) {
-        fx[i] += ((n.homeX * w) / 100 - px[i]) * 0.02 * a;
-        fy[i] += ((n.homeY * h) / 100 - py[i]) * 0.02 * a;
+      if (n.homeX !== undefined && n.homeY !== undefined) {
+        const k = n.homeK ?? 0.02;
+        fx[i] += ((n.homeX * w) / 100 - px[i]) * k * a;
+        fy[i] += ((n.homeY * h) / 100 - py[i]) * k * a;
       } else {
         const g = n.kind === "hub" ? 0.02 : 0.006;
         fx[i] += (w / 2 - px[i]) * g * a;
