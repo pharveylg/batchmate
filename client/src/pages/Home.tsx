@@ -682,6 +682,14 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         <EditProfileModal
           person={data.people.find(p => p.id === profile.id) ?? profile}
           facultyList={facultyData}
+          canSetDeathYear={
+            canAdmin ||
+            Boolean(
+              profile.spaceId &&
+                data.memberships[profile.spaceId]?.role === "organizer" &&
+                data.memberships[profile.spaceId]?.status === "approved"
+            )
+          }
           onSave={edits => data.updatePerson(profile.id, edits)}
           onRemove={
             profile.claimedBy === auth.userId
@@ -1445,9 +1453,9 @@ function PageHeader({
   );
 }
 
-/** "1950–2020" when the birth year is known, otherwise "Passed 2020". */
+/** "1950–2020" when the birth year is known, otherwise "Year of Death 2020". */
 const lifeSpan = (p: Person) =>
-  p.deathYear ? (p.birthYear ? `${p.birthYear}–${p.deathYear}` : `Passed ${p.deathYear}`) : "";
+  p.deathYear ? (p.birthYear ? `${p.birthYear}–${p.deathYear}` : `Year of Death ${p.deathYear}`) : "";
 
 function Directory({
   peopleData,
@@ -2025,14 +2033,23 @@ function Faculty({
       <div className="faculty-grid">
         {shownFaculty.map(person => (
           <div key={person.id} className="faculty-card-wrap">
-            <button className="faculty-card" onClick={() => setProfile(person)}>
+            <button
+              className={`faculty-card ${person.memorial ? "is-memorial" : ""}`}
+              onClick={() => setProfile(person)}
+            >
               <img src={person.image} alt="" />
               <div className="faculty-card-info">
                 <span className="faculty-service">
                   {person.service} <i>·</i> {person.department}
                 </span>
-                <h3>{person.name}</h3>
+                <h3>
+                  {person.name}
+                  {person.memorial && <span className="memorial-star" aria-label="In memoriam">✦</span>}
+                </h3>
                 <p>{person.role}</p>
+                {person.memorial && person.deathYear && (
+                  <span className="faculty-death-year">✦ In memoriam · Year of Death {person.deathYear}</span>
+                )}
               </div>
               <ArrowUpRight className="faculty-arrow" size={18} />
             </button>
@@ -2100,7 +2117,7 @@ function Memorials({
         <div className="empty-state">
           <h3>No memorial entries yet.</h3>
           <p>
-            Adding a death year to a profile places them here automatically.
+            Adding a Year of Death to a profile places them here automatically.
           </p>
         </div>
       )}
@@ -2813,6 +2830,7 @@ function AddFacultyModal({
             const department = String(form.get("department")).trim();
             const service = String(form.get("service")).trim();
             const role = String(form.get("role")).trim() || "Faculty & Staff";
+            const deathYear = Number(form.get("deathYear")) || undefined;
             const ok = await onCreate({
               id: `faculty-${Date.now()}`,
               name,
@@ -2838,6 +2856,8 @@ function AddFacultyModal({
               bio: String(
                 form.get("bio") || "A valued member of the school community."
               ),
+              deathYear,
+              memorial: Boolean(deathYear),
             }, { photo: photo || undefined });
             if (ok) onClose();
           }}
@@ -2894,10 +2914,16 @@ function AddFacultyModal({
               <input name="department" required placeholder="e.g. Science" />
             </label>
           </div>
-          <label>
-            YEARS OF SERVICE
-            <input name="service" placeholder="e.g. 1998–2024" />
-          </label>
+          <div className="create-form-row">
+            <label>
+              YEARS OF SERVICE
+              <input name="service" placeholder="e.g. 1998–2024" />
+            </label>
+            <label>
+              YEAR OF DEATH
+              <input type="number" name="deathYear" min="1900" max="2100" placeholder="Optional · adds In Memoriam" />
+            </label>
+          </div>
           <label>
             SHORT BIO OR TRIBUTE
             <textarea
@@ -3129,7 +3155,7 @@ function AddClassmateModal({
               />
             </label>
             <label>
-              DEATH YEAR
+              YEAR OF DEATH
               <input
                 type="number"
                 name="deathYear"

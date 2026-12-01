@@ -16,6 +16,8 @@ export type ProfileEdits = {
   mentor: string;
   department: string;
   service: string;
+  /** undefined = leave alone, null = clear, number = set. Only organizers and admins can change it. */
+  deathYear?: number | null;
   /** undefined = keep, "" = remove, data URL = new photo */
   photo?: string;
 };
@@ -27,10 +29,12 @@ export function EditProfileModal({
   facultyList,
   onSave,
   onRemove,
+  canSetDeathYear = false,
   onClose,
 }: {
   person: Person;
   facultyList: Person[];
+  canSetDeathYear?: boolean;
   onSave: (edits: ProfileEdits) => Promise<boolean>;
   /** Present when the viewer may remove this entry. */
   onRemove?: () => Promise<boolean>;
@@ -80,6 +84,11 @@ export function EditProfileModal({
               mentor: val(mentor),
               department: val(f.get("department")),
               service: val(f.get("service")),
+              deathYear: canSetDeathYear
+                ? Number(f.get("deathYear")) > 0
+                  ? Number(f.get("deathYear"))
+                  : null
+                : undefined,
               photo,
             });
             setBusy(false);
@@ -158,6 +167,19 @@ export function EditProfileModal({
             <label>
               ADVISER OR MENTOR
               <FacultyPicker value={mentor} onChange={setMentor} faculty={facultyList} />
+            </label>
+          )}
+          {canSetDeathYear && (
+            <label>
+              YEAR OF DEATH
+              <input
+                type="number"
+                name="deathYear"
+                min="1900"
+                max="2100"
+                defaultValue={person.deathYear ?? ""}
+                placeholder="Leave empty if living · adds In Memoriam"
+              />
             </label>
           )}
           <label>

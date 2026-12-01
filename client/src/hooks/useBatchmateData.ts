@@ -517,7 +517,7 @@ export function useBatchmateData(userId: string) {
       e: {
         name: string; nickname: string; section: string; city: string; industry: string;
         role: string; company: string; bio: string; mentor: string; department: string;
-        service: string; photo?: string;
+        service: string; deathYear?: number | null; photo?: string;
       }
     ) =>
       run(async () => {
@@ -538,6 +538,7 @@ export function useBatchmateData(userId: string) {
           department: e.department || null,
           service: e.service || null,
         };
+        if (e.deathYear !== undefined) patch.death_year = e.deathYear;
         if (e.photo !== undefined) {
           patch.photo_path = e.photo ? await uploadDataUrl("batchmate-avatars", userId, e.photo) : null;
         }

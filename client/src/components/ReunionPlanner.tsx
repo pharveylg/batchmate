@@ -118,6 +118,9 @@ export function ReunionPlanner({
           />
         ) : (
           <Overview
+            spaceId={spaceId}
+            readOnly={readOnly}
+            onPatch={update}
             reunion={reunion}
             onEdit={() => setEditing(true)}
             onDelete={() => {
@@ -154,12 +157,101 @@ export function ReunionPlanner({
   );
 }
 
+/** The reunion's poster. Stored privately in the space's folder: members see it, organizers manage it. */
+function PosterSection({
+  spaceId,
+  poster,
+  title,
+  readOnly,
+  onChange,
+}: {
+  spaceId?: string;
+  poster?: string;
+  title: string;
+  readOnly: boolean;
+  onChange: (path: string | undefined) => void;
+}) {
+  const urls = useSignedUrls(poster ? [poster] : []);
+  const url = poster ? urls[poster] : undefined;
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [open, setOpen] = useState(false);
+  if (!poster && (readOnly || !spaceId)) return null;
+
+  const upload = async (list: FileList | null) => {
+    const file = list?.[0];
+    if (input.current) input.current.value = "";
+    if (!file || !spaceId) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image (JPG, PNG or a screenshot).");
+      return;
+    }
+    setBusy(true);
+    try {
+      const path = await uploadSpaceFile(spaceId, await resizeImage(file, 1800, 0.9));
+      const old = poster;
+      onChange(path);
+      if (old) void removeSpaceFile(old);
+      toast.success("Poster uploaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="plan-poster">
+      <span className="eyebrow">EVENT POSTER</span>
+      {poster ? (
+        <button className="poster-frame" onClick={() => setOpen(true)} aria-label="View the poster full size">
+          {url ? <img src={url} alt={`Poster for ${title}`} /> : <span className="skeleton" />}
+        </button>
+      ) : (
+        <p className="planner-empty">No poster yet. Upload the flyer so the batch can see it here.</p>
+      )}
+      {!readOnly && spaceId && (
+        <div className="planner-actions">
+          <input ref={input} type="file" accept="image/*" hidden onChange={e => void upload(e.target.files)} />
+          <button className="button-secondary" disabled={busy} onClick={() => input.current?.click()}>
+            <ImagePlus size={15} /> {busy ? "Uploading…" : poster ? "Replace poster" : "Upload poster"}
+          </button>
+          {poster && (
+            <button
+              className="planner-danger"
+              disabled={busy}
+              onClick={() => {
+                if (!window.confirm("Remove the poster?")) return;
+                onChange(undefined);
+                void removeSpaceFile(poster);
+              }}
+            >
+              Remove poster
+            </button>
+          )}
+        </div>
+      )}
+      {open && url && (
+        <div className="finance-lightbox" role="dialog" aria-label="Poster" onClick={() => setOpen(false)}>
+          <img src={url} alt={`Poster for ${title}`} onClick={e => e.stopPropagation()} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Overview({
   reunion,
+  spaceId,
+  readOnly,
+  onPatch,
   onEdit,
   onDelete,
 }: {
   reunion: Reunion;
+  spaceId?: string;
+  readOnly: boolean;
+  onPatch: (patch: Partial<Reunion>) => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -203,6 +295,13 @@ function Overview({
           </small>
         </div>
       </div>
+      <PosterSection
+        spaceId={spaceId}
+        poster={reunion.poster}
+        title={reunion.title}
+        readOnly={readOnly}
+        onChange={path => onPatch({ poster: path })}
+      />
       <dl className="planner-facts">
         <div>
           <dt>Where</dt>
