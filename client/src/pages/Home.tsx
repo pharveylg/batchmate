@@ -33,6 +33,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
+import { sameName } from "@/lib/names";
 import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
@@ -334,6 +335,39 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     data.refresh();
   };
 
+  // The map shows everyone in a space, including members who haven't made a directory profile yet
+  const mapPeople: Person[] = [...peopleData];
+  {
+    const claimed = new Set(peopleData.filter(p => p.claimedBy).map(p => p.claimedBy as string));
+    const seen = new Set<string>();
+    spacesData.forEach(sp => {
+      const year = Number(sp.year);
+      if (!Number.isInteger(year)) return;
+      (data.spaceMembers[sp.id] ?? []).forEach(m => {
+        if (claimed.has(m.userId) || seen.has(m.userId)) return;
+        const batch = `Batch ${year}`;
+        if (peopleData.some(p => p.batch === batch && sameName(p.name, m.name))) return;
+        seen.add(m.userId);
+        mapPeople.push({
+          id: `member:${m.userId}`,
+          name: m.name,
+          nickname: m.name.split(" ")[0],
+          role: "Member · profile not created yet",
+          company: "",
+          batch,
+          year,
+          section: "",
+          city: "",
+          industry: "",
+          image: avatarFor(m.name),
+          initials: m.name.slice(0, 2).toUpperCase(),
+          color: "blue",
+          bio: "",
+        });
+      });
+    });
+  }
+
   if (!data.loaded) return <LoadingScreen onRetry={data.refresh} />;
   const content =
     path === "/" ? (
@@ -430,6 +464,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             : []
         }
         onReview={data.reviewCommunityRequest}
+        mapPeople={mapPeople}
         onCreateMine={() => setCreateMineOpen(true)}
         needsClaim={
           peopleData.some(p => p.batch !== "Faculty") &&
@@ -464,7 +499,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
         onAdd={() => setAddOpen(true)}
       />
     ) : routePath === "/network" ? (
-      <NetworkPage spacesData={spacesData} peopleData={peopleData} />
+      <NetworkPage spacesData={spacesData} peopleData={mapPeople} />
     ) : routePath === "/spaces" ? (
       <Spaces
         spacesData={spacesData}
@@ -1016,6 +1051,7 @@ function Dashboard({
   ownerTools,
   needsClaim,
   onCreateMine,
+  mapPeople,
   claims,
   onReviewClaim,
   renames,
@@ -1035,6 +1071,7 @@ function Dashboard({
   };
   needsClaim: boolean;
   onCreateMine: () => void;
+  mapPeople: Person[];
   claims: Array<{ id: string; name: string; personName: string }>;
   onReviewClaim: (id: string, approve: boolean) => void | Promise<unknown>;
   renames: Array<{ id: string; currentName: string; newName: string }>;
@@ -1242,7 +1279,7 @@ function Dashboard({
             </button>
           </div>
           <div className="map-preview">
-            <NetworkGraph compact people={peopleData} />
+            <NetworkGraph compact people={mapPeople} />
           </div>
         </section>
         <section className="home-panel people-panel">
