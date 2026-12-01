@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, Maximize2, Minus, Plus, Search, X } from "lucide-react";
 import type { Person } from "@/data/types";
-import { sameName } from "@/lib/names";
+import { abbreviateAll, sameName } from "@/lib/names";
 
 type Point = { id: string; x: number; y: number };
-type Hub = { id: string; label: string; count: number; x: number; y: number; members: string[] };
+type Hub = { id: string; label: string; abbr: string; count: number; x: number; y: number; members: string[] };
 type Segment = { a: string; b: string };
 
 /** How people are grouped: the "root" of the map. */
@@ -33,6 +33,7 @@ function layoutRooted(people: Person[], root: MapRoot) {
   const hubs: Hub[] = [];
   const segments: Segment[] = [];
   const n = keys.length;
+  const abbr = abbreviateAll(keys);
 
   keys.forEach((key, gi) => {
     let cx = 50;
@@ -46,7 +47,7 @@ function layoutRooted(people: Person[], root: MapRoot) {
     }
     const members = [...(groups.get(key) ?? [])].sort((a, b) => a.name.localeCompare(b.name));
     const hubId = `hub:${root}:${key}`;
-    hubs.push({ id: hubId, label: key, count: members.length, x: cx, y: cy, members: members.map(m => m.id) });
+    hubs.push({ id: hubId, label: key, abbr: abbr[key], count: members.length, x: cx, y: cy, members: members.map(m => m.id) });
 
     const perRing = 10;
     const base = n === 1 ? 18 : n === 2 ? 15 : 11;
@@ -338,10 +339,11 @@ export default function NetworkGraph({
               className={`graph-hub ${isSelected ? "hub-selected" : ""} ${selected && !connected.has(h.id) ? "node-dim" : ""}`}
               style={{ left: `${p.x}%`, top: `${p.y}%` }}
               onClick={() => pick(h.id)}
+              title={`${h.label} · ${h.count} ${h.count === 1 ? "person" : "people"}`}
               aria-label={`${rootLabel} ${h.label}, ${h.count} ${h.count === 1 ? "person" : "people"}`}
             >
-              <b>{h.label}</b>
-              <small>{h.count}</small>
+              <span className="hub-abbr">{h.abbr}</span>
+              <small className="hub-count">{h.count}</small>
             </button>
           );
         })}

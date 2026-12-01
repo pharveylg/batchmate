@@ -1421,3 +1421,45 @@ textarea[aria-invalid="true"] {
   font-size: 11px;
   pointer-events: none;
 }
+
+/* Hubs are round icons the same size as avatars; the full name is on hover and in the summary */
+.graph-hub {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+  gap: 0;
+}
+.graph-hub .hub-abbr {
+  font: 800 13px/1 var(--sans);
+  letter-spacing: 0.02em;
+}
+.graph-hub .hub-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff;
+  box-sizing: border-box;
+  font-size: 11px;
+  line-height: 1;
+}
+.network-compact .graph-hub {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.network-compact .graph-hub .hub-abbr {
+  font-size: 9px;
+}
+.network-compact .graph-hub .hub-count {
+  min-width: 15px;
+  height: 15px;
+  font-size: 9px;
+  padding: 0 3px;
+}
