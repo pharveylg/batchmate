@@ -527,6 +527,43 @@ export function useBatchmateData(userId: string) {
           .eq("id", id);
         if (error) throw error;
       }),
+    /** Makes my own profile in this community, claims it, and asks to join my batch's spaces. */
+    createMyProfile: (
+      input: { name: string; year: number; section: string; city: string; photo?: string; joinSpaceIds: string[] },
+      communityId: string
+    ) =>
+      run(async () => {
+        const space = data.spaces.find(s => s.communityId === communityId && s.year === String(input.year));
+        if (!space) throw new Error(`Create the Batch ${input.year} space first.`);
+        const photo_path = input.photo ? await uploadDataUrl("batchmate-avatars", userId, input.photo) : null;
+        const { data: row, error } = await supabase
+          .from("people")
+          .insert({
+            kind: "alumni",
+            full_name: input.name,
+            nickname: input.name.split(" ")[0] || null,
+            space_id: space.id,
+            community_id: communityId,
+            batch_year: input.year,
+            section: input.section || null,
+            city: input.city || null,
+            photo_path,
+          })
+          .select("id")
+          .single();
+        if (error) throw error;
+        const { error: claimErr } = await supabase.rpc("claim_person", { p_person: row.id });
+        if (claimErr) throw claimErr;
+        for (const spaceId of input.joinSpaceIds) {
+          const { error: joinErr } = await supabase.from("space_members").insert({ space_id: spaceId });
+          if (joinErr && joinErr.code !== "23505") throw joinErr;
+        }
+        toast.success(
+          input.joinSpaceIds.length
+            ? "Your profile is ready. Join requests were sent to your batch space."
+            : "Your profile is ready."
+        );
+      }),
     setMessenger: (personId: string, url: string | null) =>
       run(async () => {
         const { error } = await supabase

@@ -33,6 +33,7 @@ import { NameCombobox } from "@/components/NameCombobox";
 import { PhotoField } from "@/components/PhotoField";
 import { CATEGORIES, categoryLabel } from "@/data/communities";
 import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from "@/components/UiStates";
+import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
 import { ListSearch } from "@/components/ListSearch";
 import { FeedbackPage } from "@/components/FeedbackPage";
@@ -172,6 +173,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
   const [profile, setProfile] = useState<Person | null>(null);
   const [editingProfile, setEditingProfile] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [createMineOpen, setCreateMineOpen] = useState(false);
   const autoTried = useRef(new Set<string>());
   const [missingSlug, setMissingSlug] = useState("");
   // Opening a school link while signed in sends the join request automatically
@@ -319,6 +321,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             : []
         }
         onReview={data.reviewCommunityRequest}
+        onCreateMine={() => setCreateMineOpen(true)}
         needsClaim={
           peopleData.some(p => p.batch !== "Faculty") &&
           !peopleData.some(p => p.claimedBy === auth.userId)
@@ -469,6 +472,21 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           onEdit={() => setEditingProfile(true)}
           onSaveMessenger={url => data.setMessenger(profile.id, url)}
           onClose={() => setProfile(null)}
+        />
+      )}
+      {createMineOpen && community && (
+        <CreateMyProfileModal
+          defaultName={auth.name}
+          peopleData={peopleData}
+          spaces={spacesData}
+          memberships={data.memberships}
+          onPickExisting={person => {
+            setCreateMineOpen(false);
+            setProfile(person);
+          }}
+          onCreateSpace={year => data.addSpace(`Batch ${year}`, year, community.id)}
+          onSubmit={input => data.createMyProfile(input, community.id)}
+          onClose={() => setCreateMineOpen(false)}
         />
       )}
       {deleteOpen && (
@@ -883,6 +901,7 @@ function Dashboard({
   onReview,
   ownerTools,
   needsClaim,
+  onCreateMine,
   claims,
   onReviewClaim,
   renames,
@@ -901,6 +920,7 @@ function Dashboard({
     toggle: () => void | Promise<unknown>;
   };
   needsClaim: boolean;
+  onCreateMine: () => void;
   claims: Array<{ id: string; name: string; personName: string }>;
   onReviewClaim: (id: string, approve: boolean) => void | Promise<unknown>;
   renames: Array<{ id: string; currentName: string; newName: string }>;
@@ -964,8 +984,11 @@ function Dashboard({
             <br />
             <small>Find your profile and claim it so you can manage your own details and Messenger link.</small>
           </div>
-          <button className="button-primary" onClick={() => navigate("/directory")}>
-            Find my profile <ArrowRight size={14} />
+          <button className="button-secondary" onClick={() => navigate("/directory")}>
+            Find my profile
+          </button>
+          <button className="button-primary" onClick={onCreateMine}>
+            Create my profile <ArrowRight size={14} />
           </button>
         </div>
       )}

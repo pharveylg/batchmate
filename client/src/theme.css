@@ -1083,3 +1083,56 @@ textarea[aria-invalid="true"] {
   display: grid;
   gap: 4px;
 }
+
+/* ---------- Spaces offered when creating my profile ---------- */
+.space-offers {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f4f6fb;
+  border: 1px solid var(--line);
+}
+.space-offers ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.space-offers li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.space-offers li > span:not(.space-offer-status) {
+  flex: 1;
+  display: grid;
+}
+.space-offers small {
+  color: #6b7790;
+}
+.space-offer-status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e3f6ea;
+  color: #1d7a46;
+}
+.space-offer-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--navy);
+}
+.space-offer-empty p {
+  margin: 0 0 10px;
+}
