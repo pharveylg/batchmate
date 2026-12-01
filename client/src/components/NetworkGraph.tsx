@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LocateFixed, Maximize2, Minus, Plus, Search, X } from "lucide-react";
+import { LocateFixed, Maximize2, Minimize2, Minus, Plus, Search, X } from "lucide-react";
 import type { Person } from "@/data/types";
 import { abbreviateAll, sameName } from "@/lib/names";
 import { ForceSim, type SimLink, type SimNode } from "@/lib/forceLayout";
@@ -90,7 +90,7 @@ function layoutRooted(people: Person[], root: MapRoot) {
 }
 
 export default function NetworkGraph({
-  compact = false,
+  compact: compactProp = false,
   people,
   root = "batch",
   onOpenProfile,
@@ -107,7 +107,38 @@ export default function NetworkGraph({
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [panning, setPanning] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
+  /** The small overview map becomes the full, interactive map while it is full screen. */
+  const compact = compactProp && !fullscreen;
+  const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
+
+  // Real browser full screen where it exists; a full-window layer where it doesn't (e.g. iPhone Safari)
+  const enterFullscreen = () => {
+    setFullscreen(true);
+    wrapRef.current?.requestFullscreen?.().catch(() => {});
+  };
+  const exitFullscreen = () => {
+    setFullscreen(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  };
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && exitFullscreen();
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const gesture = useRef<{
     sx: number; sy: number; px: number; py: number; moved: boolean;
@@ -496,6 +527,7 @@ export default function NetworkGraph({
 
   return (
     <div
+      ref={wrapRef}
       className={`network-wrap ${compact ? "network-compact" : ""} ${fullscreen ? "network-fullscreen" : ""}`}
     >
       {!compact && (
@@ -520,8 +552,12 @@ export default function NetworkGraph({
               <LocateFixed size={16} />
             </button>
             <i />
-            <button title="Toggle fullscreen" onClick={() => setFullscreen(!fullscreen)}>
-              {fullscreen ? <X size={16} /> : <Maximize2 size={16} />}
+            <button
+              title={fullscreen ? "Exit full screen (Esc)" : "View full screen"}
+              aria-label={fullscreen ? "Exit full screen" : "View full screen"}
+              onClick={() => (fullscreen ? exitFullscreen() : enterFullscreen())}
+            >
+              {fullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
           </div>
         </div>
@@ -535,6 +571,17 @@ export default function NetworkGraph({
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
       >
+        {compact && (
+          <button
+            className="graph-expand"
+            title="View full screen"
+            aria-label="View full screen"
+            onPointerDown={e => e.stopPropagation()}
+            onClick={enterFullscreen}
+          >
+            <Maximize2 size={14} /> Full screen
+          </button>
+        )}
         <svg
           className="graph-lines"
           viewBox="0 0 100 100"
