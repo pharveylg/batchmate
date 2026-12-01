@@ -17,6 +17,19 @@ export type Txn = {
   status: "planned" | "settled";
 };
 
+/** An uploaded image on the Financials page: a payment QR code, a receipt, or anything else. */
+export type FileKind = "qr" | "receipt" | "other";
+export type Attachment = {
+  id: string;
+  kind: FileKind;
+  /** Path in the private batchmate-receipts bucket. */
+  path: string;
+  caption: string;
+  /** Receipt attached to this entry. */
+  txnId?: string;
+  addedAt: number;
+};
+
 export type Rsvp = {
   id: string;
   /** Registered alum this RSVP belongs to. */
@@ -65,6 +78,7 @@ export type Reunion = {
   budgetTarget: number;
   committees: Committee[];
   txns: Txn[];
+  files?: Attachment[];
   rsvps: Rsvp[];
 };
 

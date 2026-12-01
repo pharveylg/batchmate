@@ -1,10 +1,15 @@
-import { useState } from "react";
-import { CalendarDays, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { toast } from "sonner";
+import { CalendarDays, ImagePlus, Paperclip, Plus, Trash2, X } from "lucide-react";
+import { resizeImage } from "@/lib/image";
+import { removeSpaceFile, uploadSpaceFile, useSignedUrls } from "@/lib/receipts";
 import { ReunionForm } from "@/components/ReunionForm";
 import { RsvpTracker } from "@/components/RsvpTracker";
 import type { Person } from "@/data/types";
 import {
+  type Attachment,
   type Committee,
+  type FileKind,
   type Reunion,
   type Txn,
   daysUntil,
@@ -18,6 +23,7 @@ import "@/pages/reunion.css";
 
 type Props = {
   alumni: Person[];
+  spaceId?: string;
   spaceName: string;
   reunion: Reunion | undefined;
   onChange: (next: Reunion | null) => void | Promise<unknown>;
@@ -30,6 +36,7 @@ type Tab = (typeof TABS)[number];
 
 export function ReunionPlanner({
   alumni,
+  spaceId,
   spaceName,
   reunion,
   onChange,
@@ -130,7 +137,7 @@ export function ReunionPlanner({
         />
       )}
       {tab === "Financials" && (
-        <Financials reunion={reunion} onChange={update} />
+        <Financials reunion={reunion} onChange={update} spaceId={spaceId} readOnly={readOnly} />
       )}
       {tab === "Guests" && (
         <div className="planner-body">
@@ -363,14 +370,152 @@ function Committees({
   );
 }
 
+/** QR codes, receipts and other images kept with the books. Stored privately; only this space's members can see them. */
+function FinanceFiles({
+  spaceId,
+  files,
+  readOnly,
+  onChange,
+}: {
+  spaceId?: string;
+  files: Attachment[];
+  readOnly: boolean;
+  onChange: (next: Attachment[]) => void;
+}) {
+  const urls = useSignedUrls(files.map(x => x.path));
+  const [busy, setBusy] = useState(false);
+  const [kind, setKind] = useState<FileKind>("qr");
+  const [caption, setCaption] = useState("");
+  const [open, setOpen] = useState<Attachment | null>(null);
+  const pick = useRef<HTMLInputElement>(null);
+  const loose = files.filter(x => !x.txnId);
+
+  const add = async (list: FileList | null) => {
+    const file = list?.[0];
+    if (!file || !spaceId) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image (photo or screenshot).");
+      return;
+    }
+    setBusy(true);
+    try {
+      const dataUrl = await resizeImage(file, 1400, 0.9);
+      const path = await uploadSpaceFile(spaceId, dataUrl);
+      onChange([
+        ...files,
+        { id: newId(), kind, path, caption: caption.trim(), addedAt: Date.now() },
+      ]);
+      setCaption("");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed. Please try again.");
+    } finally {
+      setBusy(false);
+      if (pick.current) pick.current.value = "";
+    }
+  };
+  const remove = (a: Attachment) => {
+    if (!window.confirm("Remove this image?")) return;
+    onChange(files.filter(x => x.id !== a.id));
+    void removeSpaceFile(a.path);
+  };
+
+  return (
+    <div className="finance-files">
+      <span className="eyebrow">PAYMENT QR CODES &amp; IMAGES</span>
+      {!readOnly && spaceId && (
+        <div className="finance-upload">
+          <select value={kind} onChange={e => setKind(e.target.value as FileKind)} aria-label="Image type">
+            <option value="qr">Payment QR code</option>
+            <option value="receipt">Receipt</option>
+            <option value="other">Other image</option>
+          </select>
+          <input
+            value={caption}
+            onChange={e => setCaption(e.target.value)}
+            placeholder="Label (e.g. GCash, Treasurer)"
+            maxLength={80}
+          />
+          <input ref={pick} type="file" accept="image/*" hidden onChange={e => void add(e.target.files)} />
+          <button className="button-secondary" disabled={busy} onClick={() => pick.current?.click()}>
+            <ImagePlus size={15} /> {busy ? "Uploading…" : "Upload image"}
+          </button>
+        </div>
+      )}
+      {!loose.length ? (
+        <p className="planner-empty">
+          No images yet. Upload a GCash or bank QR code so batchmates can pay, or keep receipts here.
+        </p>
+      ) : (
+        <div className="finance-grid">
+          {loose.map(a => (
+            <figure key={a.id} className={`finance-file ${a.kind}`}>
+              <button className="finance-thumb" onClick={() => setOpen(a)} aria-label={`View ${a.caption || "image"}`}>
+                {urls[a.path] ? <img src={urls[a.path]} alt={a.caption || a.kind} /> : <span className="skeleton" />}
+              </button>
+              <figcaption>
+                <b>{a.kind === "qr" ? "QR code" : a.kind === "receipt" ? "Receipt" : "Image"}</b>
+                <span>{a.caption || "—"}</span>
+              </figcaption>
+              {!readOnly && (
+                <button className="icon-only finance-remove" aria-label="Remove image" onClick={() => remove(a)}>
+                  <Trash2 size={13} />
+                </button>
+              )}
+            </figure>
+          ))}
+        </div>
+      )}
+      {open && (
+        <div className="finance-lightbox" onClick={() => setOpen(null)} role="dialog" aria-label="Image">
+          <button className="icon-only" aria-label="Close" onClick={() => setOpen(null)}>
+            <X size={18} />
+          </button>
+          {urls[open.path] && <img src={urls[open.path]} alt={open.caption || open.kind} onClick={e => e.stopPropagation()} />}
+          {open.caption && <p>{open.caption}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Financials({
   reunion,
   onChange,
+  spaceId,
+  readOnly = false,
 }: {
   reunion: Reunion;
   onChange: (patch: Partial<Reunion>) => void;
+  spaceId?: string;
+  readOnly?: boolean;
 }) {
   const { txns } = reunion;
+  const files = reunion.files ?? [];
+  const receiptUrls = useSignedUrls(files.filter(x => x.txnId).map(x => x.path));
+  const receiptPick = useRef<HTMLInputElement>(null);
+  const [receiptFor, setReceiptFor] = useState<string | null>(null);
+  const [receiptBusy, setReceiptBusy] = useState<string | null>(null);
+  const attachReceipt = async (list: FileList | null) => {
+    const file = list?.[0];
+    const txnId = receiptFor;
+    if (receiptPick.current) receiptPick.current.value = "";
+    if (!file || !txnId || !spaceId) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image (photo or screenshot).");
+      return;
+    }
+    setReceiptBusy(txnId);
+    try {
+      const path = await uploadSpaceFile(spaceId, await resizeImage(file, 1400, 0.9));
+      onChange({
+        files: [...files, { id: newId(), kind: "receipt", path, caption: "", txnId, addedAt: Date.now() }],
+      });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed. Please try again.");
+    } finally {
+      setReceiptBusy(null);
+    }
+  };
   const sum = (kind: Txn["kind"], status?: Txn["status"]) =>
     txns
       .filter(t => t.kind === kind && (!status || t.status === status))
@@ -479,6 +624,7 @@ function Financials({
             <tr>
               <th>Category</th>
               <th>Description</th>
+              <th>Receipt</th>
               <th>Status</th>
               <th className="num">Amount</th>
               <th />
@@ -489,6 +635,46 @@ function Financials({
               <tr key={t.id}>
                 <td>{t.category}</td>
                 <td>{t.description || "—"}</td>
+                <td className="receipt-cell">
+                  {files
+                    .filter(x => x.txnId === t.id)
+                    .map(x => (
+                      <span key={x.id} className="receipt-chip">
+                        {receiptUrls[x.path] ? (
+                          <a href={receiptUrls[x.path]} target="_blank" rel="noreferrer" title="Open receipt">
+                            <img src={receiptUrls[x.path]} alt="Receipt" />
+                          </a>
+                        ) : (
+                          <span className="skeleton" />
+                        )}
+                        {!readOnly && (
+                          <button
+                            aria-label="Remove receipt"
+                            onClick={() => {
+                              if (!window.confirm("Remove this receipt?")) return;
+                              onChange({ files: files.filter(f => f.id !== x.id) });
+                              void removeSpaceFile(x.path);
+                            }}
+                          >
+                            <X size={10} />
+                          </button>
+                        )}
+                      </span>
+                    ))}
+                  {!readOnly && spaceId && (
+                    <button
+                      className="receipt-add"
+                      disabled={receiptBusy === t.id}
+                      title="Attach a receipt"
+                      onClick={() => {
+                        setReceiptFor(t.id);
+                        receiptPick.current?.click();
+                      }}
+                    >
+                      <Paperclip size={13} /> {receiptBusy === t.id ? "…" : ""}
+                    </button>
+                  )}
+                </td>
                 <td>
                   <button
                     className={`status-pill ${t.status}`}
@@ -518,7 +704,13 @@ function Financials({
                   <button
                     className="icon-only"
                     aria-label="Delete entry"
-                    onClick={() => onChange({ txns: txns.filter(x => x.id !== t.id) })}
+                    onClick={() => {
+                      files.filter(x => x.txnId === t.id).forEach(x => void removeSpaceFile(x.path));
+                      onChange({
+                        txns: txns.filter(x => x.id !== t.id),
+                        files: files.filter(x => x.txnId !== t.id),
+                      });
+                    }}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -528,6 +720,19 @@ function Financials({
           </tbody>
         </table>
       )}
+      <input
+        ref={receiptPick}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={e => void attachReceipt(e.target.files)}
+      />
+      <FinanceFiles
+        spaceId={spaceId}
+        files={files}
+        readOnly={readOnly}
+        onChange={next => onChange({ files: next })}
+      />
       {categories.length > 0 && (
         <div className="category-breakdown">
           <span className="eyebrow">EXPENSES BY CATEGORY</span>

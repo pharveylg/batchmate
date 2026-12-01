@@ -2579,6 +2579,7 @@ function BatchSpacePage({
           )}
           {spaceTab === "Reunion planning" && (
             <ReunionPlanner
+              spaceId={space.id}
               alumni={peopleData.filter(p => p.batch !== "Faculty")}
               spaceName={space.name}
               reunion={data.reunionsById[space.id]}
