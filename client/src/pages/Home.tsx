@@ -475,7 +475,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           </p>
           <div className="dash-hero-actions">
             <button className="button-primary" onClick={() => navigate("/communities")}>
-              Find your school <ArrowRight size={15} />
+              Find your school or community <ArrowRight size={15} />
             </button>
             <button className="button-secondary" onClick={() => navigate("/setup")}>
               Set up an alumni community
