@@ -2001,3 +2001,19 @@ button.org-card:hover, button.org-card:focus-visible { border-color: #ffc928; bo
 .org-wrap .graph-legend span { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
 .org-wrap .legend-hub { display: inline-block; width: 14px; height: 8px; border-radius: 3px; background: var(--navy); border: 1.5px solid var(--gold); }
 .org-star-legend { color: #e0b94f; font-size: 13px; line-height: 1; }
+
+/* ---------- Community directory: two columns ---------- */
+.guided-page.community-directory { max-width: 1080px; width: min(100%, 1080px); }
+.community-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 8px; }
+.community-layout.has-aside { grid-template-columns: minmax(0, 1fr) 330px; }
+.community-main { min-width: 0; }
+.community-main .community-search { margin-top: 6px; }
+.community-aside { position: sticky; top: 16px; }
+.community-aside .my-communities { margin: 6px 0 0; }
+.community-aside .community-list li { flex-wrap: wrap; row-gap: 10px; }
+.community-aside .community-list li > div { min-width: 0; flex: 1 1 140px; }
+.community-aside .community-list li > button { width: 100%; justify-content: center; }
+@media (max-width: 900px) {
+  .community-layout.has-aside { grid-template-columns: minmax(0, 1fr); }
+  .community-aside { position: static; }
+}

@@ -89,31 +89,8 @@ export function CommunityDirectory({
         These communities have chosen to be listed. Request to join and the
         owner will approve you. Private communities are not shown here.
       </p>
-      {mine.length > 0 && (
-        <section className="my-communities">
-          <span className="eyebrow">YOUR COMMUNITIES</span>
-          <ul className="community-list">
-            {mine.map(c => (
-              <li key={c.id}>
-                <span className="community-seal">{c.schoolName.slice(0, 1).toUpperCase()}</span>
-                <div>
-                  <b>{c.schoolName}</b>
-                  <small>
-                    {categoryLabel(c.category)} ·{" "}
-                    {c.status === "pending" ? "Waiting for approval" : c.role === "owner" ? "You are the owner" : "Member"}
-                  </small>
-                </div>
-                <button
-                  className={c.status === "approved" ? "button-primary" : "button-secondary"}
-                  onClick={() => onOpen(c.slug)}
-                >
-                  {c.status === "approved" ? "Open" : "View"} <ArrowRight size={14} />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <div className={`community-layout ${mine.length > 0 ? "has-aside" : ""}`}>
+        <div className="community-main">
       <label className="community-search">
         <Search size={16} />
         <input
@@ -165,6 +142,35 @@ export function CommunityDirectory({
           </li>
         ))}
       </ul>
+        </div>
+        {mine.length > 0 && (
+          <aside className="community-aside" aria-label="Your communities">
+            <section className="my-communities">
+          <span className="eyebrow">YOUR COMMUNITIES</span>
+          <ul className="community-list">
+            {mine.map(c => (
+              <li key={c.id}>
+                <span className="community-seal">{c.schoolName.slice(0, 1).toUpperCase()}</span>
+                <div>
+                  <b>{c.schoolName}</b>
+                  <small>
+                    {categoryLabel(c.category)} ·{" "}
+                    {c.status === "pending" ? "Waiting for approval" : c.role === "owner" ? "You are the owner" : "Member"}
+                  </small>
+                </div>
+                <button
+                  className={c.status === "approved" ? "button-primary" : "button-secondary"}
+                  onClick={() => onOpen(c.slug)}
+                >
+                  {c.status === "approved" ? "Open" : "View"} <ArrowRight size={14} />
+                </button>
+              </li>
+            ))}
+          </ul>
+            </section>
+          </aside>
+        )}
+      </div>
     </div>
   );
 }
