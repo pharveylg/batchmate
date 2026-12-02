@@ -169,7 +169,7 @@ export function BatchmateShell({
             onClick={e => go(e, "/communities")}
           >
             <Search size={17} strokeWidth={1.8} />
-            <span>Find communities</span>
+            <span>Find school/community</span>
           </a>
           <a
             href="/setup"
