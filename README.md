@@ -55,7 +55,7 @@ Never put a secret or service key in these files.
 
 ## Deploy (Git + Vercel)
 
-1. Push to GitHub (`pharveylg/batchmate`).
+1. Push to the project's GitHub repository.
 2. Vercel imports the repo; `vercel.json` sets the framework (Vite), build command and SPA rewrites.
 3. Every push to `main` deploys to production; other branches get preview URLs.
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project.
