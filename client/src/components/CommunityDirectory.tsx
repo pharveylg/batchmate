@@ -84,7 +84,7 @@ export function CommunityDirectory({
   return (
     <div className="guided-page community-directory">
       <span className="eyebrow">COMMUNITY DIRECTORY</span>
-      <h1>Find your school.</h1>
+      <h1>Find your school or community.</h1>
       <p>
         These communities have chosen to be listed. Request to join and the
         owner will approve you. Private communities are not shown here.
