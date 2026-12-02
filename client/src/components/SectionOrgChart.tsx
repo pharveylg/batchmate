@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Minimize2, X } from "lucide-react";
 import type { Person } from "@/data/types";
 import { normalizeName } from "@/lib/names";
 
@@ -50,12 +50,55 @@ export function SectionOrgChart({
   /** A member who has not made a profile yet: shown in a small card instead of a profile. */
   const [noProfile, setNoProfile] = useState<Person | null>(null);
 
+  // Full screen: the browser's real full screen where it exists, a full-window layer where it doesn't (e.g. iPhone Safari)
+  const [fullscreen, setFullscreen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const enterFullscreen = () => {
+    setFullscreen(true);
+    wrapRef.current?.requestFullscreen?.().catch(() => {});
+  };
+  const exitFullscreen = () => {
+    setFullscreen(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  };
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) setFullscreen(false);
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector(".org-noprofile")) exitFullscreen();
+    };
+    window.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [fullscreen]);
+
   if (!people.length) {
     return <p className="planner-empty">No one is in this space yet.</p>;
   }
 
   return (
-    <div className="org-wrap">
+    <div ref={wrapRef} className={`org-wrap ${fullscreen ? "org-fullscreen" : ""}`}>
+      <div className="org-toolbar">
+        <button
+          className="org-fs-btn"
+          onClick={() => (fullscreen ? exitFullscreen() : enterFullscreen())}
+          aria-label={fullscreen ? "Exit full screen" : "View full screen"}
+          title={fullscreen ? "Exit full screen (Esc)" : "View full screen"}
+        >
+          {fullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          {fullscreen ? "Exit full screen" : "Full screen"}
+        </button>
+      </div>
       <div className="org-canvas" role="group" aria-label={`${rootLabel} by section`}>
         <div className="org-inner">
           <div className="org-root">

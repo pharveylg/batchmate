@@ -2040,3 +2040,14 @@ button.org-card:hover, button.org-card:focus-visible { border-color: #ffc928; bo
 .space-admins-fold .space-autojoin b { font-size: 13px; }
 .space-admins-fold .space-autojoin small { font-size: 11.5px; }
 .space-admins-fold .space-members-fold > summary { padding: 6px 10px; }
+
+/* ---------- Org chart: full screen ---------- */
+.org-toolbar { display: flex; justify-content: flex-end; }
+.org-fs-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: #34425b; font-size: 12px; font-weight: 600; cursor: pointer; }
+.org-fs-btn:hover { background: #eef2fb; }
+.org-wrap.org-fullscreen { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 10px; background: #070d1c; }
+.org-wrap.org-fullscreen .org-fs-btn { background: #101c38; border-color: #2d3f6d; color: #dfe8fb; }
+.org-wrap.org-fullscreen .org-fs-btn:hover { background: #1a2a50; }
+.org-wrap.org-fullscreen .org-canvas { flex: 1 1 auto; max-height: none; min-height: 0; }
+.org-wrap.org-fullscreen .graph-footer { flex: none; padding-top: 0; }
+.org-wrap.org-fullscreen .graph-legend, .org-wrap.org-fullscreen .graph-hint { color: #9fb0d4; }
