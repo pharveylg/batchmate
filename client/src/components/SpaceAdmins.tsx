@@ -33,25 +33,26 @@ export function SpaceAdmins({
     .sort((a, b) => Number(b.role === "organizer") - Number(a.role === "organizer") || a.name.localeCompare(b.name));
 
   return (
-    <section className="space-admins home-panel">
-      <div className="space-admins-head">
+    <details className="space-admins space-admins-fold home-panel">
+      <summary className="space-admins-summary">
         <span className="space-admins-icon">
-          <ShieldCheck size={18} />
+          <ShieldCheck size={15} />
         </span>
-        <div>
-          <span className="eyebrow">SPACE ADMINS</span>
-          <h3>
-            {admins.length
+        <span className="eyebrow">SPACE ADMINS</span>
+        <b className="space-admins-count">
+          {admins.length} {admins.length === 1 ? "admin" : "admins"}
+        </b>
+        <span className="space-admins-names">
+          {admins.length
               ? admins.map(a => (a.userId === meId ? "You" : a.name)).join(", ")
               : "No admin yet"}
-          </h3>
-          <p>
-            {canManage
-              ? "Admins approve join requests, publish the space, run reunion plans and review photos here. You can nominate any existing member of this space."
-              : "Admins approve join requests, publish the space and review photos here."}
-          </p>
-        </div>
-      </div>
+        </span>
+      </summary>
+      <p className="space-admins-note">
+        {canManage
+          ? "Admins approve join requests, publish the space, run reunion plans and review photos here. You can nominate any existing member of this space."
+          : "Admins approve join requests, publish the space and review photos here."}
+      </p>
       {canManage && (
         <label className="space-autojoin">
           <input
@@ -135,6 +136,6 @@ export function SpaceAdmins({
         </ul>
       )}
       </details>
-    </section>
+    </details>
   );
 }

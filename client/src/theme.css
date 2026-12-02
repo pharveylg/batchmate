@@ -2022,3 +2022,21 @@ button.org-card:hover, button.org-card:focus-visible { border-color: #ffc928; bo
 .org-avatar-lg { display: block; width: 64px; height: 64px; border-radius: 12px; margin-bottom: 10px; }
 .org-noprofile h2 { margin: 4px 0 6px; }
 .org-noprofile p { margin: 0; color: #5b6785; }
+
+/* ---------- Space admins: one compact, collapsed row ---------- */
+.space-admins-fold { padding: 0; }
+.space-admins-summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 8px 14px; cursor: pointer; min-width: 0; }
+.space-admins-summary::-webkit-details-marker { display: none; }
+.space-admins-summary::after { content: ""; flex: none; width: 7px; height: 7px; margin-left: auto; border-right: 2px solid #5b6785; border-bottom: 2px solid #5b6785; transform: rotate(45deg); transition: transform 0.15s; }
+.space-admins-fold[open] > .space-admins-summary::after { transform: rotate(-135deg); }
+.space-admins-summary .space-admins-icon { width: 26px; height: 26px; border-radius: 8px; flex: none; }
+.space-admins-summary .eyebrow { flex: none; font-size: 10.5px; }
+.space-admins-count { flex: none; font-size: 12.5px; color: var(--navy); }
+.space-admins-names { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: #5b6785; }
+.space-admins-fold > :not(summary) { margin-left: 14px; margin-right: 14px; }
+.space-admins-fold > :last-child { margin-bottom: 12px; }
+.space-admins-note { margin: 4px 14px 8px; font-size: 12.5px; line-height: 1.45; color: #5b6785; }
+.space-admins-fold .space-autojoin { padding: 8px 12px; gap: 8px; }
+.space-admins-fold .space-autojoin b { font-size: 13px; }
+.space-admins-fold .space-autojoin small { font-size: 11.5px; }
+.space-admins-fold .space-members-fold > summary { padding: 6px 10px; }
