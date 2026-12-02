@@ -25,6 +25,12 @@ export type Person = {
   messenger?: string;
   createdBy?: string;
   claimedBy?: string;
+  /** "studied" = was part of this class but may have finished elsewhere. Default: graduated. */
+  attendance?: "graduated" | "studied";
+  yearsAtSchool?: string;
+  wentOnTo?: string;
+  /** The person asked not to show the "studied here" note to others. */
+  attendanceHidden?: boolean;
 };
 
 export type Space = {

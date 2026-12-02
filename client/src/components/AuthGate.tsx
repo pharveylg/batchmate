@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { FieldError } from "@/components/UiStates";
+import { AttendanceFields } from "@/components/AttendanceFields";
+import { emptyAttendance, type Attendance } from "@/lib/attendance";
 import { friendlyError } from "@/lib/errors";
 import { InstallGuide } from "@/components/InstallGuide";
 import "@/pages/reunion.css";
@@ -11,7 +13,7 @@ export type AuthInfo = {
   email: string;
   name: string;
   /** Batch and section entered on the sign-up form, used to build the profile without a second step. */
-  signup?: { year: number; section: string };
+  signup?: { year: number; section: string; attendance?: Attendance };
   signOut: () => void;
 };
 
@@ -106,7 +108,16 @@ export function AuthGate({ children }: { children: (auth: AuthInfo) => ReactNode
           const m = session.user.user_metadata ?? {};
           const year = Number(m.batch_year);
           return Number.isInteger(year) && year >= 1900 && year <= 2100
-            ? { year, section: String(m.section ?? "") }
+            ? {
+                year,
+                section: String(m.section ?? ""),
+                attendance: {
+                  attendance: m.attendance === "studied" ? "studied" : "graduated",
+                  yearsAtSchool: String(m.years_at_school ?? ""),
+                  wentOnTo: String(m.went_on_to ?? ""),
+                  hidden: false,
+                } as Attendance,
+              }
             : undefined;
         })(),
         signOut: () => {
@@ -124,6 +135,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [installOpen, setInstallOpen] = useState(false);
   const [showPw, setShowPw] = useState(false);
+  const [att, setAtt] = useState<Attendance>(emptyAttendance());
   const [credBad, setCredBad] = useState(false);
   const viewName = mode === "up" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in";
   useEffect(() => {
@@ -163,6 +175,9 @@ function SignIn({ notice = "" }: { notice?: string }) {
                     display_name: String(f.get("name") ?? "").trim(),
                     batch_year: Number(f.get("year")),
                     section: String(f.get("section") ?? "").trim(),
+                    attendance: att.attendance,
+                    years_at_school: att.attendance === "studied" ? att.yearsAtSchool.trim() : "",
+                    went_on_to: att.attendance === "studied" ? att.wentOnTo.trim() : "",
                   },
                   emailRedirectTo: window.location.href,
                 },
@@ -248,6 +263,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
             <input name="name" required maxLength={120} autoComplete="name" />
           </label>
         )}
+        {mode === "up" && <AttendanceFields value={att} onChange={setAtt} />}
         {mode === "up" && (
           <div className="create-form-row">
             <label>
@@ -261,7 +277,9 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 placeholder="e.g. 1998"
                 title="Four-digit year, like 1998"
               />
-              <small className="auth-hint">Year you graduated</small>
+              <small className="auth-hint">
+                {att.attendance === "studied" ? "Class you were with (year it graduated)" : "Year you graduated"}
+              </small>
             </label>
             <label>
               SECTION

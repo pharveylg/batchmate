@@ -39,6 +39,8 @@ import { FacultyPicker } from "@/components/FacultyPicker";
 import { sameName as isSameName , distinctByName, joinMeta, normalizeName } from "@/lib/names";
 import { PendingBatchPrompt } from "@/components/PendingBatchPrompt";
 import { SectionPicker } from "@/components/SectionPicker";
+import { AttendanceFields } from "@/components/AttendanceFields";
+import { attendanceTag, emptyAttendance, studiedHere, type Attendance } from "@/lib/attendance";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
 import type { AppNotification } from "@/components/NotificationBell";
 import { DeleteAccountModal } from "@/components/DeleteAccountModal";
@@ -372,6 +374,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
             section: su.section,
             city: "",
             mentor: "",
+            attendance: su.attendance,
             joinSpaceIds: data.spaces
               .filter(x => x.communityId === community.id && x.year === String(su.year) && !data.memberships[x.id])
               .map(x => x.id),
@@ -658,6 +661,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
           defaultName={auth.name}
           initialYear={auth.signup?.year}
           initialSection={auth.signup?.section}
+          initialAttendance={auth.signup?.attendance}
           faculty={facultyData}
           peopleData={peopleData}
           spaces={spacesData}
@@ -1482,6 +1486,7 @@ function Directory({
   const [section, setSection] = useState("All sections/rooms");
   const [industry, setIndustry] = useState("All industries");
   const [location, setLocation] = useState("All locations");
+  const [connection, setConnection] = useState("Everyone");
   const [activeFilters, setActiveFilters] = useState(false);
   const alumni = peopleData.filter(p => p.batch !== "Faculty");
   const filtered = useMemo(
@@ -1494,9 +1499,11 @@ function Directory({
           (batch === "All years" || p.year.toString() === batch) &&
           (section === "All sections/rooms" || normalizeName(p.section) === normalizeName(section)) &&
           (industry === "All industries" || p.industry === industry) &&
-          (location === "All locations" || normalizeName(p.city.split(",")[0]) === normalizeName(location))
+          (location === "All locations" || normalizeName(p.city.split(",")[0]) === normalizeName(location)) &&
+          (connection === "Everyone" ||
+            (connection === "Studied here" ? studiedHere(p) : !studiedHere(p)))
       ),
-    [alumni, query, batch, section, industry, location]
+    [alumni, query, batch, section, industry, location, connection]
   );
   const reset = () => {
     setQuery("");
@@ -1504,6 +1511,7 @@ function Directory({
     setSection("All sections/rooms");
     setIndustry("All industries");
     setLocation("All locations");
+    setConnection("Everyone");
   };
   return (
     <div>
@@ -1536,12 +1544,18 @@ function Directory({
           {filtered.length} {filtered.length === 1 ? "person" : "people"} <span>·</span> across{" "}
           {new Set(filtered.map(p => p.year)).size}{" "}
           {new Set(filtered.map(p => p.year)).size === 1 ? "batch" : "batches"}
+          {filtered.some(studiedHere) && (
+            <>
+              {" "}
+              <span>·</span> {filtered.filter(studiedHere).length} studied here
+            </>
+          )}
         </div>
       </div>
       {activeFilters && (
         <div className="filter-row">
           <label>
-            GRADUATION YEAR
+            BATCH YEAR
             <select value={batch} onChange={e => setBatch(e.target.value)}>
               <option>All years</option>
               {Array.from(new Set(alumni.map(p => p.year)))
@@ -1549,6 +1563,14 @@ function Directory({
                 .map(y => (
                   <option key={y}>{y}</option>
                 ))}
+            </select>
+          </label>
+          <label>
+            CONNECTION
+            <select value={connection} onChange={e => setConnection(e.target.value)}>
+              <option>Everyone</option>
+              <option>Graduated</option>
+              <option>Studied here</option>
             </select>
           </label>
           <label>
@@ -1628,6 +1650,7 @@ function Directory({
                       <b>✳</b> Mentored by {person.mentor}
                     </span>
                   )}
+                  {attendanceTag(person) && <span className="studied-tag">{attendanceTag(person)}</span>}
                 </div>
               </div>
               <ArrowUpRight className="directory-arrow" size={15} />
@@ -2266,6 +2289,15 @@ function ProfileModal({
                 <Sparkles size={14} />
                 Mentored by {person.mentor}
               </span>
+            )}
+            {attendanceTag(person, canEdit) && (
+              <span className="studied-tag">
+                {attendanceTag(person, canEdit)}
+                {person.attendanceHidden ? " (only you see this)" : ""}
+              </span>
+            )}
+            {person.attendance === "studied" && person.wentOnTo && (!person.attendanceHidden || canEdit) && (
+              <span>Went on to: {person.wentOnTo}</span>
             )}
           </div>
           {canEdit && (
@@ -3013,6 +3045,7 @@ function AddClassmateModal({
   const [photo, setPhoto] = useState("");
   const [mentorName, setMentorName] = useState("");
   const [sectionText, setSectionText] = useState("");
+  const [att, setAtt] = useState<Attendance>(emptyAttendance());
   const [messengerError, setMessengerError] = useState("");
   const [allowSeparate, setAllowSeparate] = useState(false);
   const [linked, setLinked] = useState(false);
@@ -3085,6 +3118,10 @@ function AddClassmateModal({
               memorial: Boolean(deathYear),
               emailOrSocial: String(form.get("contact") || "") || undefined,
               mentor: String(form.get("mentor") || "") || undefined,
+              attendance: att.attendance,
+              yearsAtSchool: att.attendance === "studied" ? att.yearsAtSchool.trim() || undefined : undefined,
+              wentOnTo: att.attendance === "studied" ? att.wentOnTo.trim() || undefined : undefined,
+              attendanceHidden: att.attendance === "studied" ? att.hidden : false,
             }, {
               photo: photo || undefined,
               contact: String(form.get("contact") || "").trim() || undefined,
@@ -3158,7 +3195,7 @@ function AddClassmateModal({
               <input name="nickname" placeholder="Optional" />
             </label>
             <label>
-              GRADUATION YEAR
+              BATCH YEAR
               <input
                 required
                 type="number"
@@ -3179,6 +3216,7 @@ function AddClassmateModal({
               <FacultyPicker value={mentorName} onChange={setMentorName} faculty={faculty} />
             </label>
           </div>
+          <AttendanceFields value={att} onChange={setAtt} subject="they" />
           <div className="create-form-row">
             <label>
               CURRENT CITY

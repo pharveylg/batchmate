@@ -5,6 +5,8 @@ import { PhotoField } from "@/components/PhotoField";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { SectionPicker } from "@/components/SectionPicker";
 import { FieldError } from "@/components/UiStates";
+import { AttendanceFields } from "@/components/AttendanceFields";
+import { emptyAttendance, type Attendance } from "@/lib/attendance";
 import { avatarFor, type Person, type Space } from "@/data/types";
 
 export type MyProfileInput = {
@@ -15,6 +17,7 @@ export type MyProfileInput = {
   mentor: string;
   photo?: string;
   joinSpaceIds: string[];
+  attendance: Attendance;
 };
 
 type Membership = { role: string; status: string } | undefined;
@@ -24,6 +27,7 @@ export function CreateMyProfileModal({
   defaultName,
   initialYear,
   initialSection,
+  initialAttendance,
   faculty,
   peopleData,
   spaces,
@@ -36,6 +40,7 @@ export function CreateMyProfileModal({
   defaultName: string;
   initialYear?: number;
   initialSection?: string;
+  initialAttendance?: Attendance;
   faculty: Person[];
   peopleData: Person[];
   spaces: Space[];
@@ -49,6 +54,7 @@ export function CreateMyProfileModal({
   const [yearText, setYearText] = useState(initialYear ? String(initialYear) : "");
   const [photo, setPhoto] = useState("");
   const [mentor, setMentor] = useState("");
+  const [att, setAtt] = useState<Attendance>(initialAttendance ?? emptyAttendance());
   const [sectionText, setSectionText] = useState(initialSection ?? "");
   const [busy, setBusy] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -90,7 +96,7 @@ export function CreateMyProfileModal({
             e.preventDefault();
             const next: { name?: string; year?: string } = {};
             if (name.trim().length < 2) next.name = "Please enter your full name.";
-            if (!validYear) next.year = "Enter your graduation year, like 1998.";
+            if (!validYear) next.year = "Enter your batch year, like 1998.";
             else if (!matching.length)
               next.year = `There’s no Batch ${year} space yet. Create it below to continue.`;
             setErrors(next);
@@ -104,6 +110,7 @@ export function CreateMyProfileModal({
               city: String(f.get("city") ?? "").trim(),
               mentor: mentor.trim(),
               photo: photo || undefined,
+              attendance: att,
               joinSpaceIds: matching
                 .filter(s => wants(s.id) && !memberships[s.id])
                 .map(s => s.id),
@@ -127,9 +134,10 @@ export function CreateMyProfileModal({
             />
             <FieldError id="my-name-error" message={errors.name} />
           </label>
+          <AttendanceFields value={att} onChange={setAtt} />
           <div className="create-form-row">
             <label>
-              YOUR BATCH (GRADUATION YEAR)
+              YOUR BATCH YEAR
               <input
                 inputMode="numeric"
                 value={yearText}
@@ -142,6 +150,11 @@ export function CreateMyProfileModal({
                   setErrors(er => ({ ...er, year: undefined }));
                 }}
               />
+              <small className="auth-hint">
+                {att.attendance === "studied"
+                  ? "The class you were with (the year that batch graduated)."
+                  : "The year you graduated."}
+              </small>
               <FieldError id="my-year-error" message={errors.year} />
             </label>
             <label>

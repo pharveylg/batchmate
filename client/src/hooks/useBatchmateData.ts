@@ -58,6 +58,8 @@ const initialsOf = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
+import { attendanceColumns, attendanceOf, emptyAttendance, type Attendance } from "@/lib/attendance";
+
 function toPerson(r: Row, url?: string, messenger?: string): Person {
   const faculty = r.kind === "faculty";
   const name: string = r.full_name;
@@ -87,6 +89,10 @@ function toPerson(r: Row, url?: string, messenger?: string): Person {
     messenger,
     createdBy: r.created_by ?? undefined,
     claimedBy: r.claimed_by ?? undefined,
+    attendance: r.attendance === "studied" ? "studied" : "graduated",
+    yearsAtSchool: r.years_at_school ?? undefined,
+    wentOnTo: r.went_on_to ?? undefined,
+    attendanceHidden: Boolean(r.attendance_hidden),
   };
 }
 
@@ -441,6 +447,7 @@ export function useBatchmateData(userId: string) {
             birth_year: person.birthYear ?? null,
             death_year: person.deathYear ?? null,
             photo_path,
+            ...attendanceColumns(attendanceOf(person)),
           })
           .select("id")
           .single();
@@ -517,7 +524,7 @@ export function useBatchmateData(userId: string) {
       e: {
         name: string; nickname: string; section: string; city: string; industry: string;
         role: string; company: string; bio: string; mentor: string; department: string;
-        service: string; deathYear?: number | null; photo?: string;
+        service: string; deathYear?: number | null; photo?: string; attendance?: Attendance;
       }
     ) =>
       run(async () => {
@@ -539,6 +546,7 @@ export function useBatchmateData(userId: string) {
           service: e.service || null,
         };
         if (e.deathYear !== undefined) patch.death_year = e.deathYear;
+        if (e.attendance) Object.assign(patch, attendanceColumns(e.attendance));
         if (e.photo !== undefined) {
           patch.photo_path = e.photo ? await uploadDataUrl("batchmate-avatars", userId, e.photo) : null;
         }
@@ -582,7 +590,7 @@ export function useBatchmateData(userId: string) {
       }),
     /** Makes my own profile in this community, claims it, and asks to join my batch's spaces. */
     createMyProfile: (
-      input: { name: string; year: number; section: string; city: string; mentor?: string; photo?: string; joinSpaceIds: string[] },
+      input: { name: string; year: number; section: string; city: string; mentor?: string; photo?: string; joinSpaceIds: string[]; attendance?: Attendance },
       communityId: string
     ) =>
       run(async () => {
@@ -603,6 +611,7 @@ export function useBatchmateData(userId: string) {
             section: input.section || null,
             city: input.city || null,
             photo_path,
+            ...attendanceColumns(input.attendance ?? emptyAttendance()),
           })
           .select("id")
           .single();

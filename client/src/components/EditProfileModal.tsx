@@ -3,6 +3,8 @@ import { ArrowRight, Trash2, X } from "lucide-react";
 import { PhotoField } from "@/components/PhotoField";
 import { FacultyPicker } from "@/components/FacultyPicker";
 import { SectionPicker } from "@/components/SectionPicker";
+import { AttendanceFields } from "@/components/AttendanceFields";
+import { attendanceOf, type Attendance } from "@/lib/attendance";
 import { avatarFor, type Person } from "@/data/types";
 
 export type ProfileEdits = {
@@ -21,6 +23,8 @@ export type ProfileEdits = {
   deathYear?: number | null;
   /** undefined = keep, "" = remove, data URL = new photo */
   photo?: string;
+  /** Alumni only: graduated, or studied here for a while. */
+  attendance?: Attendance;
 };
 
 const DEFAULT_ROLES = new Set(["Alumni member", "Faculty & Staff"]);
@@ -50,6 +54,7 @@ export function EditProfileModal({
   const [photo, setPhoto] = useState<string | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [mentor, setMentor] = useState(person.mentor ?? "");
+  const [att, setAtt] = useState<Attendance>(attendanceOf(person));
   const [sectionText, setSectionText] = useState(person.section === "Unlisted" ? "" : person.section);
   const shown = photo === undefined ? (hasPhoto ? person.image : "") : photo;
   const val = (v: unknown) => String(v ?? "").trim();
@@ -95,6 +100,7 @@ export function EditProfileModal({
                   : null
                 : undefined,
               photo,
+              attendance: faculty ? undefined : att,
             });
             setBusy(false);
             if (ok) onClose();
@@ -109,6 +115,7 @@ export function EditProfileModal({
             FULL NAME
             <input name="name" required maxLength={120} defaultValue={person.name} />
           </label>
+          {!faculty && <AttendanceFields value={att} onChange={setAtt} subject={person.claimedBy ? "you" : "they"} />}
           <div className="create-form-row">
             <label>
               NICKNAME
