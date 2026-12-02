@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase, supabaseConfigured } from "@/lib/supabase";
 import { FieldError } from "@/components/UiStates";
-import { AttendanceFields } from "@/components/AttendanceFields";
-import { emptyAttendance, type Attendance } from "@/lib/attendance";
+import { SignUpFlow } from "@/components/SignUpFlow";
+import { type Attendance } from "@/lib/attendance";
 import { friendlyError } from "@/lib/errors";
 import { InstallGuide } from "@/components/InstallGuide";
 import "@/pages/reunion.css";
@@ -135,15 +135,37 @@ function SignIn({ notice = "" }: { notice?: string }) {
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [installOpen, setInstallOpen] = useState(false);
   const [showPw, setShowPw] = useState(false);
-  const [att, setAtt] = useState<Attendance>(emptyAttendance());
   const [credBad, setCredBad] = useState(false);
   const viewName = mode === "up" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in";
   useEffect(() => {
-    document.title = `${viewName} · myBatchMate`;
-  }, [viewName]);
+    if (mode !== "up") document.title = `${viewName} · myBatchMate`;
+  }, [viewName, mode]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const googleSignIn = async () => {
+    setError("");
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.href },
+    });
+    if (error) setError(error.message);
+  };
+
+  if (mode === "up") {
+    return (
+      <>
+        <SignUpFlow
+          onBackToSignIn={() => setMode("in")}
+          onInstall={() => setInstallOpen(true)}
+          onGoogle={googleSignIn}
+          busyGoogle={busy}
+        />
+        {installOpen && <InstallGuide onClose={() => setInstallOpen(false)} />}
+      </>
+    );
+  }
 
   return (
     <main className="auth-page">
@@ -166,24 +188,6 @@ function SignIn({ notice = "" }: { notice?: string }) {
               });
               if (error) throw error;
               setMessage("If that email has an account, a reset link is on its way.");
-            } else if (mode === "up") {
-              const { data, error } = await supabase.auth.signUp({
-                email,
-                password,
-                options: {
-                  data: {
-                    display_name: String(f.get("name") ?? "").trim(),
-                    batch_year: Number(f.get("year")),
-                    section: String(f.get("section") ?? "").trim(),
-                    attendance: att.attendance,
-                    years_at_school: att.attendance === "studied" ? att.yearsAtSchool.trim() : "",
-                    went_on_to: att.attendance === "studied" ? att.wentOnTo.trim() : "",
-                  },
-                  emailRedirectTo: window.location.href,
-                },
-              });
-              if (error) throw error;
-              if (!data.session) setMessage("Check your email to confirm your account. Your profile is created automatically when you sign in.");
             } else {
               const { error } = await supabase.auth.signInWithPassword({ email, password });
               if (error) throw error;
@@ -222,11 +226,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
           </p>
         )}
         <p className="auth-sub">
-          {mode === "up"
-            ? "Create your account and profile in one go."
-            : mode === "reset"
-              ? "Reset your password."
-              : "Sign in to your alumni community."}
+          {mode === "reset" ? "Reset your password." : "Sign in to your alumni community."}
         </p>
         {mode !== "reset" && (
           <>
@@ -257,36 +257,6 @@ function SignIn({ notice = "" }: { notice?: string }) {
           </>
         )}
         {notice && <p className="auth-error" role="alert">{notice}</p>}
-        {mode === "up" && (
-          <label>
-            YOUR NAME
-            <input name="name" required maxLength={120} autoComplete="name" />
-          </label>
-        )}
-        {mode === "up" && <AttendanceFields value={att} onChange={setAtt} />}
-        {mode === "up" && (
-          <div className="create-form-row">
-            <label>
-              BATCH YEAR
-              <input
-                name="year"
-                required
-                inputMode="numeric"
-                pattern="(19|20)[0-9]{2}"
-                maxLength={4}
-                placeholder="e.g. 1998"
-                title="Four-digit year, like 1998"
-              />
-              <small className="auth-hint">
-                {att.attendance === "studied" ? "Class you were with (year it graduated)" : "Year you graduated"}
-              </small>
-            </label>
-            <label>
-              SECTION
-              <input name="section" maxLength={80} placeholder="Optional" />
-            </label>
-          </div>
-        )}
         <label>
           EMAIL
           <input
@@ -312,9 +282,9 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 type={showPw ? "text" : "password"}
                 required
                 minLength={8}
-                autoComplete={mode === "up" ? "new-password" : "current-password"}
+                autoComplete="current-password"
                 aria-invalid={Boolean(passwordError) || credBad}
-                aria-describedby={[passwordError ? "auth-password-error" : "", mode === "up" ? "auth-pw-hint" : ""].filter(Boolean).join(" ") || undefined}
+                aria-describedby={passwordError ? "auth-password-error" : undefined}
                 onChange={() => {
                   setPasswordError("");
                   setCredBad(false);
@@ -330,25 +300,13 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 {showPw ? "Hide" : "Show"}
               </button>
             </span>
-            {mode === "up" && (
-              <small className="auth-hint" id="auth-pw-hint">
-                At least 8 characters.
-              </small>
-            )}
             <FieldError id="auth-password-error" message={passwordError} />
           </label>
-        )}
-        {mode === "up" && (
-          <p className="auth-note">
-            Heads up: whoever first sets up a school community becomes its owner, and
-            whoever first creates a batch space becomes that space’s admin. You’ll be
-            told when that’s you.
-          </p>
         )}
         {error && <p className="auth-error">{error}</p>}
         {message && <p className="auth-message">{message}</p>}
         <button className="button-primary" disabled={busy} type="submit">
-          {busy ? "Please wait…" : mode === "up" ? "Create account" : mode === "reset" ? "Send reset link" : "Sign in"}
+          {busy ? "Please wait…" : mode === "reset" ? "Send reset link" : "Sign in"}
         </button>
         <div className="auth-links">
           <button type="button" onClick={() => setInstallOpen(true)}>

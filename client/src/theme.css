@@ -2051,3 +2051,24 @@ button.org-card:hover, button.org-card:focus-visible { border-color: #ffc928; bo
 .org-wrap.org-fullscreen .org-canvas { flex: 1 1 auto; max-height: none; min-height: 0; }
 .org-wrap.org-fullscreen .graph-footer { flex: none; padding-top: 0; }
 .org-wrap.org-fullscreen .graph-legend, .org-wrap.org-fullscreen .graph-hint { color: #9fb0d4; }
+
+/* ---------- Guided sign-up ---------- */
+.signup-flow .signup-title { margin: 4px 0 2px; font: 800 24px/1.2 var(--serif); letter-spacing: -0.02em; color: var(--navy); outline: none; }
+.signup-progress { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: #5b6785; }
+.signup-progress-bar { flex: 1; height: 6px; border-radius: 999px; background: #e6ebf5; overflow: hidden; }
+.signup-progress-bar i { display: block; height: 100%; border-radius: 999px; background: var(--gold); transition: width 0.25s ease; }
+.signup-steps { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 10px; }
+.signup-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.signup-steps li > span:last-child { display: grid; gap: 1px; min-width: 0; }
+.signup-steps b { font-size: 14px; color: var(--navy); }
+.signup-steps small { font-size: 12.5px; color: #5b6785; line-height: 1.4; }
+.signup-num { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--gold); font-size: 12px; font-weight: 800; }
+.signup-num-mail { background: var(--gold); color: var(--navy); }
+.signup-actions { display: flex; gap: 10px; justify-content: space-between; }
+.signup-actions .button-primary, .signup-actions .button-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.signup-actions .button-primary { flex: 1; }
+.signup-summary { display: flex; align-items: center; gap: 6px; margin: 0; padding: 8px 10px; border-radius: 10px; background: #eef7f1; color: #1d7a46; font-size: 13px; font-weight: 600; }
+.signup-summary button { margin-left: auto; border: 0; background: none; color: #1f4fb8; font-weight: 700; font-size: 12.5px; cursor: pointer; padding: 2px 6px; }
+.signup-mail { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #fff7dc; color: #8a5a00; }
+.signup-google-note { text-align: center; margin: 0; }
+.signup-flow .button-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
