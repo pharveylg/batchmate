@@ -39,6 +39,7 @@ import { FacultyPicker } from "@/components/FacultyPicker";
 import { sameName as isSameName , distinctByName, joinMeta, normalizeName } from "@/lib/names";
 import { PendingBatchPrompt } from "@/components/PendingBatchPrompt";
 import { SectionPicker } from "@/components/SectionPicker";
+import { SectionOrgChart } from "@/components/SectionOrgChart";
 import { AttendanceFields } from "@/components/AttendanceFields";
 import { attendanceTag, emptyAttendance, studiedHere, type Attendance } from "@/lib/attendance";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
@@ -2678,16 +2679,16 @@ function BatchSpacePage({
             <section className="home-panel space-map-panel">
               <div className="space-map-head">
                 <div>
-                  <span className="eyebrow">SECTION MAP</span>
+                  <span className="eyebrow">SECTION CHART</span>
                   <h3>{space.name}, by section</h3>
                   <p>
-                    Each section is the root, with its people around it. Members
-                    who haven’t made a profile yet appear without a photo.
+                    Sections run across the top, with their people listed below each one.
+                    Members who haven’t made a profile yet appear without a photo.
                   </p>
                 </div>
               </div>
-              <NetworkGraph
-                root="section"
+              <SectionOrgChart
+                rootLabel={space.name}
                 onOpenProfile={id => {
                   const p = peopleData.find(x => x.id === id);
                   if (p) setProfile(p);

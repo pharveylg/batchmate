@@ -1,0 +1,129 @@
+import { useMemo } from "react";
+import type { Person } from "@/data/types";
+import { normalizeName } from "@/lib/names";
+
+const NOT_SPECIFIED = "Not specified";
+
+type Column = { key: string; label: string; unspecified: boolean; people: Person[] };
+
+/** Groups people by section. "Rose", "rose" and "Rose " are one section. Not specified goes last. */
+function buildColumns(people: Person[]): Column[] {
+  const groups = new Map<string, { names: Map<string, number>; people: Person[] }>();
+  people.forEach(p => {
+    const raw = (p.section ?? "").trim();
+    const named = raw && raw !== "Unlisted" && normalizeName(raw) !== "";
+    const key = named ? normalizeName(raw) : "";
+    const g = groups.get(key) ?? { names: new Map<string, number>(), people: [] };
+    if (named) g.names.set(raw, (g.names.get(raw) ?? 0) + 1);
+    g.people.push(p);
+    groups.set(key, g);
+  });
+  const cols: Column[] = Array.from(groups.entries()).map(([key, g]) => ({
+    key: key || "__none",
+    label: key
+      ? Array.from(g.names.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]
+      : NOT_SPECIFIED,
+    unspecified: !key,
+    people: [...g.people].sort((a, b) => a.name.localeCompare(b.name)),
+  }));
+  return cols.sort((a, b) =>
+    a.unspecified === b.unspecified ? a.label.localeCompare(b.label) : a.unspecified ? 1 : -1
+  );
+}
+
+/**
+ * A fixed organisation-style chart of a batch space: the batch on top, its sections in a row
+ * beneath it, and each section's members listed under their section. No dragging or zooming.
+ */
+export function SectionOrgChart({
+  people,
+  rootLabel,
+  onOpenProfile,
+}: {
+  people: Person[];
+  rootLabel: string;
+  /** Opens a profile; members who haven't made one yet aren't clickable. */
+  onOpenProfile?: (personId: string) => void;
+}) {
+  const columns = useMemo(() => buildColumns(people), [people]);
+
+  if (!people.length) {
+    return <p className="planner-empty">No one is in this space yet.</p>;
+  }
+
+  return (
+    <div className="org-wrap">
+      <div className="org-canvas" role="group" aria-label={`${rootLabel} by section`}>
+        <div className="org-inner">
+          <div className="org-root">
+            <span className="org-tile org-tile-root">
+              <b>{rootLabel}</b>
+              <small>{people.length}</small>
+            </span>
+          </div>
+          <div className={`org-sections ${columns.length === 1 ? "org-single" : ""}`}>
+            {columns.map(col => (
+              <section className="org-col" key={col.key} aria-label={`${col.label}, ${col.people.length} members`}>
+                <h4 className={`org-tile ${col.unspecified ? "org-tile-unspecified" : ""}`}>
+                  <span className="org-tile-name">{col.label}</span>
+                  <small>{col.people.length}</small>
+                </h4>
+                <ul className="org-members">
+                  {col.people.map(p => {
+                    const noProfile = p.id.startsWith("member:");
+                    const inner = (
+                      <>
+                        <span className="org-avatar">
+                          <img src={p.image} alt="" />
+                        </span>
+                        <span className="org-name">
+                          {p.name}
+                          {p.memorial && (
+                            <span className="org-star" title="In memoriam" aria-label="In memoriam">
+                              ✦
+                            </span>
+                          )}
+                          {noProfile && <small>Profile not created yet</small>}
+                        </span>
+                      </>
+                    );
+                    return (
+                      <li key={p.id}>
+                        {noProfile || !onOpenProfile ? (
+                          <div className="org-card org-card-static">{inner}</div>
+                        ) : (
+                          <button className="org-card" onClick={() => onOpenProfile(p.id)} title="View profile">
+                            {inner}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="graph-footer">
+        <div className="graph-legend">
+          <span>
+            <i className="legend-hub legend-hub-rect" />
+            Section
+          </span>
+          {columns.some(c => c.unspecified) && (
+            <span>
+              <i className="legend-unspecified" />
+              Not specified
+            </span>
+          )}
+          <span>
+            <b className="org-star-legend" aria-hidden="true">✦</b>
+            In memoriam
+          </span>
+        </div>
+        <div className="graph-hint">Select a name to open their profile.</div>
+      </div>
+    </div>
+  );
+}
