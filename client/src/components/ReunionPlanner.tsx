@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { CalendarDays, ImagePlus, Paperclip, Plus, Trash2, X } from "lucide-react";
+import { CalendarDays, FileText, ImagePlus, Paperclip, Plus, Trash2, X } from "lucide-react";
 import { resizeImage } from "@/lib/image";
-import { removeSpaceFile, uploadSpaceFile, useSignedUrls } from "@/lib/receipts";
+import { isPdfPath, removeSpaceFile, uploadSpaceFile, uploadSpacePdf, useSignedUrls } from "@/lib/receipts";
+
+const MAX_PDF = 5 * 1024 * 1024;
 import { ReunionForm } from "@/components/ReunionForm";
 import { RsvpTracker } from "@/components/RsvpTracker";
 import type { Person } from "@/data/types";
@@ -78,6 +80,7 @@ export function ReunionPlanner({
   }
 
   const update = (patch: Partial<Reunion>) => onChange({ ...reunion, ...patch });
+  // (returns the save result so forms can keep what was typed if the save fails)
 
   return (
     <section className="planner">
@@ -137,6 +140,7 @@ export function ReunionPlanner({
         <Committees
           committees={reunion.committees}
           onChange={committees => update({ committees })}
+          readOnly={readOnly}
         />
       )}
       {tab === "Financials" && (
@@ -144,13 +148,18 @@ export function ReunionPlanner({
       )}
       {tab === "Guests" && (
         <div className="planner-body">
-          <RsvpTracker
-            alumni={alumni}
-            rsvps={reunion.rsvps}
-            capacity={reunion.capacity}
-            rsvpDeadline={reunion.rsvpDeadline}
-            onChange={rsvps => update({ rsvps })}
-          />
+          {readOnly && (
+            <p className="planner-note">Only organizers can change the guest list.</p>
+          )}
+          <fieldset disabled={readOnly} className="plain-fieldset">
+            <RsvpTracker
+              alumni={alumni}
+              rsvps={reunion.rsvps}
+              capacity={reunion.capacity}
+              rsvpDeadline={reunion.rsvpDeadline}
+              onChange={rsvps => update({ rsvps })}
+            />
+          </fieldset>
         </div>
       )}
     </section>
@@ -328,7 +337,7 @@ function Overview({
         </div>
       </dl>
       {reunion.description && <p className="planner-note">{reunion.description}</p>}
-      <div className="planner-actions">
+      <div className="planner-actions" hidden={readOnly}>
         <button className="button-secondary" onClick={onEdit}>
           Edit event details
         </button>
@@ -343,9 +352,11 @@ function Overview({
 function Committees({
   committees,
   onChange,
+  readOnly = false,
 }: {
   committees: Committee[];
   onChange: (next: Committee[]) => void;
+  readOnly?: boolean;
 }) {
   const patch = (id: string, change: Partial<Committee>) =>
     onChange(committees.map(c => (c.id === id ? { ...c, ...change } : c)));
@@ -353,6 +364,7 @@ function Committees({
     <div className="planner-body">
       <form
         className="planner-inline-form"
+        hidden={readOnly}
         onSubmit={event => {
           event.preventDefault();
           const form = event.currentTarget;
@@ -381,8 +393,9 @@ function Committees({
       </form>
       {!committees.length && (
         <p className="planner-empty">
-          No committees yet. Typical ones: Program, Venue & Food, Finance,
-          Invitations & Outreach, Souvenirs.
+          {readOnly
+            ? "No committees have been set up yet."
+            : "No committees yet. Typical ones: Program, Venue & Food, Finance, Invitations & Outreach, Souvenirs."}
         </p>
       )}
       <div className="committee-grid">
@@ -397,6 +410,7 @@ function Committees({
               </div>
               <button
                 className="icon-only"
+                hidden={readOnly}
                 aria-label={`Delete ${c.name}`}
                 onClick={() => onChange(committees.filter(x => x.id !== c.id))}
               >
@@ -411,6 +425,7 @@ function Committees({
                     <input
                       type="checkbox"
                       checked={t.done}
+                      disabled={readOnly}
                       onChange={() =>
                         patch(c.id, {
                           tasks: c.tasks.map(x =>
@@ -424,6 +439,7 @@ function Committees({
                   {t.due && <small>{formatDate(t.due)}</small>}
                   <button
                     className="icon-only"
+                    hidden={readOnly}
                     aria-label="Remove task"
                     onClick={() =>
                       patch(c.id, { tasks: c.tasks.filter(x => x.id !== t.id) })
@@ -436,6 +452,7 @@ function Committees({
             </ul>
             <form
               className="task-add"
+              hidden={readOnly}
               onSubmit={event => {
                 event.preventDefault();
                 const form = event.currentTarget;
@@ -492,14 +509,20 @@ function FinanceFiles({
   const add = async (list: FileList | null) => {
     const file = list?.[0];
     if (!file || !spaceId) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image (photo or screenshot).");
+    const isPdf = file.type === "application/pdf";
+    if (!isPdf && !file.type.startsWith("image/")) {
+      toast.error("Please choose an image (photo or screenshot) or a PDF.");
+      return;
+    }
+    if (isPdf && file.size > MAX_PDF) {
+      toast.error("That PDF is over 5 MB. Please choose a smaller file.");
       return;
     }
     setBusy(true);
     try {
-      const dataUrl = await resizeImage(file, 1400, 0.9);
-      const path = await uploadSpaceFile(spaceId, dataUrl);
+      const path = isPdf
+        ? await uploadSpacePdf(spaceId, file)
+        : await uploadSpaceFile(spaceId, await resizeImage(file, 1400, 0.9));
       onChange([
         ...files,
         { id: newId(), kind, path, caption: caption.trim(), addedAt: Date.now() },
@@ -534,23 +557,36 @@ function FinanceFiles({
             placeholder="Label (e.g. GCash, Treasurer)"
             maxLength={80}
           />
-          <input ref={pick} type="file" accept="image/*" hidden onChange={e => void add(e.target.files)} />
+          <input ref={pick} type="file" accept="image/*,application/pdf" hidden onChange={e => void add(e.target.files)} />
           <button className="button-secondary" disabled={busy} onClick={() => pick.current?.click()}>
-            <ImagePlus size={15} /> {busy ? "Uploading…" : "Upload image"}
+            <ImagePlus size={15} /> {busy ? "Uploading…" : "Upload image or PDF"}
           </button>
         </div>
       )}
       {!loose.length ? (
         <p className="planner-empty">
-          No images yet. Upload a GCash or bank QR code so batchmates can pay, or keep receipts here.
+          No files yet. Upload a GCash or bank QR code so batchmates can pay, or keep receipts (images or PDF) here.
         </p>
       ) : (
         <div className="finance-grid">
           {loose.map(a => (
             <figure key={a.id} className={`finance-file ${a.kind}`}>
-              <button className="finance-thumb" onClick={() => setOpen(a)} aria-label={`View ${a.caption || "image"}`}>
-                {urls[a.path] ? <img src={urls[a.path]} alt={a.caption || a.kind} /> : <span className="skeleton" />}
-              </button>
+              {isPdfPath(a.path) ? (
+                <a
+                  className="finance-thumb finance-pdf"
+                  href={urls[a.path]}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open PDF ${a.caption || ""}`}
+                >
+                  <FileText size={28} />
+                  <span>PDF</span>
+                </a>
+              ) : (
+                <button className="finance-thumb" onClick={() => setOpen(a)} aria-label={`View ${a.caption || "image"}`}>
+                  {urls[a.path] ? <img src={urls[a.path]} alt={a.caption || a.kind} /> : <span className="skeleton" />}
+                </button>
+              )}
               <figcaption>
                 <b>{a.kind === "qr" ? "QR code" : a.kind === "receipt" ? "Receipt" : "Image"}</b>
                 <span>{a.caption || "—"}</span>
@@ -584,11 +620,12 @@ function Financials({
   readOnly = false,
 }: {
   reunion: Reunion;
-  onChange: (patch: Partial<Reunion>) => void;
+  onChange: (patch: Partial<Reunion>) => void | Promise<unknown>;
   spaceId?: string;
   readOnly?: boolean;
 }) {
   const { txns } = reunion;
+  const [budgetNote, setBudgetNote] = useState("");
   const files = reunion.files ?? [];
   const receiptUrls = useSignedUrls(files.filter(x => x.txnId).map(x => x.path));
   const receiptPick = useRef<HTMLInputElement>(null);
@@ -599,13 +636,20 @@ function Financials({
     const txnId = receiptFor;
     if (receiptPick.current) receiptPick.current.value = "";
     if (!file || !txnId || !spaceId) return;
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image (photo or screenshot).");
+    const isPdf = file.type === "application/pdf";
+    if (!isPdf && !file.type.startsWith("image/")) {
+      toast.error("Please choose an image (photo or screenshot) or a PDF.");
+      return;
+    }
+    if (isPdf && file.size > MAX_PDF) {
+      toast.error("That PDF is over 5 MB. Please choose a smaller file.");
       return;
     }
     setReceiptBusy(txnId);
     try {
-      const path = await uploadSpaceFile(spaceId, await resizeImage(file, 1400, 0.9));
+      const path = isPdf
+        ? await uploadSpacePdf(spaceId, file)
+        : await uploadSpaceFile(spaceId, await resizeImage(file, 1400, 0.9));
       onChange({
         files: [...files, { id: newId(), kind: "receipt", path, caption: "", txnId, addedAt: Date.now() }],
       });
@@ -653,28 +697,37 @@ function Financials({
           <small>expected from tickets</small>
         </div>
       </div>
-      <label className="budget-target">
-        BUDGET TARGET
+      <label className="budget-target" hidden={readOnly}>
+        BUDGET TARGET (₱)
         <input
           type="number"
           min="0"
           step="0.01"
           defaultValue={reunion.budgetTarget || ""}
           placeholder="0.00"
-          onBlur={e =>
-            onChange({ budgetTarget: Math.max(0, Number(e.target.value) || 0) })
-          }
+          onChange={() => setBudgetNote("")}
+          onBlur={async e => {
+            const next = Math.max(0, Number(e.target.value) || 0);
+            if (next === reunion.budgetTarget) return;
+            setBudgetNote("Saving…");
+            const ok = await onChange({ budgetTarget: next });
+            setBudgetNote(ok === false ? "Not saved. Please try again." : "Saved");
+          }}
         />
+        <small className="budget-note" role="status" aria-live="polite">
+          {budgetNote || "Saves when you leave the field."}
+        </small>
       </label>
       <form
         className="planner-inline-form txn-form"
-        onSubmit={event => {
+        hidden={readOnly}
+        onSubmit={async event => {
           event.preventDefault();
           const form = event.currentTarget;
           const f = new FormData(form);
           const amount = Number(f.get("amount"));
           if (!(amount > 0)) return;
-          onChange({
+          const ok = await onChange({
             txns: [
               ...txns,
               {
@@ -687,35 +740,53 @@ function Financials({
               },
             ],
           });
-          form.reset();
+          // keep what was typed if the save did not go through
+          if (ok !== false) form.reset();
         }}
       >
-        <select name="kind" defaultValue="expense" aria-label="Type">
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select>
-        <input name="category" placeholder="Category (e.g. Venue)" />
-        <input name="description" placeholder="Description" />
-        <input
-          name="amount"
-          type="number"
-          min="0.01"
-          step="0.01"
-          required
-          placeholder="Amount"
-        />
-        <select name="status" defaultValue="planned" aria-label="Status">
-          <option value="planned">Planned</option>
-          <option value="settled">Paid / received</option>
-        </select>
+        <label className="txn-field">
+          <span>Type</span>
+          <select name="kind" defaultValue="expense">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </label>
+        <label className="txn-field">
+          <span>Category</span>
+          <input name="category" placeholder="e.g. Venue" />
+        </label>
+        <label className="txn-field">
+          <span>Description</span>
+          <input name="description" placeholder="What is it for?" />
+        </label>
+        <label className="txn-field">
+          <span>Amount (₱)</span>
+          <input
+            name="amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            placeholder="0.00"
+            inputMode="decimal"
+          />
+        </label>
+        <label className="txn-field">
+          <span>Status</span>
+          <select name="status" defaultValue="planned">
+            <option value="planned">Planned</option>
+            <option value="settled">Paid / received</option>
+          </select>
+        </label>
         <button className="button-primary" type="submit">
           <Plus size={15} /> Add
         </button>
       </form>
       {!txns.length ? (
         <p className="planner-empty">
-          No entries yet. Record pledges, sponsorships and expenses to track the
-          balance.
+          {readOnly
+            ? "No entries have been recorded yet."
+            : "No entries yet. Record pledges, sponsorships and expenses to track the balance."}
         </p>
       ) : (
         <table className="txn-table">
@@ -741,7 +812,7 @@ function Financials({
                       <span key={x.id} className="receipt-chip">
                         {receiptUrls[x.path] ? (
                           <a href={receiptUrls[x.path]} target="_blank" rel="noreferrer" title="Open receipt">
-                            <img src={receiptUrls[x.path]} alt="Receipt" />
+                            {isPdfPath(x.path) ? <FileText size={18} aria-label="PDF receipt" /> : <img src={receiptUrls[x.path]} alt="Receipt" />}
                           </a>
                         ) : (
                           <span className="skeleton" />
@@ -777,6 +848,7 @@ function Financials({
                 <td>
                   <button
                     className={`status-pill ${t.status}`}
+                    disabled={readOnly}
                     onClick={() =>
                       onChange({
                         txns: txns.map(x =>
@@ -802,6 +874,7 @@ function Financials({
                 <td>
                   <button
                     className="icon-only"
+                    hidden={readOnly}
                     aria-label="Delete entry"
                     onClick={() => {
                       files.filter(x => x.txnId === t.id).forEach(x => void removeSpaceFile(x.path));
@@ -822,7 +895,7 @@ function Financials({
       <input
         ref={receiptPick}
         type="file"
-        accept="image/*"
+        accept="image/*,application/pdf"
         hidden
         onChange={e => void attachReceipt(e.target.files)}
       />
@@ -845,8 +918,9 @@ function Financials({
         </div>
       )}
       <p className="planner-note">
-        Figures are records you enter here, saved with your reunion plan. This is
-        not a payment system.
+        Figures are records kept by this space's organizers, saved with the
+        reunion plan. This is not a payment system.
+        {!readOnly && " For a free event, “expected from tickets” stays at ₱0.00."}
       </p>
     </div>
   );

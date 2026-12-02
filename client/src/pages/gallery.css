@@ -10,7 +10,7 @@
   padding: 8px 18px;
   cursor: pointer;
   font-weight: 600;
-  color: #768197;
+  color: #5b6785;
 }
 .gallery-tabs button.selected {
   background: #00174b;
@@ -18,7 +18,7 @@
   color: #fff;
 }
 .gallery-intro {
-  color: #768197;
+  color: #5b6785;
   margin: 0 0 14px;
   max-width: 70ch;
 }
@@ -40,7 +40,7 @@
 .yearbook-group h3 small {
   font-family: var(--sans);
   font-size: 13px;
-  color: #768197;
+  color: #5b6785;
   margin-left: 6px;
 }
 .yearbook-grid {
@@ -138,7 +138,7 @@
 }
 .memory-badge.muted {
   background: #f0f2f6;
-  color: #768197;
+  color: #5b6785;
 }
 .memory-upload {
   display: grid;
@@ -204,7 +204,7 @@
   font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #768197;
+  color: #5b6785;
 }
 .memory-upload-fields input[type="text"],
 .memory-upload-fields input:not([type]),

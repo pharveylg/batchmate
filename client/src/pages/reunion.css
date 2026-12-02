@@ -45,14 +45,14 @@
 }
 .name-combobox-list small {
   display: block;
-  color: #768197;
+  color: #5b6785;
   letter-spacing: 0;
   text-transform: none;
   font-weight: 400;
 }
 .name-combobox-list li.name-combobox-new {
   cursor: default;
-  color: #768197;
+  color: #5b6785;
   font-size: 13px;
   background: none;
 }
@@ -75,7 +75,7 @@
   font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #768197;
+  color: #5b6785;
   margin-bottom: 6px;
 }
 .photo-field-actions {
@@ -86,13 +86,13 @@
 .photo-field small {
   display: block;
   margin-top: 6px;
-  color: #768197;
+  color: #5b6785;
 }
 .photo-field-remove {
   border: 0;
   background: none;
   cursor: pointer;
-  color: #768197;
+  color: #5b6785;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -112,7 +112,7 @@
   font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #768197;
+  color: #5b6785;
 }
 .reunion-form input,
 .reunion-form textarea,
@@ -224,7 +224,7 @@
 }
 .rsvp-counts small,
 .planner-stats small {
-  color: #768197;
+  color: #5b6785;
 }
 .planner-stats b.negative,
 .txn-table .num.expense {
@@ -280,7 +280,7 @@
 }
 .rsvp-list small {
   display: block;
-  color: #768197;
+  color: #5b6785;
 }
 .announcement-card p {
   margin: 4px 0 0;
@@ -289,19 +289,19 @@
   color: var(--blue);
 }
 .planner-note {
-  color: #768197;
+  color: #5b6785;
   margin: 12px 0;
   max-width: 70ch;
 }
 .planner-empty {
-  color: #768197;
+  color: #5b6785;
   padding: 14px 0;
 }
 .icon-only {
   border: 0;
   background: none;
   cursor: pointer;
-  color: #768197;
+  color: #5b6785;
   padding: 6px;
   border-radius: 8px;
   display: inline-flex;
@@ -325,7 +325,7 @@
   padding: 8px 16px;
   cursor: pointer;
   font-weight: 600;
-  color: #768197;
+  color: #5b6785;
 }
 .batch-tabs button.selected,
 .planner-tabs button.selected {
@@ -354,7 +354,7 @@
 }
 .planner-head p {
   margin: 0;
-  color: #768197;
+  color: #5b6785;
   display: flex;
   gap: 6px;
   align-items: center;
@@ -373,7 +373,7 @@
   font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #768197;
+  color: #5b6785;
   text-transform: uppercase;
 }
 .planner-facts dd {
@@ -412,7 +412,7 @@
 }
 .committee-card small,
 .committee-members {
-  color: #768197;
+  color: #5b6785;
 }
 .committee-members {
   margin: 6px 0;
@@ -437,7 +437,7 @@
 }
 .task-list .is-done {
   text-decoration: line-through;
-  color: #768197;
+  color: #5b6785;
 }
 .task-add input[name="text"] {
   flex: 1 1 120px;
@@ -512,11 +512,11 @@
 }
 .create-modal .name-combobox-list small {
   font-size: 12.5px;
-  color: #768197;
+  color: #5b6785;
 }
 .create-modal .name-combobox-list li.name-combobox-new {
   font-size: 13px;
-  color: #768197;
+  color: #5b6785;
 }
 .create-modal .photo-field-label {
   font-size: 12px;
@@ -571,7 +571,7 @@
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  color: #768197;
+  color: #5b6785;
 }
 .post-list {
   list-style: none;
@@ -606,7 +606,7 @@
   flex-wrap: wrap;
 }
 .post-meta small {
-  color: #768197;
+  color: #5b6785;
   margin-left: auto;
 }
 .post-kind,
@@ -657,7 +657,7 @@
 }
 .auth-sub {
   margin: 0;
-  color: #768197;
+  color: #5b6785;
 }
 .auth-card label {
   display: grid;
@@ -665,7 +665,7 @@
   font-size: 12.5px;
   letter-spacing: 0.08em;
   font-weight: 700;
-  color: #768197;
+  color: #5b6785;
 }
 .auth-card input {
   font: inherit;

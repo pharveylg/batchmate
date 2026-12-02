@@ -50,3 +50,23 @@ export function abbreviateAll(labels: string[]): Record<string, string> {
   });
   return result;
 }
+
+/** Distinct values, treating "St. Mark" and "St.Mark" as one. Keeps the most common spelling. */
+export function distinctByName(values: string[]): string[] {
+  const groups = new Map<string, Map<string, number>>();
+  values.forEach(raw => {
+    const v = raw.trim();
+    const key = normalizeName(v);
+    if (!v || !key) return;
+    const spellings = groups.get(key) ?? new Map<string, number>();
+    spellings.set(v, (spellings.get(v) ?? 0) + 1);
+    groups.set(key, spellings);
+  });
+  return Array.from(groups.values())
+    .map(sp => Array.from(sp.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0])
+    .sort((a, b) => a.localeCompare(b));
+}
+
+/** "Batch 1998 · St. Mark", leaving out whatever is missing. */
+export const joinMeta = (...parts: Array<string | number | undefined | null>) =>
+  parts.map(p => (p === undefined || p === null ? "" : String(p).trim())).filter(Boolean).join(" · ");

@@ -17,7 +17,7 @@ import {
   Smartphone,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { InstallGuide } from "@/components/InstallGuide";
 import { NotificationBell, type AppNotification } from "@/components/NotificationBell";
 import type { ReactNode } from "react";
@@ -93,11 +93,37 @@ export function BatchmateShell({
   const [installOpen, setInstallOpen] = useState(false);
   const pageTitle =
     navGroups.flatMap(group => group.links).find(link => link.path === path)
-      ?.label ?? "Batchmate";
+      ?.label ?? "myBatchMate";
+  const searchRef = useRef<HTMLInputElement>(null);
+  const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+
+  // each page gets its own tab title
+  useEffect(() => {
+    document.title = `${pageTitle} · ${schoolName} · myBatchMate`;
+  }, [pageTitle, schoolName]);
+
+  // Ctrl/⌘ + K focuses the search box
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const hrefFor = (destination: string) =>
     communitySlug && destination !== "/setup"
       ? `/${communitySlug}${destination === "/" ? "" : destination}`
       : destination;
+  /** Normal links: plain click navigates inside the app; ctrl/middle click still opens a new tab. */
+  const go = (e: React.MouseEvent, to: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    navigate(to);
+    setOpen(false);
+  };
   return (
     <div className="app-shell">
       {open && (
@@ -133,40 +159,38 @@ export function BatchmateShell({
           </span>
           <ChevronDown size={15} />
         </button>
+        <nav aria-label="Main">
         <div className="nav-group">
           <div className="nav-heading">COMMUNITIES</div>
-          <button
+          <a
+            href="/communities"
             className={`nav-item ${path === "/communities" ? "active" : ""}`}
-            onClick={() => {
-              navigate("/communities");
-              setOpen(false);
-            }}
+            aria-current={path === "/communities" ? "page" : undefined}
+            onClick={e => go(e, "/communities")}
           >
             <Search size={17} strokeWidth={1.8} />
             <span>Find communities</span>
-          </button>
-          <button
+          </a>
+          <a
+            href="/setup"
             className={`nav-item ${path === "/setup" ? "active" : ""}`}
-            onClick={() => {
-              navigate("/setup");
-              setOpen(false);
-            }}
+            aria-current={path === "/setup" ? "page" : undefined}
+            onClick={e => go(e, "/setup")}
           >
             <Plus size={17} strokeWidth={1.8} />
             <span>New community</span>
-          </button>
+          </a>
         </div>
         {navGroups.map(group => (
           <div className="nav-group" key={group.title}>
             <div className="nav-heading">{group.title}</div>
             {group.links.map(({ label, icon: Icon, path: dest }) => (
-              <button
+              <a
                 key={label}
+                href={hrefFor(dest)}
                 className={`nav-item ${path === dest ? "active" : ""}`}
-                onClick={() => {
-                  navigate(hrefFor(dest));
-                  setOpen(false);
-                }}
+                aria-current={path === dest ? "page" : undefined}
+                onClick={e => go(e, hrefFor(dest))}
               >
                 <Icon size={17} strokeWidth={1.8} />
                 <span>{label}</span>
@@ -174,10 +198,11 @@ export function BatchmateShell({
                 {label === "Feedback" && feedbackBadge > 0 && (
                   <small className="community-pending">{feedbackBadge}</small>
                 )}
-              </button>
+              </a>
             ))}
           </div>
         ))}
+        </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-invite">
           <div className="invite-orbit">✳</div>
@@ -238,13 +263,15 @@ export function BatchmateShell({
             <label className="global-search">
               <Search size={16} />
               <input
-                placeholder="Search Batchmate"
+                ref={searchRef}
+                aria-label="Search myBatchMate"
+                placeholder="Search myBatchMate"
                 onKeyDown={e =>
                   e.key === "Enter" && navigate(hrefFor("/directory"))
                 }
               />
-              <kbd>
-                <Command size={11} /> K
+              <kbd aria-hidden="true">
+                {isMac ? <Command size={11} /> : "Ctrl"} K
               </kbd>
             </label>
             <NotificationBell
@@ -260,7 +287,7 @@ export function BatchmateShell({
         <footer className="page-footer">
           <span>Made for the ones who made us.</span>
           <span>
-            Batchmate <i>·</i> A private-first alumni circle
+            myBatchMate <i>·</i> A private-first alumni circle
           </span>
         </footer>
       </main>

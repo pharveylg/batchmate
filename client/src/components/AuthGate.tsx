@@ -123,12 +123,18 @@ function SignIn({ notice = "" }: { notice?: string }) {
   const [passwordError, setPasswordError] = useState("");
   const [mode, setMode] = useState<"in" | "up" | "reset">("in");
   const [installOpen, setInstallOpen] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [credBad, setCredBad] = useState(false);
+  const viewName = mode === "up" ? "Create your account" : mode === "reset" ? "Reset your password" : "Sign in";
+  useEffect(() => {
+    document.title = `${viewName} · myBatchMate`;
+  }, [viewName]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   return (
-    <div className="auth-page">
+    <main className="auth-page">
       <form
         className="auth-card"
         onSubmit={async event => {
@@ -170,6 +176,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
           } catch (e: any) {
             const msg: string = e?.message ?? "Something went wrong";
             if (/invalid login credentials/i.test(msg)) {
+              setCredBad(true);
               setPasswordError("That email and password don’t match. Check them, or use “Forgot password” below.");
             } else if (/already (registered|been registered)|user already/i.test(msg)) {
               setEmailError("This email already has an account. Sign in instead, or reset your password.");
@@ -193,6 +200,12 @@ function SignIn({ notice = "" }: { notice?: string }) {
           <h1>
             <i style={{ color: "#e0a800" }}>my</i>BatchMate
           </h1>
+        <h2 className="sr-only">{viewName}</h2>
+        {mode !== "reset" && (
+          <p className="auth-pitch">
+            A private place for your school’s alumni: find classmates, plan reunions and remember the teachers who shaped you.
+          </p>
+        )}
         <p className="auth-sub">
           {mode === "up"
             ? "Create your account and profile in one go."
@@ -238,7 +251,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
         {mode === "up" && (
           <div className="create-form-row">
             <label>
-              BATCH (GRADUATION YEAR)
+              BATCH YEAR
               <input
                 name="year"
                 required
@@ -248,6 +261,7 @@ function SignIn({ notice = "" }: { notice?: string }) {
                 placeholder="e.g. 1998"
                 title="Four-digit year, like 1998"
               />
+              <small className="auth-hint">Year you graduated</small>
             </label>
             <label>
               SECTION
@@ -262,25 +276,47 @@ function SignIn({ notice = "" }: { notice?: string }) {
             type="email"
             required
             autoComplete="email"
-            aria-invalid={Boolean(emailError)}
+            aria-invalid={Boolean(emailError) || credBad}
             aria-describedby={emailError ? "auth-email-error" : undefined}
-            onChange={() => setEmailError("")}
+            onChange={() => {
+              setEmailError("");
+              setCredBad(false);
+            }}
           />
           <FieldError id="auth-email-error" message={emailError} />
         </label>
         {mode !== "reset" && (
           <label>
             PASSWORD
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={8}
-              autoComplete={mode === "up" ? "new-password" : "current-password"}
-              aria-invalid={Boolean(passwordError)}
-              aria-describedby={passwordError ? "auth-password-error" : undefined}
-              onChange={() => setPasswordError("")}
-            />
+            <span className="pw-field">
+              <input
+                name="password"
+                type={showPw ? "text" : "password"}
+                required
+                minLength={8}
+                autoComplete={mode === "up" ? "new-password" : "current-password"}
+                aria-invalid={Boolean(passwordError) || credBad}
+                aria-describedby={[passwordError ? "auth-password-error" : "", mode === "up" ? "auth-pw-hint" : ""].filter(Boolean).join(" ") || undefined}
+                onChange={() => {
+                  setPasswordError("");
+                  setCredBad(false);
+                }}
+              />
+              <button
+                type="button"
+                className="pw-toggle"
+                aria-label={showPw ? "Hide password" : "Show password"}
+                aria-pressed={showPw}
+                onClick={() => setShowPw(v => !v)}
+              >
+                {showPw ? "Hide" : "Show"}
+              </button>
+            </span>
+            {mode === "up" && (
+              <small className="auth-hint" id="auth-pw-hint">
+                At least 8 characters.
+              </small>
+            )}
             <FieldError id="auth-password-error" message={passwordError} />
           </label>
         )}
@@ -316,8 +352,11 @@ function SignIn({ notice = "" }: { notice?: string }) {
             </>
           )}
         </div>
+        <p className="auth-legal">
+          <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a>
+        </p>
       </form>
       {installOpen && <InstallGuide onClose={() => setInstallOpen(false)} />}
-    </div>
+    </main>
   );
 }

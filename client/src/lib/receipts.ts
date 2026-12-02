@@ -30,6 +30,18 @@ export async function uploadSpaceFile(spaceId: string, dataUrl: string): Promise
   return path;
 }
 
+/** Uploads a PDF (e.g. a bank statement or official receipt) as-is. */
+export async function uploadSpacePdf(spaceId: string, file: File): Promise<string> {
+  const path = `${spaceId}/${crypto.randomUUID()}.pdf`;
+  const { error } = await supabase.storage
+    .from(BUCKET)
+    .upload(path, file, { contentType: "application/pdf", upsert: false });
+  if (error) throw error;
+  return path;
+}
+
+export const isPdfPath = (path: string) => path.toLowerCase().endsWith(".pdf");
+
 export async function removeSpaceFile(path: string) {
   await supabase.storage.from(BUCKET).remove([path]);
 }

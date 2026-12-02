@@ -72,6 +72,21 @@ export default function Homecoming({
     }
   };
 
+  if (!homecoming && !canEdit) {
+    return (
+      <div className="homecoming-page">
+        {header}
+        <section className="home-panel homecoming-form-panel">
+          <span className="eyebrow">NO HOMECOMING YET</span>
+          <h2>The homecoming hasn’t been announced.</h2>
+          <p className="planner-empty">
+            When the school owner or an admin sets it up, the date, place and posts will appear here.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
   if (!homecoming || editing) {
     return (
       <div className="homecoming-page">
@@ -229,7 +244,7 @@ export default function Homecoming({
         {homecoming.contact && (
           <p className="planner-note">Contact: {homecoming.contact}</p>
         )}
-        <div className="planner-actions">
+        <div className="planner-actions" hidden={!canEdit}>
           <button className="button-secondary" onClick={() => setEditing(true)}>
             Edit event details
           </button>
@@ -257,7 +272,7 @@ export default function Homecoming({
         </section>
       )}
 
-      <Posts posts={posts} onChange={setPosts} />
+      <Posts posts={posts} onChange={setPosts} canEdit={canEdit} />
     </div>
   );
 }
@@ -265,9 +280,11 @@ export default function Homecoming({
 function Posts({
   posts,
   onChange,
+  canEdit = false,
 }: {
   posts: Post[];
   onChange: (next: Post[]) => void;
+  canEdit?: boolean;
 }) {
   const sorted = [...posts].sort(
     (a, b) => Number(b.pinned) - Number(a.pinned) || b.createdAt - a.createdAt
@@ -282,6 +299,7 @@ function Posts({
       </div>
       <form
         className="post-form"
+        hidden={!canEdit}
         onSubmit={event => {
           event.preventDefault();
           const form = event.currentTarget;
@@ -328,7 +346,7 @@ function Posts({
       </form>
       {!sorted.length ? (
         <p className="planner-empty">
-          No posts yet. Publish the first announcement for the event.
+          {canEdit ? "No posts yet. Publish the first announcement for the event." : "No posts yet."}
         </p>
       ) : (
         <ul className="post-list">
@@ -353,7 +371,7 @@ function Posts({
               </div>
               <h4>{p.title}</h4>
               <p>{p.body}</p>
-              <div className="post-actions">
+              <div className="post-actions" hidden={!canEdit}>
                 <button
                   className="button-secondary"
                   onClick={() =>

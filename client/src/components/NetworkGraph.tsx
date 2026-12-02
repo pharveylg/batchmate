@@ -727,6 +727,43 @@ export default function NetworkGraph({
           <div className="graph-hint">Drag a dot to pull it · drag the background to move · Ctrl/⌘ + scroll to zoom</div>
         )}
       </div>
+      {!compact && (
+        <details className="graph-list-alt">
+          <summary>View as a list instead of a map</summary>
+          {(() => {
+            const groups = new Map<string, Person[]>();
+            people.forEach(p => {
+              const key =
+                p.batch === "Faculty"
+                  ? "Faculty & staff"
+                  : root === "batch"
+                    ? p.batch
+                    : p.section && p.section !== "Unlisted"
+                      ? p.section
+                      : "Not specified";
+              groups.set(key, [...(groups.get(key) ?? []), p]);
+            });
+            return Array.from(groups.entries()).map(([label, list]) => (
+              <section key={label}>
+                <h3>
+                  {label} <small>{list.length}</small>
+                </h3>
+                <ul>
+                  {list.map(p => (
+                    <li key={p.id}>
+                      {onOpenProfile ? (
+                        <button onClick={() => onOpenProfile(p.id)}>{p.name}</button>
+                      ) : (
+                        p.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ));
+          })()}
+        </details>
+      )}
       {selected && (personById[selected] || selectedHub) && (
         <div className="graph-selection">
           {selectedHub ? (

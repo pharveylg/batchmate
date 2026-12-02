@@ -36,7 +36,7 @@ import { ErrorBanner, FieldError, LoadingScreen, NoResults, OfflineBanner } from
 import { buildMapPeople } from "@/lib/mapPeople";
 import { SpaceAdmins } from "@/components/SpaceAdmins";
 import { FacultyPicker } from "@/components/FacultyPicker";
-import { sameName as isSameName } from "@/lib/names";
+import { sameName as isSameName , distinctByName, joinMeta, normalizeName } from "@/lib/names";
 import { PendingBatchPrompt } from "@/components/PendingBatchPrompt";
 import { SectionPicker } from "@/components/SectionPicker";
 import { CreateMyProfileModal } from "@/components/CreateMyProfileModal";
@@ -589,7 +589,7 @@ export default function Home({ auth }: { auth: AuthInfo }) {
     <BatchmateShell
       path={routePath}
       navigate={navigate}
-      schoolName={schoolName || "Batchmate"}
+      schoolName={schoolName || "myBatchMate"}
       communitySlug={community?.slug}
       communities={communities}
       feedbackBadge={data.isAdmin ? data.feedback.filter(i => i.status === "new" && !i.mine).length : 0}
@@ -1492,9 +1492,9 @@ function Directory({
             .toLowerCase()
             .includes(query.toLowerCase()) &&
           (batch === "All years" || p.year.toString() === batch) &&
-          (section === "All sections/rooms" || p.section === section) &&
+          (section === "All sections/rooms" || normalizeName(p.section) === normalizeName(section)) &&
           (industry === "All industries" || p.industry === industry) &&
-          (location === "All locations" || p.city.includes(location))
+          (location === "All locations" || normalizeName(p.city.split(",")[0]) === normalizeName(location))
       ),
     [alumni, query, batch, section, industry, location]
   );
@@ -1521,19 +1521,21 @@ function Directory({
           <input
             value={query}
             onChange={e => setQuery(e.target.value)}
+            aria-label="Search the directory"
             placeholder="Search by name, memory, or what they do..."
           />
-          <kbd>⌘ F</kbd>
         </label>
         <button
           className={`button-secondary filter-toggle ${activeFilters ? "filter-on" : ""}`}
           onClick={() => setActiveFilters(!activeFilters)}
+          aria-expanded={activeFilters}
         >
           <Filter size={16} /> Filters <ChevronDown size={14} />
         </button>
         <div className="directory-view-count">
-          {filtered.length} people <span>·</span> across{" "}
-          {new Set(alumni.map(p => p.year)).size} batches
+          {filtered.length} {filtered.length === 1 ? "person" : "people"} <span>·</span> across{" "}
+          {new Set(filtered.map(p => p.year)).size}{" "}
+          {new Set(filtered.map(p => p.year)).size === 1 ? "batch" : "batches"}
         </div>
       </div>
       {activeFilters && (
@@ -1553,9 +1555,7 @@ function Directory({
             SECTION / ROOM
             <select value={section} onChange={e => setSection(e.target.value)}>
               <option>All sections/rooms</option>
-              {Array.from(new Set(alumni.map(p => p.section)))
-                .filter(Boolean)
-                .sort()
+              {distinctByName(alumni.map(p => p.section))
                 .map(value => (
                   <option key={value}>{value}</option>
                 ))}
@@ -1582,12 +1582,7 @@ function Directory({
               onChange={e => setLocation(e.target.value)}
             >
               <option>All locations</option>
-              {Array.from(
-                new Set(
-                  alumni.map(p => p.city.split(",")[0].trim()).filter(Boolean)
-                )
-              )
-                .sort()
+              {distinctByName(alumni.map(p => p.city.split(",")[0]))
                 .map(v => (
                   <option key={v}>{v}</option>
                 ))}
@@ -1609,7 +1604,7 @@ function Directory({
               <img className="directory-avatar" src={person.image} alt="" />
               <div className="directory-card-main">
                 <span className="profile-batch">
-                  {person.batch} <i>·</i> {person.section}
+                  {joinMeta(person.batch, person.section)}
                 </span>
                 <h3>
                   {person.name}
@@ -1719,7 +1714,7 @@ function NetworkPage({
         <div>
           <b>{peopleData.filter(p => p.batch !== "Faculty").length}</b>
           <small>
-            people across {new Set(peopleData.map(p => p.batch)).size} circles
+            people on this map, across {new Set(peopleData.map(p => p.batch)).size} circles
           </small>
         </div>
         <i />
@@ -1847,7 +1842,7 @@ function Spaces({
         <div>
           <b>Every circle is private until you say otherwise.</b>
           <p>
-            Your batch space is yours. Publishing to the alumni map is always a
+            Your batch space is yours. Publishing to the alumni map is always an
             organizer’s choice.
           </p>
         </div>
@@ -2014,11 +2009,10 @@ function Faculty({
         </div>
         <span className="faculty-count">
           <UsersRound size={15} /> {faculty.length} profiles <i>·</i>{" "}
-          {
-            new Set(faculty.map(person => person.department).filter(Boolean))
-              .size
-          }{" "}
-          departments
+          {(() => {
+            const n = new Set(faculty.map(person => person.department).filter(Boolean)).size;
+            return `${n} ${n === 1 ? "department" : "departments"}`;
+          })()}
         </span>
       </div>
       {!faculty.length && (
@@ -2148,15 +2142,15 @@ function Memorials({
             </button>
             <div className="memorial-card-text">
               <span className="eyebrow">
-                {person.batch} <i>·</i> {person.section}
+                {joinMeta(person.batch, person.section)}
               </span>
               <h3>
                 <span className="memorial-star" aria-hidden="true">✦</span> {person.name}
               </h3>
               <span className="memorial-years">
-                {lifeSpan(person)} <i>·</i> Batch {person.year} <i>·</i> {person.role}
+                {joinMeta(lifeSpan(person), person.batch === "Faculty" ? "" : `Batch ${person.year}`, person.role)}
               </span>
-              <p>“{person.bio}”</p>
+              {person.bio.trim() && <p>“{person.bio}”</p>}
               <div className="memorial-actions">
                 <button onClick={() => setProfile(person)}>
                   Read their story <ArrowRight size={14} />
@@ -3195,6 +3189,8 @@ function AddClassmateModal({
               <input name="industry" placeholder="e.g. Healthcare" />
             </label>
           </div>
+          <details className="more-details">
+            <summary>More details (optional): birth and death year, bio, contact</summary>
           <div className="create-form-row">
             <label>
               BIRTH YEAR
@@ -3243,6 +3239,7 @@ function AddClassmateModal({
             />
             <FieldError id="add-messenger-error" message={messengerError} />
           </label>
+          </details>
           {duplicate && !allowSeparate ? (
             <button
               type="submit"

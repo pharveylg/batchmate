@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthGate } from "./components/AuthGate";
 import ErrorBoundary from "./components/ErrorBoundary";
+import { ModalA11y } from "./components/ModalA11y";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 import { PrivacyPage, TermsPage } from "./pages/Legal";
@@ -16,6 +17,7 @@ export default function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster richColors position="top-right" />
+          <ModalA11y />
           <AuthGate>{auth => <Home auth={auth} />}</AuthGate>
         </TooltipProvider>
       </ThemeProvider>

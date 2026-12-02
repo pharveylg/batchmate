@@ -614,7 +614,7 @@ a {
 }
 .reunion-details p {
   font-size: 12px;
-  color: #7b8799;
+  color: #5b6785;
   margin: 0 0 11px;
 }
 .event-meta {
@@ -689,7 +689,7 @@ a {
 }
 .stat-item small {
   font-size: 11px;
-  color: #7c879a;
+  color: #5b6785;
 }
 .stat-item > div > span {
   font-size: 10px;
@@ -885,7 +885,7 @@ a {
   padding: 8px 9px;
   background: #f7f8fb;
   border-radius: 6px;
-  color: #7b879a;
+  color: #5b6785;
   font-size: 10px;
 }
 .note-star {
@@ -1161,7 +1161,7 @@ a {
   display: flex;
   align-items: center;
   gap: 5px;
-  color: #788499;
+  color: #5b6785;
   font-size: 11px;
 }
 .connect-mark {
@@ -1207,7 +1207,7 @@ a {
 }
 .empty-state p {
   font-size: 12px;
-  color: #8590a2;
+  color: #5b6785;
   margin: 0 0 16px;
 }
 .privacy-note {
@@ -1318,13 +1318,13 @@ a {
   padding: 0 10px;
   border: 1px solid #e6eaf0;
   border-radius: 6px;
-  color: #8692a5;
+  color: #5b6785;
 }
 .network-tools {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #7e8aa0;
+  color: #5b6785;
   font-size: 11px;
 }
 .network-tools button {
@@ -1610,7 +1610,7 @@ a {
   justify-content: space-between;
   align-items: center;
   padding: 10px 3px 2px;
-  color: #8792a4;
+  color: #5b6785;
   font-size: 11px;
 }
 .network-caption > span {
@@ -1647,7 +1647,7 @@ a {
 .bridge-callout p {
   margin: 3px 0 0;
   font-size: 11px;
-  color: #7b879b;
+  color: #5b6785;
 }
 .bridge-callout > a {
   display: flex;
@@ -1717,7 +1717,7 @@ a {
   border-radius: 5px;
   background: transparent;
   font-size: 11px;
-  color: #8590a2;
+  color: #5b6785;
 }
 .segmented-control button.selected {
   background: #edf2fa;
@@ -2218,7 +2218,7 @@ a {
   border: 1px solid transparent;
   border-radius: 6px;
   background: transparent;
-  color: #7e899c;
+  color: #5b6785;
   font-size: 11px;
 }
 .gallery-filter button.selected {
@@ -2292,7 +2292,7 @@ a {
 }
 .gallery-caption p {
   font-size: 10px;
-  color: #8a94a4;
+  color: #5b6785;
   margin: 0;
 }
 .gallery-caption button {
@@ -2327,7 +2327,7 @@ a {
 .gallery-footer p {
   margin: 3px 0 0;
   font-size: 11px;
-  color: #8590a0;
+  color: #5b6785;
 }
 .homecoming-hero {
   height: 300px;
@@ -2420,7 +2420,7 @@ a {
 .rsvp-card > p {
   font-size: 11px;
   line-height: 1.65;
-  color: #7c879a;
+  color: #5b6785;
   max-width: 470px;
 }
 .event-detail-list {
@@ -2490,7 +2490,7 @@ a {
   align-items: center;
   gap: 5px;
   margin-top: 12px;
-  color: #8290a5;
+  color: #5b6785;
   font-size: 10px;
 }
 .event-status {
@@ -2528,7 +2528,7 @@ a {
 }
 .announcement-card p {
   font-size: 10px;
-  color: #8590a0;
+  color: #5b6785;
   margin: 0;
 }
 .modal-backdrop {
@@ -2662,7 +2662,7 @@ a {
   align-items: center;
   gap: 6px;
   margin-top: 12px;
-  color: #8a94a4;
+  color: #5b6785;
   font-size: 10px;
 }
 .private-contact svg {
@@ -3268,7 +3268,7 @@ a {
   font-weight: 700;
 }
 .duplicate-suggestion button:last-child {
-  color: #8994a5;
+  color: #5b6785;
 }
 .batch-page-hero {
   height: 245px;
@@ -3409,7 +3409,7 @@ a {
 }
 .batch-section-name small {
   font-size: 10px;
-  color: #8994a5;
+  color: #5b6785;
 }
 .batch-section-people {
   display: flex;
@@ -3443,7 +3443,7 @@ a {
   align-items: center;
   gap: 9px;
   padding: 18px 3px;
-  color: #8792a4;
+  color: #5b6785;
   font-size: 11px;
 }
 .batch-gate-card {
@@ -3727,7 +3727,7 @@ a {
   color: #1b2c4c;
 }
 .guided-form > small {
-  color: #7e899c;
+  color: #5b6785;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -3875,7 +3875,7 @@ a {
   padding-left: 13px;
   border: 1px solid #dce2eb;
   border-radius: 7px;
-  color: #8290a5;
+  color: #5b6785;
   font-size: 14px;
 }
 .slug-input-wrap input {
