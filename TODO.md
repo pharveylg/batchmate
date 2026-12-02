@@ -1,47 +1,68 @@
-# Batchmate MVP — ToDo
+# myBatchMate — Roadmap and status
 
-## Batch and chapter spaces with privacy-by-default and organizer onboarding
+This began as the MVP brief (local demo data). The app now runs on Supabase with real accounts, so each section
+below lists what was built and what is still open. For the current state of the code and database, see
+[`HANDOFF.md`](HANDOFF.md).
 
-- Each graduating batch, department, or student organization gets its own dedicated space.
-- Any batch representative can register a new batch space with a name, graduation year, and organizer passcode.
-- A batch space is private to its members until an organizer explicitly opts in to publish it to the public Alumni Network Map.
-- For this MVP, use interactive local demo state; do not imply that passcodes or privacy controls are production-secure.
+Legend: ✅ done · ◻ open
 
-## Alumni directory, profile details, and cross-batch matching
+## Batch and chapter spaces (privacy by default)
 
-- Provide a searchable directory filtered by Section/Org, Graduation Year, Location, and Industry.
-- When adding an alumnus who already exists in another published batch or org, suggest linking them rather than creating duplicate records.
-- Alumni profile fields: required `fullName` and `batchYear`; optional `nickname`, `photoUrl`, `birthYear`, `deathYear`, `sectionOrOrg`, `adviserOrMentor`, `currentCity`, `industryOrRole`, `bioOrTribute`, and `emailOrSocial`.
-- `emailOrSocial` is private and visible only inside the batch space.
+- ✅ Each graduating batch has its own space; any member can start the space for their batch year.
+- ✅ Private until an organizer publishes it to the network map.
+- ✅ Organizer (admin) role with several admins per space; auto-join for people who create a profile with that batch year; join requests otherwise.
+- ✅ Spaces now sit inside a school/community (find, request to join, owner approval, auto-approve through the school link).
+- ◻ Department and student-organization spaces (only graduating batches exist today).
+- ◻ Organizer passcodes were dropped in favour of accounts and roles.
 
-## Alumni Network Map with search, zoom, and connection highlighting
+## Directory, profiles and cross-batch matching
 
-- Provide a member network view with alumni nodes, section/org clusters, and cross-batch bridges, such as an alumnus in both a batch and a society or a mentor connected to multiple batches.
-- Provide a batch overview view of all published batches/chapters and verified links between them.
-- Clicking an alumnus highlights their full connection path upward to mentors/advisers and downward to mentees/co-founders.
-- Include instant “Find alumnus...” search with recovery for zero results, +/− zoom, and fullscreen mode.
-- On the map, memorialized members remain part of the lineage and batch history with a subtle, dignified visual indicator.
+- ✅ Searchable directory with filters (batch year, connection, section, industry, location); compact cards.
+- ✅ Duplicate suggestions when adding someone who already exists; claim-your-profile flow; edit and remove from Edit profile.
+- ✅ Profile fields including birth year, Year of Death, section (searchable list), adviser/mentor, city, industry, bio; contact details stay private to the batch space.
+- ✅ "Studied here" option for people who were part of a class but may have finished elsewhere (tag, years, where they went next, hide option, directory filter).
+- ◻ Merge tool for near-duplicate section and location spellings (the filters hide spelling variants but the stored text is unchanged).
 
-## Faculty and staff space, adviser links, and tribute wall
+## Network maps
 
-- Provide a persistent Faculty & Staff space at `/b/faculty` for current and retired teachers, administrators, and staff, organized by Department and Years of Service.
-- Each graduating batch can link its Class Advisers, Thesis/Org Mentors, and Coaches directly to their profiles in the Faculty space.
-- On the Alumni Network Map, a teacher who advised multiple batches appears as a central bridge node connecting those batches.
-- Provide a dedicated section in the Gallery/Directory for retirement tributes, teacher appreciation notes, and memorial entries.
+- ✅ Animated, draggable network map with search, zoom, full screen, connection highlighting and faculty bridge lines; dark constellation style.
+- ✅ Overview preview map with full screen.
+- ✅ Batch space Map tab is a fixed section org chart (section headers on top, member cards below, full screen, click to open profiles).
+- ✅ Memorialized members stay on the maps with a gold ✦.
+- ◻ Org-chart layout for the Network map's "Batches & sections" view.
+- ◻ Keyboard-friendly alternative for the draggable map beyond the existing "View as a list".
 
-## In Memoriam profiles and memorial page
+## Faculty and staff, adviser links, tributes
 
-- Every alumnus and faculty/staff profile includes `birthYear` and `deathYear` fields.
-- Entering a `deathYear` automatically triggers the In Memoriam badge/tag on that profile and includes them on the dedicated Memorial Page.
-- The Memorial Page is a respectful, quiet page honoring deceased classmates, teachers, and staff, with batch/service years, portrait photos, and short tributes.
+- ✅ Faculty & staff space with departments and years of service; adviser links from alumni profiles; bridge nodes on maps.
+- ✅ Owners, admins and the person who added an entry can remove it.
+- ✅ Tribute wall / "Leave a light" on memorial entries.
 
-## Yearbook gallery and homecoming hub
+## In Memoriam
 
-- Gallery: curated throwback photos, graduation portraits, and reunion albums.
-- Reunion/Homecoming: event countdown, venue details, RSVP tracking, and optional batch project/scholarship announcements.
+- ✅ Year of Death (alumni and faculty) adds the In Memoriam mark across directory, maps and the Memorial page.
 
-## Proposal scope and technical boundary
+## Gallery, Homecoming and reunions
 
-- The proposed production architecture is Next.js App Router, TypeScript, Tailwind CSS, PostgreSQL with pooled connection and relational + JSONB storage, custom SVG force-directed graph with interactive pan and zoom, per-batch hashed organizer passcodes with rate limiting, and Vercel + managed PostgreSQL.
-- The requested deliverable here is an interactive MVP; local demo data is not a production database, persistent account system, secure passcode gate, or actual media upload service.
-- Rollout context: Phase 1 is batch registration, organizer passcode gate, Alumni Directory, Section/Org Chart, and In Memoriam support; Phase 2 is opt-in publishing, interactive Member Network, Faculty & Staff space (`/b/faculty`), and verified cross-batch/mentor links; Phase 3 is photo uploads, reunion RSVP, and batch announcements; Phase 4 is official school landing page with batch switcher, search across published batches, and alumni association admin tools. This MVP demonstrates features across those phases with sample data.
+- ✅ Gallery (yearbook and memories); school Homecoming page with countdown, details, posts and poster upload.
+- ✅ Reunion planner per batch: overview and poster, committees, finances (entries, receipts as image or PDF, payment QR codes), guest/RSVP tracking.
+- ◻ Real payments are out of scope; figures are records kept by organizers.
+
+## Accounts, onboarding and support
+
+- ✅ Email + password and Google sign-in; guided three-step sign-up; install guide (iOS and Android); feedback to the admin; account deletion.
+- ◻ Complete an end-to-end sign-up test (email confirmation, profile auto-creation, joining the batch).
+- ◻ Help / contact link; Privacy and Terms pages exist at `/privacy` and `/terms`.
+
+## Quality and accessibility (from the UX audit)
+
+- ✅ Shared modal behaviour (focus, Tab trap, Esc), page titles, nav landmark, contrast and 16 px inputs on phones, mobile overflow fixes, permission-gated controls.
+- ◻ Re-audit the live signed-in app (finance entry add/edit/delete as an organizer, member vs organizer views, real phones, screen reader).
+- ◻ Signed-in 404 view for unknown routes.
+
+## Production architecture (current)
+
+Vite + React SPA on Vercel, Supabase (Postgres with RLS, auth, private storage), Google OAuth. The original
+proposal (Next.js, hashed organizer passcodes with rate limiting) was not used. Phase 4 ideas still open: an
+official school landing page with a batch switcher, search across published batches, and alumni-association
+admin tools.
