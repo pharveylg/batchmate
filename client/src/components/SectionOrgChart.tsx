@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { X } from "lucide-react";
 import type { Person } from "@/data/types";
 import { normalizeName } from "@/lib/names";
 
@@ -46,6 +47,8 @@ export function SectionOrgChart({
   onOpenProfile?: (personId: string) => void;
 }) {
   const columns = useMemo(() => buildColumns(people), [people]);
+  /** A member who has not made a profile yet: shown in a small card instead of a profile. */
+  const [noProfile, setNoProfile] = useState<Person | null>(null);
 
   if (!people.length) {
     return <p className="planner-empty">No one is in this space yet.</p>;
@@ -89,13 +92,13 @@ export function SectionOrgChart({
                     );
                     return (
                       <li key={p.id}>
-                        {noProfile || !onOpenProfile ? (
-                          <div className="org-card org-card-static">{inner}</div>
-                        ) : (
-                          <button className="org-card" onClick={() => onOpenProfile(p.id)} title="View profile">
-                            {inner}
-                          </button>
-                        )}
+                        <button
+                          className="org-card"
+                          onClick={() => (noProfile ? setNoProfile(p) : onOpenProfile?.(p.id))}
+                          title={noProfile ? "No profile yet" : "View profile"}
+                        >
+                          {inner}
+                        </button>
                       </li>
                     );
                   })}
@@ -105,6 +108,27 @@ export function SectionOrgChart({
           </div>
         </div>
       </div>
+      {noProfile && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={e => e.target === e.currentTarget && setNoProfile(null)}
+        >
+          <section className="create-modal org-noprofile" role="dialog" aria-modal="true" aria-labelledby="org-noprofile-heading">
+            <button className="modal-close" onClick={() => setNoProfile(null)} aria-label="Close">
+              <X size={18} />
+            </button>
+            <span className="org-avatar org-avatar-lg">
+              <img src={noProfile.image} alt="" />
+            </span>
+            <h2 id="org-noprofile-heading">{noProfile.name}</h2>
+            <p>
+              Member of {rootLabel}. They haven’t created their profile yet. Once they do, their details
+              will appear here.
+            </p>
+          </section>
+        </div>
+      )}
       <div className="graph-footer">
         <div className="graph-legend">
           <span>

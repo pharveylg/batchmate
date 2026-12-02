@@ -2017,3 +2017,8 @@ button.org-card:hover, button.org-card:focus-visible { border-color: #ffc928; bo
   .community-layout.has-aside { grid-template-columns: minmax(0, 1fr); }
   .community-aside { position: static; }
 }
+
+.org-card-static { opacity: 1; }
+.org-avatar-lg { display: block; width: 64px; height: 64px; border-radius: 12px; margin-bottom: 10px; }
+.org-noprofile h2 { margin: 4px 0 6px; }
+.org-noprofile p { margin: 0; color: #5b6785; }

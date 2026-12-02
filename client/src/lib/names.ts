@@ -70,3 +70,13 @@ export function distinctByName(values: string[]): string[] {
 /** "Batch 1998 · St. Mark", leaving out whatever is missing. */
 export const joinMeta = (...parts: Array<string | number | undefined | null>) =>
   parts.map(p => (p === undefined || p === null ? "" : String(p).trim())).filter(Boolean).join(" · ");
+
+/** Same person written two ways: every word of the shorter name appears in the longer one ("Helen Tuaque" / "Helen Tuaque Tuso"). */
+export function similarName(a: string, b: string): boolean {
+  const x = normalizeName(a).split(" ").filter(Boolean);
+  const y = normalizeName(b).split(" ").filter(Boolean);
+  if (x.length < 2 || y.length < 2) return sameName(a, b);
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x];
+  const set = new Set(long);
+  return short.every(t => set.has(t));
+}

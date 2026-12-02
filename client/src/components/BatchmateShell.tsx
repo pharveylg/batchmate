@@ -99,7 +99,7 @@ export function BatchmateShell({
 
   // each page gets its own tab title
   useEffect(() => {
-    document.title = `${pageTitle} · ${schoolName} · myBatchMate`;
+    document.title = Array.from(new Set([pageTitle, schoolName, "myBatchMate"])).join(" · ");
   }, [pageTitle, schoolName]);
 
   // Ctrl/⌘ + K focuses the search box

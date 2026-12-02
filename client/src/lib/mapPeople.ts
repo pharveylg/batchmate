@@ -1,6 +1,6 @@
 import { avatarFor, type Person, type Space } from "@/data/types";
 import type { SpaceMember } from "@/hooks/useBatchmateData";
-import { sameName } from "@/lib/names";
+import { sameName, similarName } from "@/lib/names";
 
 /**
  * Directory profiles plus a placeholder for each space member who hasn't made a
@@ -20,7 +20,7 @@ export function buildMapPeople(
     (spaceMembers[sp.id] ?? []).forEach(m => {
       if (claimed.has(m.userId) || seen.has(m.userId)) return;
       const batch = `Batch ${year}`;
-      if (people.some(p => p.batch === batch && sameName(p.name, m.name))) return;
+      if (people.some(p => p.batch === batch && similarName(p.name, m.name))) return;
       seen.add(m.userId);
       out.push({
         id: `member:${m.userId}`,
